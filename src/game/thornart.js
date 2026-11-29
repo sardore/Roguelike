@@ -253,6 +253,7 @@ const THORN_INFO=Object.freeze({
 });
 function thornTerrainInfo(t,x,y){
  const T=state?.branchTerrain105?.thorn105;if(!T)return null;const key=k(x,y);
+ if(t===TT.FLOOR&&state.branchTerrain105.surfaces[key]==='thornSpike')return{name:'가시 함정',desc:'바닥의 구멍에서 주기적으로 가시가 솟아오른다.',hint:'가시 끝이 비쳐 보이면 곧 솟는다. 솟는 턴에 서 있으면 피와 상처를 입는다.'};
  if(T.props[key]&&t===TT.STONE_PILLAR){const i=THORN_INFO[T.props[key]];return i?{name:i[0],desc:i[1],hint:''}:null}
  if(T.deco[key]&&t===TT.FLOOR){const i=THORN_INFO[T.deco[key]];return i?{name:i[0],desc:i[1],hint:''}:null}
  if(t===TT.HEDGE)return T.bushes[key]==='red'?{name:'붉은 가시덤불',desc:'핏빛 가시가 칸 밖으로까지 뻗어 있다. 가까이 가기만 해도 찔린다.',hint:'공격하면 부술 수 있지만 피와 상처를 각오해야 한다.'}:{name:'가시덤불',desc:'빽빽하게 엉킨 보랏빛 가시덤불. 길을 막고 있다.',hint:'공격하면 부술 수 있다.'};
@@ -386,20 +387,34 @@ function thornPaving(q,x,y,zone){
  if(R(0,50)>.7){q.strokeStyle='rgba(0,0,0,.5)';q.lineWidth=.8;q.beginPath();const sx=R(1,51)*24+3,sy=R(2,52)*24+3;q.moveTo(sx,sy);q.lineTo(sx+3,sy+3);q.lineTo(sx+2,sy+7);q.stroke()}
  if(R(0,60)>.8){q.fillStyle='rgba(70,110,70,.45)';q.fillRect(R(1,61)*26+2,R(2,62)*26+2,3,1)}
 }
+
+// ---- thorn traps: a stone plate with holes; every sixth turn thorns shoot up, in the colour of the zone
+const THORN_SPIKE_COL=Object.freeze({0:['#7a5aa8','#d2b4ff'],1:['#8a7a3a','#e4dc96'],2:['#2fa8a0','#a4ffec'],3:['#9a98b8','#f4f2ff'],4:['#b02844','#ff9aae']});
+function thornSpikePhase(x,y){const off=Math.floor(hash2(Math.floor(x/3),Math.floor(y/3),91)*6),t=(((state?.turn||0)|0)+off)%6;return t===5?2:t===4?1:0}
+function thornSpikes(q,x,y,zone,ph){
+ thornPaving(q,x,y,zone);const C=THORN_SPIKE_COL[zone]||THORN_SPIKE_COL[0];
+ for(const[px,py]of[[8,8],[24,8],[8,24],[24,24],[16,16]]){
+  q.fillStyle='#07050a';q.beginPath();q.ellipse(px,py+1,3.6,2.2,0,0,6.28);q.fill();
+  if(ph===0){q.fillStyle=C[0]+'88';q.fillRect(px-1,py,2,1)}
+  else if(ph===1){thornSpike(q,px,py+1,px,py-3,1.6,C[0]);q.fillStyle=C[1]+'aa';q.fillRect(px-.5,py-3,1,1)}
+  else{const g=q.createRadialGradient(px,py,0,px,py,9);g.addColorStop(0,C[1]+'55');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(px-9,py-9,18,18);
+   thornSpike(q,px-2,py+1,px-4,py-6,1.5,C[0]);thornSpike(q,px+2,py+1,px+4,py-6,1.5,C[0]);thornSpike(q,px,py+1,px,py-12,2.4,C[1]);q.fillStyle='#fff8';q.fillRect(px-.5,py-11,1,3)}
+ }
+}
 function drawThornCell(t,px,py,x,y,foreground=null){
  const ter=state.branchTerrain105,T=ter?.thorn105;if(!T)return false;
  if(THORN_RENDER_MAP!==state.map){THORN_RENDER_MAP=state.map;THORN_CANVAS.clear()}
  const key=k(x,y),s=ter.surfaces[key]||'thornTrail',zone=thornZoneAt(x,y,T),surf=(dx,dy)=>ter.surfaces[k(x+dx,y+dy)],at=(dx,dy)=>state.map[y+dy]?.[x+dx],
   nb=DIRS8.map(([dx,dy])=>{const a=at(dx,dy);return a===TT.GARDEN_TREE?'w':a===TT.WALL?(surf(dx,dy)==='rotWall'||surf(dx,dy)==='hallWall'?'c':'w'):a===TT.WATER?'~':a===TT.HEDGE&&T.bushes[k(x+dx,y+dy)]==='red'?'R':a===TT.HEDGE?'h':'.'}),
   isBridge=!!T.bridges[key],deco=t===TT.FLOOR&&!isBridge?T.deco[key]||'':'';
- const stamp=key+':'+t+':'+s+':'+zone+':'+nb.join('')+':'+deco+':'+(isBridge?1:0);
+ const stamp=key+':'+t+':'+s+':'+zone+':'+nb.join('')+':'+deco+':'+(isBridge?1:0)+(s==='thornSpike'?':'+thornSpikePhase(x,y):'');
  let c=THORN_CANVAS.get(stamp);
  if(!c){
   c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d');
   if(t===TT.WATER)thornWaterBase(q,x,y,nb,zone);
   else if(t===TT.WALL||t===TT.GARDEN_TREE){if(s==='hallWall'&&t===TT.WALL)thornHallWall(q,x,y,(dx,dy)=>surf(dx,dy)==='hallWall'&&at(dx,dy)===TT.WALL,zone);else if(s==='rotWall'&&t===TT.WALL)thornCabinWall(q,x,y,(dx,dy)=>surf(dx,dy)==='rotWall'&&at(dx,dy)===TT.WALL);else thornForestFloor(q,x,y,zone)}
   else{
-   if(s==='thornPave')thornPaving(q,x,y,zone);else if(s==='hallFloor')thornHallFloor(q,x,y,zone);else if(s==='rotPlank')thornPlanks(q,x,y,isBridge);else thornGround(q,x,y,s,nb,zone,isBridge);
+   if(s==='thornSpike')thornSpikes(q,x,y,zone,thornSpikePhase(x,y));else if(s==='thornPave')thornPaving(q,x,y,zone);else if(s==='hallFloor')thornHallFloor(q,x,y,zone);else if(s==='rotPlank')thornPlanks(q,x,y,isBridge);else thornGround(q,x,y,s,nb,zone,isBridge);
    if(isBridge){for(const[i,top]of[[3,true],[2,false]]){if(nb[i]!=='~')continue;const ry=top?0:25;q.fillStyle='rgba(0,0,0,.45)';q.fillRect(0,top?5:22,32,2);q.fillStyle='#120d0a';q.fillRect(0,ry,32,7);q.fillStyle='#4a3e30';q.fillRect(0,ry+(top?4:0),32,2);for(let p=0;p<4;p++){q.fillStyle='#241c14';q.fillRect(p*9+2,ry,4,7);q.fillStyle='#5a4c3a';q.fillRect(p*9+2,ry,1,7)}q.strokeStyle='#8a7656';q.lineWidth=1;q.beginPath();q.moveTo(0,ry+(top?5:2));q.quadraticCurveTo(16,ry+(top?7:4),32,ry+(top?5:2));q.stroke()}}
    if(deco)thornDeco(q,deco,x,y,nb);
    thornRedGlow(q,x,y,nb);

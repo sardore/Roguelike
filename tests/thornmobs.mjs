@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = 'globalThis.th={state:()=>state,build:buildBranch,TT,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),near:n=>spawnNamed(n,{x:state.player.x,y:state.player.y},{placementMode:"local",origin:state.player,radius:6}),turn:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"test"}),flags:()=>({dead:state.dead,victory:state.victory,gen:state.generationInProgress57,rs:state.runState57,turn:state.turn,mons:state.monsters.map(m=>m.name+":"+m.hp).join()}),clear:()=>{for(const m of state.monsters.slice())OccupancyService.removeMonster(m)},move:(x,y)=>OccupancyService.move(state.player,x,y),dmg:(m,n)=>damageEntity(m,n,state.player),kill:m=>{m.hp=0;killMonster(m)}};';
+const bridge = 'globalThis.th={state:()=>state,build:buildBranch,TT,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),near:n=>spawnNamed(n,{x:state.player.x,y:state.player.y},{placementMode:"local",origin:state.player,radius:6}),turn:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"test"}),flags:()=>({dead:state.dead,victory:state.victory,gen:state.generationInProgress57,rs:state.runState57,turn:state.turn,mons:state.monsters.map(m=>m.name+":"+m.hp).join()}),clear:()=>{for(const m of state.monsters.slice())OccupancyService.removeMonster(m)},move:(x,y)=>OccupancyService.move(state.player,x,y),spikeCell:()=>{const T=state.branchTerrain105;for(const key of Object.keys(T.surfaces))if(T.surfaces[key]==="thornSpike"&&state.map[+key.split(",")[1]][+key.split(",")[0]]===TT.FLOOR){const[x,y]=key.split(",").map(Number);return{x,y,phase:()=>thornSpikePhase(x,y)}}return null},dmg:(m,n)=>damageEntity(m,n,state.player),kill:m=>{m.hp=0;killMonster(m)}};';
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 try {
@@ -50,6 +50,8 @@ try {
       { const m = lane('철갑충', 3); turns(10, () => m.power61?.turns > 0 || m.nextSelfPowerTurn105 > 0); r.seen.selfPower = (m.nextSelfPowerTurn105 || 0) > 0 }
       { const m = lane('고치 인형', 3); turns(6); r.seen.cocoon = !!m }
       for (const n of ['병갑충', '개미', '불개미', '독개미', '말벌', '전기말벌', '푸른가시뱀', '가루나방', '불개미굴', '독개미굴', '분홍거미', '거대 거미', '검은 뱀']) { const m = lane(n, 2); turns(4); r.seen['spawn:' + n] = !!m }
+      // thorn traps: standing on a plate through a full cycle costs blood
+      th.build('thorn', 2); S = th.state(); { th.clear(); const sc = th.spikeCell(); r.seen.spikePlaced = !!sc; if (sc) { th.move(sc.x, sc.y); S.player.baseMaxHpPermanent = 1e6; S.player.hp = S.player.maxHp = 1e6; let hurt = false; for (let i = 0; i < 14 && !hurt; i++) { th.turn(); hurt = th.state().player.hp < 1e6 } r.seen.spikeHurts = hurt } }
       // the water strider lives on water: floor 2 has rivers
       th.build('thorn', 2); S = th.state(); { let w = null; for (let y = 5; y < S.map.length - 5 && !w; y++) for (let x = 5; x < S.map[0].length - 5; x++) if (S.map[y][x] === th.TT.WATER) { w = { x, y }; break } const m = w && th.sp('검은소금쟁이', w.x, w.y); r.seen['spawn:검은소금쟁이'] = !!m; if (m) for (let i = 0; i < 6; i++) { th.turn(); th.state().player.hp = 1e6 } }
     } catch (e) { r.fail.push(String(e && e.stack || e).slice(0, 400)) }

@@ -23,7 +23,7 @@ function thornZoneAt(x,y,T){
 // ---- floor 2: an endless-looking forest. Far from the middle the world is silently rebuilt around the player: the patch of forest in view
 //      is copied to the centre of a freshly generated map, so nothing visible changes while everything beyond it does.
 const THORN_ZONE_OF_THEME={blood:4,fungus:2,web:3};
-const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall'||sf==='thornPave';
+const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall'||sf==='thornPave'||sf==='thornSpike';
 // ---- the field (floor 2): a procedural world sampled at (x,y)+offset, after the Abyss of Dungeon Crawl: a Voronoi net of cells whose borders are the
 //      trails (so every trail joins another and nothing is sealed), each cell its own kind of ground, and rivers that run along the edges of a larger net.
 function thornHash(x,y,s){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177))>>>0;h=Math.imul(h^(h>>>13),1103515245)>>>0;return(h^(h>>>16))>>>0}
@@ -95,6 +95,11 @@ function thornBushCut(x,y,act){
  else addLog(`가시덤불을 쳤다. 가시가 손을 긁었다. (${hits[key]}/${need})`);
  if(state.player.hp<=0)die('가시덤불');
  commitPlayerAction57(act,1);return true}
+function thornSpikeHazard(){
+ if(state?.branchContext105?.id!=='thorn'||state.dead||state.branchContext105.level===3)return;const ter=state.branchTerrain105;if(!ter?.thorn105)return;
+ const up=(x,y)=>ter.surfaces[k(x,y)]==='thornSpike'&&thornSpikePhase(x,y)===2,p=state.player;
+ if(up(p.x,p.y)){const d=damageEntity(p,4);if(d>0)floatText(p.x,p.y,'-'+d,'#d86a7a',13);applyHostileStatus('bleed',2,1,{});impact(p.x,p.y,(THORN_SPIKE_COL[thornZoneAt(p.x,p.y,ter.thorn105)]||THORN_SPIKE_COL[0])[0],6);addLog('바닥에서 가시가 솟아 몸을 꿰뚫었다.');if(p.hp<=0)die('가시 함정')}
+ for(const m of state.monsters.slice()){if(m.hp<=0||m.flying||m.combatFixture54||!up(m.x,m.y))continue;const d=damageEntity(m,5);if(d>0)floatText(m.x,m.y,'-'+d,'#d86a7a',11);if(m.hp<=0)killMonster(m)}}
 function thornBushHazard(){
  if(state?.branchContext105?.id!=='thorn'||state.dead)return;const T=state.branchTerrain105.thorn105,p=state.player;if(!T)return;
  for(const[dx,dy]of DIRS8){const x=p.x+dx,y=p.y+dy;if(T.bushes[k(x,y)]!=='red'||state.map[y]?.[x]!==TT.HEDGE)continue;
@@ -405,6 +410,11 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  for(const key of floor){const[x,y]=key.split(',').map(Number);if(m[y][x]!==TT.FLOOR||T.bridges[key]||T.deco[key]||inFz(x,y)||isHallSurf(ter.surfaces[key]))continue;
   const patch=thornNoise(x*1.0,y*1.0,9,T.zoneSeed+5)>.76;if(rnd()>(patch?.18:.005))continue;
   const kind=pick((DECO[zoneAt(x,y)]||DECO[0]).flatMap(([n,w])=>Array(w).fill(n)));if(kind==='web'&&!near4(x,y,TT.WALL))continue;T.deco[key]=kind;if(kind==='mushrooms'&&T.lights.length<110&&rnd()<.3)T.lights.push({x,y,color:'#7fd6ff',r:2.6,power:.14})}
+// ---- thorn traps: small plates of spikes set into the trails (floors 1 and 2)
+ if(level<3){const nTrap=level===1?9:12,okCell=(x,y)=>{const key=k(x,y);return m[y]?.[x]===TT.FLOOR&&floor.has(key)&&!inFz(x,y)&&!T.bridges[key]&&!T.deco[key]&&!T.props[key]&&!T.bushes[key]&&(ter.surfaces[key]==='thornTrail'||ter.surfaces[key]==='thornMoss')&&Math.hypot(x-up.x,y-up.y)>10&&Math.hypot(x-down.x,y-down.y)>6};
+  const cand=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(q=>okCell(q.x,q.y));
+  for(let n=0;n<nTrap&&cand.length;n++){const c=cand.splice(ri(0,cand.length-1),1)[0],shape=pick([[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0]]]);
+   for(const[dx,dy]of shape)if(okCell(c.x+dx,c.y+dy)){ter.surfaces[k(c.x+dx,c.y+dy)]='thornSpike'}}}
 // ---- the forest: tall trees stand only where their crown (the rectangle above the trunk) covers nothing but forest, so a trail, a
  //      cabin or a lantern is never hidden; low undergrowth sprites hug the trails instead. Sizes, shapes and mirroring vary widely.
  const depth=new Int8Array(W*H).fill(-1),queue=[];
