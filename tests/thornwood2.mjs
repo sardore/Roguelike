@@ -14,7 +14,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await ctx.route('**/scripts/10-runtime.js', r => r.fulfill({ contentType: 'text/javascript', body: runtime }));
   const s = await openSession(browser, path.join(repo, 'dist-qa'), { context: ctx, seed: 411 });
-  const errors = []; s.page.on('pageerror', e => errors.push(e.message));
+  const errors = []; s.page.on('pageerror', e => errors.push(e.message)); s.page.on('console', c => { if (c.type() === 'error') console.log('CONSOLE', c.text().slice(0, 500)) });
   await startRun(s, 'swordsman'); await dismissModals(s);
   const out = await s.page.evaluate(() => {
     const r = { fail: [], gens: 0 };
