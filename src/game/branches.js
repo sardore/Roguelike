@@ -455,7 +455,7 @@ function palaceRootWallExplode(records){
    hit.parts.push(root.damage??root.atk*1.4);hit.poison=Math.max(hit.poison,root.poison||0);hit.drunk=Math.max(hit.drunk,root.drunk||0);if(effect.credit==='player')hit.effect=effect;
   }elementBreakFx105(wall.x,wall.y,elem);
  }
- let damaged=0;for(const[target,groups]of hits)for(const[elem,hit]of groups){const grass=elem==='grass',result=resolveElementDamage57(target,elem,hit.parts[0],{effect:hit.effect,damageParts105:hit.parts,source:elem==='fire'?'화염벽 폭발':elem==='ice'?'관 폭발':grass?'목령벽 폭발':'해련 바위벽 붕괴',ground:elem==='earth',color:elem==='fire'?'#ff9652':grass?'#b7d85d':'#bf8b59',contactHandled105:true});
+ let damaged=0;for(const[target,groups]of hits)for(const[elem,hit]of groups){const grass=elem==='grass',result=resolveElementDamage57(target,elem,hit.parts[0],{effect:hit.effect,damageParts105:hit.parts,source:elem==='fire'?'화염벽 폭발':elem==='ice'?'관 폭발':grass?'목령벽 폭발':'바위벽 붕괴',ground:elem==='earth',color:elem==='fire'?'#ff9652':grass?'#b7d85d':'#bf8b59',contactHandled105:true});
   if(result.damage>0){damaged++;if(grass&&target.hp>0){applyCombatStatus(target,'poison',hit.poison,1,{source:hit.effect,element:elem});applyCombatStatus(target,'drunk',hit.drunk,1,{source:hit.effect,element:elem});}}
  }
  for(const patch of footprints.values()){
@@ -464,7 +464,7 @@ function palaceRootWallExplode(records){
   else emitElementContact105(patch.elem,cells,patch.effect,{terrainAttack105:true});
  }
  for(const wall of walls)if(wall.rootWall105.summon105)citadelRaiseCorpse(wall.rootWall105,wall.x,wall.y);
- if(damaged)addLog(`${walls.some(w=>w.rootWall105.element==='fire')?'화염벽 폭발':walls.some(w=>w.rootWall105.element==='coffin')?'관 폭발':walls.some(w=>w.rootWall105.element==='grass')?'뿌리벽 폭발':'해련 바위벽 붕괴'}: ${damaged}체 피해.`);return damaged;
+ if(damaged)addLog(`${walls.some(w=>w.rootWall105.element==='fire')?'화염벽 폭발':walls.some(w=>w.rootWall105.element==='coffin')?'관 폭발':walls.some(w=>w.rootWall105.element==='grass')?'뿌리벽 폭발':'바위벽 붕괴'}: ${damaged}체 피해.`);return damaged;
 }
 // A coffin that has burst wakes one 강시 (jiangshi), weakened, through the common summon rule. The caster must still be alive and below its limit.
 function citadelRaiseCorpse(root,x,y){

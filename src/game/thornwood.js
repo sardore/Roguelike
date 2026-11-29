@@ -116,12 +116,13 @@ const THORN_REMAIN_OF=Object.freeze({'쐐기벌레':'쐐기 허물','벌레덤�
 const THORN_BREW_LIMIT=4,THORN_REMAIN_CAP=5,THORN_REMAIN_BASE=.26,THORN_REMAIN_DECAY=.62;
 // what each remain pulls toward when brewed: its own kinds of vial are common, the three marks' vials (blood, fungus, web) are very rare
 const THORN_REMAIN_BREW=Object.freeze({
- '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,blood:0.06,fungus:0.06,web:0.06},
- '포자 줄기':{rot:8,thorn:3,honey:1.5,fungus:0.15,blood:0.05,web:0.05},
- '나방 가루':{shell:6,honey:4,thorn:2,web:0.15,blood:0.05,fungus:0.05},
- '말벌 침':{honey:10,thorn:3,shell:2,blood:0.15,fungus:0.05,web:0.05},
- '개미 턱':{rot:6,shell:5,thorn:3,fungus:0.075,blood:0.05,web:0.05},
- '허물 조각':{shell:10,rot:2,honey:2,web:0.125,blood:0.05,fungus:0.05}});
+ '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,mud:1.5,glow:.4,blood:.06,fungus:.06,web:.06},
+ '포자 줄기':{rot:8,thorn:3,honey:1.5,mud:2,glow:.4,fungus:.15,blood:.05,web:.05},
+ // the one remain that draws out the marks' own vials
+ '나방 가루':{shell:4,honey:3,thorn:1,glow:.8,mud:.8,blood:3,fungus:3,web:3},
+ '말벌 침':{honey:10,thorn:3,shell:2,glow:1.5,mud:.6,blood:.15,fungus:.05,web:.05},
+ '개미 턱':{rot:6,shell:5,thorn:3,mud:3,glow:.5,fungus:.08,blood:.05,web:.05},
+ '허물 조각':{shell:10,rot:2,honey:2,glow:2,mud:.8,web:.12,blood:.05,fungus:.05}});
 function thornCauldronAt(x,y){const T=state?.branchContext105?.id==='thorn'?state.branchTerrain105?.thorn105:null;return T?.cauldrons?.[k(x,y)]||null}
 // each remain that has already come out makes the next of its kind less likely, and no more than a few of a kind come out in a whole run
 function thornRemainDrop(mon){
@@ -131,7 +132,7 @@ function thornRemainDrop(mon){
  const proto=itemPrototype(name);if(!proto)return;const n=boss?Math.min(2,THORN_REMAIN_CAP-have):1;got[name]=have+n;
  PlacementService.placeItem({...clone(proto),count:n},{x:mon.x,y:mon.y},{requireReachable:false});floatText(mon.x,mon.y,name,'#d8c89a',9)}
 // what the pot gives: most of what comes out is a vial of the forest, the rest an ordinary one
-const THORN_POTION_OF=Object.freeze({blood:'thorn_blood',fungus:'thorn_fungus',web:'thorn_web',thorn:'thorn_thorn',rot:'thorn_rot',honey:'thorn_honey',shell:'thorn_shell'});
+const THORN_POTION_OF=Object.freeze({blood:'thorn_blood',fungus:'thorn_fungus',web:'thorn_web',thorn:'thorn_thorn',rot:'thorn_rot',honey:'thorn_honey',shell:'thorn_shell',glow:'thorn_glow',mud:'thorn_mud'});
 function thornBrew(sel){
  const weights={};for(const v of sel){const d=THORN_REMAIN_BREW[v.item.name];if(d)for(const[t,w]of Object.entries(d))weights[t]=(weights[t]||0)+w}
  const themes=Object.keys(weights),rnd=globalThis.__MANRU_RANDOM57__;let potion=null;
@@ -147,9 +148,29 @@ const THORN_POTION_FX=Object.freeze({
  thorn:{col:'#8d63c8',dmg:5,el:'earth',st:[['bleed',3],['weaken',2]],say:'출혈과 약화'},
  rot:{col:'#8a8a3a',dmg:3,el:'grass',st:[['illness',4]],say:'중병'},
  honey:{col:'#e0a838',dmg:2,el:'fire',st:[['blind',4]],say:'실명'},
- shell:{col:'#cbb98f',dmg:4,el:'earth',st:[['skillSeal',4]],say:'기봉인'}});
+ shell:{col:'#cbb98f',dmg:4,el:'earth',st:[['skillSeal',4]],say:'기봉인'},
+ mud:{col:'#9a6a3a'},glow:{col:'#f2e08a'}});
+// the mud vial: four earthen walls rise round the spot where it lands, and two turns on each one crumbles and hurts everything around it
+function thornMudThrow(item,tx,ty){
+ const p=state.player,cells=[[0,-1],[0,1],[-1,0],[1,0]].map(([dx,dy])=>({x:tx+dx,y:ty+dy})).filter(c=>palaceRootFloor(c.x,c.y));
+ identifyItem(item,'사용 효과 관찰');
+ if(!cells.length){addLog('진흙이 땅에 흩어졌지만 벽이 설 자리가 없었다.');return}
+ addField('rootWall',tx,ty,2,cells,{rootWall105:{id:'player',faction:entityFaction(p),credit:'player',element:'earth',damage:7,stunTurns:1}});
+ burst(tx,ty,'#9a6a3a',16,.8);impact(tx,ty,'#6e4726',3);addLog(`${item.name}: 떨어진 자리 둘레 네 칸에 흙벽이 솟을 채비를 한다.`)}
+// the glow vial: it goes off at once, all round the drinker, in holy light; the drinker pays with five turns of blindness and a great noise
+const THORN_GLOW={damage:50,reach:3,stun:5,noise:24,color:'#fff1a8',rgb:'255,240,170'};
+function thornGlowDrink(item){
+ const p=state.player,r=THORN_GLOW,rays=flashBombRays(p,r.reach,DIRS8),cells=[{x:p.x,y:p.y},...rays.flatMap(q=>q.cells)];
+ flashDetonateFx(p,rays,{element:'holy',rgb:r.rgb,color:r.color});
+ const effect=effectSource57(p);
+ for(const m of state.monsters.slice()){if(m.hp<=0||!isHostileTarget57(m)||!entityFootprintCells57(m).some(c=>cells.some(q=>q.x===c.x&&q.y===c.y)))continue;
+  resolveElementDamage57(m,'holy',r.damage,{effect,source:'발광 진액',color:r.color})}
+ alertNearby(p.x,p.y,r.noise,'explosion');identifyItem(item,'사용 효과 관찰');
+ applyCombatStatus(p,'stun',r.stun,1,{source:'발광 진액'});
+ addLog(`${item.name}: 눈부신 빛이 사방으로 터졌다. 눈이 멀어 ${r.stun}턴 동안 움직일 수 없다. 숲 끝까지 소리가 울렸다.`)}
 function thornPotionThrow(item,tx,ty){
  const p=state.player,theme=item.thornPotion105,fx=THORN_POTION_FX[theme],col=fx.col;
+ if(theme==='mud')return thornMudThrow(item,tx,ty);
  if(tx===p.x&&ty===p.y){const def=RELICS.find(r=>r.thornTheme105===theme);if(!def){toast('이 진액은 표식에 바를 수 없다. 던질 곳을 고르시오.');return}state.player.relic={...clone(def),count:1,identified:true};thornRun().theme=theme;thornRun().n=0;burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,def.name,col,12);identifyItem(item,'표식에 발라 확인');addLog(`${item.name}을 표식에 발랐다. ${def.name}으로 바뀌었다. 가시숲 2층의 숲이 새 기운에 끌린다.`);globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(state.player.relic);return}
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const m=findMonsterAt(tx+dx,ty+dy);if(!m||m.hp<=0||!isHostileTarget57(m))continue;
   const dealt=damageEntity(m,fx.dmg,state.player,fx.el);if(dealt>0)floatText(m.x,m.y,'-'+dealt,col,12);

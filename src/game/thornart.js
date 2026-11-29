@@ -511,6 +511,8 @@ function thornBottleCanvas(design,color,glass){
  else if(design==='diamonds'){for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11+cc*5,y=16+r*5;poly([[x,y-2.2],[x+2.2,y],[x,y+2.2],[x-2.2,y]],null,'rgba(255,246,222,.55)',.8)}}
  else if(design==='swirl'){q.beginPath();for(let t=0;t<=1;t+=.02){const a=t*Math.PI*5,r=.8+t*7,x=16+Math.cos(a)*r,y=21+Math.sin(a)*r*.85;t?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}
  else if(design==='checks'){for(let r=0;r<4;r++)for(let cc=0;cc<5;cc++)if((r+cc)%2===0)q.fillRect(8.4+cc*3.1,14+r*3.9,3.1,3.9)}
+ else if(design==='rings'){for(const[x,y]of[[12,17],[20,17],[16,24]])for(const r of[1.5,3.2]){q.beginPath();q.arc(x,y,r,0,6.3);q.stroke()}}
+ else if(design==='crosses'){for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11+cc*5,y=16+r*5;q.beginPath();q.moveTo(x-1.6,y);q.lineTo(x+1.6,y);q.moveTo(x,y-1.6);q.lineTo(x,y+1.6);q.stroke()}}
  else{for(let r=0;r<3;r++){q.beginPath();for(let i=0;i<=6;i++){const x=8.5+i*2.5,y=16+r*5+(i%2?-2:2);i?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}}
  q.restore();
  // glass rim and gloss, exactly as the ordinary bottle has them

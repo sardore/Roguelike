@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = 'globalThis.tc={state:()=>state,build:buildBranch,TT,open:openCooking,V57,cookSel:cookSelected,known:isPotionKnownByPlayer,K:ensureKnowledge56,app:app56,proto:itemPrototype,give:giveItem,kill:killMonster,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),unlit:terrainUnlit105,spikeHaz:thornSpikeHazard,big:thornBigSpikeOrigin,phase:thornSpikePhase,throwFx:thornPotionThrow,brew:thornBrew,run:thornRun,potDef:k=>window.MANRU_POTIONS.find(p=>p.potionKind===k),bottle:thornBottleCanvas};';
+const bridge = 'globalThis.tc={state:()=>state,build:buildBranch,TT,open:openCooking,V57,cookSel:cookSelected,known:isPotionKnownByPlayer,K:ensureKnowledge56,app:app56,proto:itemPrototype,give:giveItem,kill:killMonster,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),unlit:terrainUnlit105,spikeHaz:thornSpikeHazard,big:thornBigSpikeOrigin,phase:thornSpikePhase,throwFx:thornPotionThrow,brew:thornBrew,drink,advance:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:'t'}),run:thornRun,potDef:k=>window.MANRU_POTIONS.find(p=>p.potionKind===k),bottle:thornBottleCanvas};';
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 try {
@@ -41,7 +41,7 @@ try {
       const ids = kinds.map(k => K.potionMap[k]); r.distinct = new Set(ids).size; r.allThorn = ids.every(i => String(i).startsWith('thorn'));
       r.designs = kinds.map(k => tc.app({ type: 'potion', potionKind: k }).design).filter(Boolean).length;
       r.unknownBefore = kinds.some(k => !tc.known({ ...tc.potDef(k), count: 1 }));
-      r.canvasOk = ['dots', 'stripes', 'waves', 'diamonds', 'swirl', 'checks', 'zigzag'].every(d => tc.bottle(d, '#888', '#ccc').width === 32);
+      r.canvasOk = ['dots', 'stripes', 'waves', 'diamonds', 'swirl', 'checks', 'zigzag', 'rings', 'crosses'].every(d => tc.bottle(d, '#888', '#ccc').width === 32);
       // remains drop from the forest's own creatures
       let drops = 0; for (let i = 0; i < 80 && drops < 1; i++) { const m = tc.sp('모기', S.player.x + 1, S.player.y); if (!m) continue; const n0 = S.items.filter(q => q.thornRemain105).length; tc.kill(m); drops += S.items.filter(q => q.thornRemain105).length - n0 } r.drops = drops;
       // the same kind never comes out more than the cap allows over a whole run, and each one makes the next rarer
@@ -50,6 +50,11 @@ try {
       // brewing: the three marks' vials are very rare
       let marks = 0, forestV = 0; const sel = ['쐐기 허물', '말벌 침'].map(n => ({ item: { ...tc.proto(n), count: 1 } }));
       for (let i = 0; i < 600; i++) { const p = tc.brew(sel); if (/thorn_(blood|fungus|web)/.test(p.potionKind)) marks++; if (/^thorn_/.test(p.potionKind)) forestV++ } r.marks = marks; r.forestV = forestV;
+      // the glow vial goes off at once in holy light and stuns the drinker; the mud vial raises four earthen walls
+      tc.build('thorn', 2); S = tc.state(); S.player.hp = 1e6; S.player.maxHp = 1e6; S.player.baseMaxHpPermanent = 1e6;
+      { const foe = tc.sp('쐐기벌레', S.player.x + 1, S.player.y); if (foe) { foe.hp = foe.maxHp = 5000; const h0 = foe.hp; const g = { ...tc.potDef('thorn_glow'), count: 1 }; tc.give(g); tc.drink(S.player.inventory.find(i => i.potionKind === 'thorn_glow')); r.glowHit = h0 - foe.hp; r.glowStun = (S.status.stun || 0) > 0 || (S.player.stunned || 0) > 0; r.glowGone = !S.player.inventory.some(i => i.potionKind === 'thorn_glow') }
+        const before = (S.tempFields || []).filter(f => f.kind === 'rootWall').length; tc.throwFx({ ...tc.potDef('thorn_mud'), count: 1 }, S.player.x + 3, S.player.y);
+        const f = (tc.state().tempFields || []).filter(f => f.kind === 'rootWall'); r.mudField = f.length - before; r.mudCells = f.length ? f[f.length - 1].cells.length : 0; r.mudDmg = f.length ? f[f.length - 1].rootWall105.damage : 0; r.mudElem = f.length ? f[f.length - 1].rootWall105.element : '' }
       // great spike slabs exist, and fire harder
       tc.build('thorn', 1); S = tc.state(); let slabs = 0, found = null;
       for (let y = 1; y < S.map.length - 1; y++) for (let x = 1; x < S.map[0].length - 1; x++) { const o = tc.big(x, y); if (o && o.i === 0) { slabs++; found = found || { x, y } } }
@@ -63,9 +68,11 @@ try {
   assert.ok(out.opened && out.source === 'thorn', '솥 열기');
   assert.ok(out.brewed && out.used, '유해로 진액 제작');
   assert.ok(out.denied, '한 번 쓰면 솥 물이 사라져 다시 못 씀');
-  assert.equal(out.nKinds, 7); assert.equal(out.distinct, 7, '전용 외형 7종이 서로 다름'); assert.ok(out.allThorn, '전용 외형만 사용'); assert.equal(out.designs, 7);
+  assert.equal(out.nKinds, 9); assert.equal(out.distinct, 9, '전용 외형 7종이 서로 다름'); assert.ok(out.allThorn, '전용 외형만 사용'); assert.equal(out.designs, 9);
   assert.ok(out.unknownBefore, '전용 물약도 미감정에서 시작'); assert.ok(out.canvasOk);
   assert.ok(out.drops >= 1, '유해 드랍');
+  assert.ok(out.glowHit > 0 && out.glowStun && out.glowGone, '발광 진액: 성광 피해·기절·소모 ' + out.glowHit + '/' + out.glowStun);
+  assert.ok(out.mudField === 1 && out.mudCells >= 3 && out.mudDmg === 7 && out.mudElem === 'earth', '진흙 진액: 흙벽 ' + out.mudCells);
   assert.ok(out.slabs >= 1, '큰 가시 함정');
   assert.ok(out.capDropped <= 5 && out.capCount <= 5, '같은 유해는 한 판에 최대 5개 ' + out.capDropped + '/' + out.capCount);
   assert.ok(out.marks < out.forestV * 0.05, '핏빛·균사·거미 진액은 매우 드물다 ' + out.marks + '/' + out.forestV);
