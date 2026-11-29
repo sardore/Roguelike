@@ -630,7 +630,7 @@ function drawTerrainReactions(now,b){
  }X.restore();
 }
 function drawCombatStatusBadges(actor,cx,bottom){
- if(actor.hp<=0||!isEntityObservableToPlayer57(actor)||actor.treeMimic105&&actor.mimicDormant105!==false)return 0;
+ if(actor.hp<=0||!isEntityObservableToPlayer57(actor)||actor.treeMimic105&&actor.mimicDormant105!==false||actor.antMound105&&actor.moundDormant105!==false)return 0;
  const rows=combatStatusRows(actor);if(!rows.length)return 0;const size=10,gap=1,columns=3,line=12,total=Math.ceil(rows.length/columns);
  X.save();X.globalCompositeOperation='source-over';X.lineWidth=1;
  for(let i=0;i<rows.length;i++){const row=Math.floor(i/columns),count=Math.min(columns,rows.length-row*columns),width=count*size+(count-1)*gap,x=Math.round(cx-width/2+(i%columns)*(size+gap)),y=Math.round(bottom-(total-row)*line),mark=rows[i];X.fillStyle='#100a08';X.fillRect(x,y,size,size+1);X.strokeStyle=mark.color;X.globalAlpha=.75;X.strokeRect(x+.5,y+.5,size-1,size);X.globalAlpha=1;X.fillStyle=mark.color;for(let gy=0;gy<mark.glyph.length;gy++)for(let gx=0;gx<mark.glyph[gy].length;gx++)if(mark.glyph[gy][gx]==='1')X.fillRect(x+1+gx,y+2+gy,1,1);}
@@ -1043,7 +1043,7 @@ function carryWallEdges(px,py,x,y){
 // Skip the extra edge pass for dojo timber walls, stockade walls, palace facades and citadel gates.
 function wallKeepsOwnArt(x,y){
   const b=state.branchContext105,ter=state.branchTerrain105,key=k(x,y);
-  if(['dojo','stockade','black','mirror'].includes(b?.id))return true;
+  if(['dojo','stockade','black','mirror','thorn'].includes(b?.id))return true;
   if(b?.id==='palace'){const d=ter.palace105;return !!(d.facades?.[key]||d.windows?.[key])||DIRS8.some(([dx,dy])=>d.outdoors?.[k(x+dx,y+dy)])}
   if(b?.id==='citadel')return !!ter.mine105?.walls.some(w=>w.cells.some(c=>c.x===x&&c.y===y));
   return false;
@@ -1312,6 +1312,7 @@ function drawAuthoredTerrain(tile,px,py,x,y,now){
       if(grand){X.fillStyle='rgba(223,177,94,.06)';X.fillRect(px,py,32,32)}return true
     }
     if(tile===TT.CARPET){X.fillStyle='#6a352a';X.fillRect(px+1,py+2,30,28);X.fillStyle='#8f4d39';X.fillRect(px+4,py+5,24,22);X.strokeStyle='#cda662';X.strokeRect(px+5.5,py+6.5,21,19);X.strokeStyle='rgba(235,213,163,.28)';X.beginPath();X.moveTo(px+8,py+16);X.lineTo(px+24,py+16);X.moveTo(px+16,py+8);X.lineTo(px+16,py+24);X.stroke();return true}
+    if(tile===TT.WINDOW&&thornWindowTile(X,px,py,x,y))return true;
     if(tile===TT.WINDOW){
       const L=state.map[y]?.[x-1]===TT.WINDOW,R=state.map[y]?.[x+1]===TT.WINDOW,U=state.map[y-1]?.[x]===TT.WINDOW,D=state.map[y+1]?.[x]===TT.WINDOW,horiz=L||R;
       X.fillStyle='#291911';X.fillRect(px,py,32,32);X.fillStyle='#c2b697';X.fillRect(px,py+6,32,21);X.fillStyle='rgba(242,225,184,.11)';X.fillRect(px,py+8,32,4);
@@ -1424,6 +1425,7 @@ function drawCarpetSpecialTerrain(tile,px,py,x,y,now){
     const r=drawStructureSpecialTerrain(tile,px,py,x,y,now,X);if(r&&tile===TT.LOCKED_GATE){const d=doorPos96(x,y);if(d){const meta=keyMeta96(d.keyId);X.fillStyle=meta.color;X.fillRect(px+13,py+13,7,3);X.fillRect(px+15,py+16,3,6)}}return r
   }
 function drawStructureSpecialTerrain(tile,px,py,x,y,now,X){
+    if(tile===TT.WINDOW&&thornWindowTile(X,px,py,x,y))return true;
     if(tile===TT.WINDOW&&state.terrainAttachment58?.[k(x,y)]==='standing'){X.fillStyle='#826346';X.fillRect(px+6,py+3,2,27);X.fillRect(px+24,py+3,2,27);X.fillRect(px+6,py+3,20,2);X.fillRect(px+6,py+24,20,2);X.fillStyle='#d2bd90';X.fillRect(px+9,py+6,14,17);X.strokeStyle='#6e5238';X.lineWidth=1;X.beginPath();X.moveTo(px+16,py+6);X.lineTo(px+16,py+23);X.moveTo(px+9,py+14);X.lineTo(px+23,py+14);X.stroke();return true}
     if(tile===TT.WINDOW){
       const z=regionIndex(),frame=['#492419','#32463d','#4f324b','#485057','#4f4b36'][z],edge=['#a85d39','#719680','#a66e95','#879198','#bda454'][z];
@@ -1570,8 +1572,9 @@ function worldLightSources(){
  const palace=state.branchContext105?.id==='palace'?state.branchTerrain105?.palace105:null;if(palace){for(const l of palace.lights||[]){if(l.wall){if(state.map[l.y]?.[l.x]!==TT.PALACE_WALL_LAMP||terrainUnlit105(l.x,l.y))continue;add(l.x+l.dx,l.y+l.dy,l.color||'#ecc17d',3.7,.22,'palace-wall-lamp');}else add(l.x,l.y,l.color||'#ecc17d',3.4,.21,'palace-lamp');}for(const key of Object.keys(palace.windows||{})){const[x,y]=key.split(',').map(Number);if(state.map[y]?.[x]===TT.WALL)add(x,y,'#78bfc5',3.2,.10,'palace-window');}}
  for(const l of dojo?.lanterns||[])add(l.x,l.y,WORLD_LIGHT_ART.lantern,3.2,.19,'dojo');
  for(const l of state.branchTerrain105?.mirror105?.lights||[])add(l.x,l.y,l.color,l.r,l.power,'mirror');
+ for(const l of state.branchTerrain105?.thorn105?.lights||[])add(l.x,l.y,l.color,l.r,l.power,'lamp');
  for(const r of state.branchContext105?.id==='mirror'?state.rafts||[]:[])for(const o of r.objects||[])if(o.kind==='lamp')add(r.x+o.dx,r.y+o.dy,'#d9c8ff',3.2,.22,'mirror');
- for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const t=state.map[y][x];if(t===TT.BRAZIER||t===TT.COOKPOT)add(x,y,WORLD_LIGHT_ART.fire,3.2,.24);else if(t===TT.LANTERN_POST){
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const t=state.map[y][x];if((t===TT.BRAZIER||t===TT.COOKPOT)&&!terrainUnlit105(x,y))add(x,y,WORLD_LIGHT_ART.fire,3.2,.24);else if(t===TT.LANTERN_POST){
   const storm=state.branchTerrain105?.layoutVersion===12;
   add(x,y,storm?'#ffc170':(innFloorArt()?.lamp||WORLD_LIGHT_ART.lantern),storm?4.15:3.5,storm?.43:.23);
  }else if(t===TT.GOLD_LAMP)add(x,y,WORLD_LIGHT_ART.gold,3.5,.22);else if(t===TT.FOUNTAIN)add(x,y,WORLD_LIGHT_ART.water,2.3,.12);else if(t===TT.LAVA&&(x+y)%5===0)add(x,y,WORLD_LIGHT_ART.lava,2.3,.15,'lava');else if(t===TT.PORTAL)add(x,y,state.artifactDungeon46?globalThis.__MANRU_LEGEND_TERRAIN47__.theme(state.artifactDungeon46.id).glow:WORLD_LIGHT_ART.portal,2.2,.13,'portal')}
@@ -2058,8 +2061,8 @@ function drawBossIntent(){
  }
  X.restore();
 }
-  function potionIconHtml56R(item,cls=''){const a=app56(item),mark=!state||isPotionKnownByPlayer(item)?'':'?';return `<span class="vfHiIcon ${cls} v56PotionIcon" style="--liquid:${a.color};--glass:${a.glass}"><i class="neck"></i><i class="bottle"></i><i class="shine"></i><b class="mark">${mark}</b></span>`}
-  function drawPotionWorld56R(item){const px=item.x*TILE,py=item.y*TILE;X.save();X.fillStyle='rgba(0,0,0,.45)';X.fillRect(px+9,py+26,14,3);const a=app56(item);X.fillStyle='#5a3b27';X.fillRect(px+14,py+6,5,6);X.fillStyle='#bba782';X.fillRect(px+13,py+9,7,3);X.fillStyle='#4b2d20';X.fillRect(px+10,py+12,13,14);X.fillStyle=a.color;X.fillRect(px+12,py+14,9,10);X.fillStyle=a.glass;X.globalAlpha=.38;X.fillRect(px+13,py+15,2,7);X.globalAlpha=1;if(!isPotionKnownByPlayer(item)){X.fillStyle='#e3cfaa';X.font='900 8px ui-monospace,monospace';X.fillText('?',px+24,py+10)}X.restore()}
+  function potionIconHtml56R(item,cls=''){const a=app56(item),mark=!state||isPotionKnownByPlayer(item)?'':'?';if(a.design)return `<span class="vfHiIcon ${cls} v56PotionIcon"><img alt="" src="${thornBottleCanvas(a.design,a.color,a.glass).toDataURL()}" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"><b class="mark">${mark}</b></span>`;return `<span class="vfHiIcon ${cls} v56PotionIcon" style="--liquid:${a.color};--glass:${a.glass}"><i class="neck"></i><i class="bottle"></i><i class="shine"></i><b class="mark">${mark}</b></span>`}
+  function drawPotionWorld56R(item){const px=item.x*TILE,py=item.y*TILE;X.save();X.fillStyle='rgba(0,0,0,.45)';X.fillRect(px+9,py+26,14,3);const a=app56(item);if(a.design){X.drawImage(thornBottleCanvas(a.design,a.color,a.glass),px,py);if(!isPotionKnownByPlayer(item)){X.fillStyle='#e3cfaa';X.font='900 8px ui-monospace,monospace';X.fillText('?',px+24,py+10)}X.restore();return}X.fillStyle='#5a3b27';X.fillRect(px+14,py+6,5,6);X.fillStyle='#bba782';X.fillRect(px+13,py+9,7,3);X.fillStyle='#4b2d20';X.fillRect(px+10,py+12,13,14);X.fillStyle=a.color;X.fillRect(px+12,py+14,9,10);X.fillStyle=a.glass;X.globalAlpha=.38;X.fillRect(px+13,py+15,2,7);X.globalAlpha=1;if(!isPotionKnownByPlayer(item)){X.fillStyle='#e3cfaa';X.font='900 8px ui-monospace,monospace';X.fillText('?',px+24,py+10)}X.restore()}
   // ---- fast renderer: bypass accumulated drawMap wrapper stack on mobile/desktop
   const FRAME_PERF_STATE={last:0,lastMini:0,lastHud:0,lastViewport:0,dirty:true,avg:0,lastCost:0,frames:0};
   function drawOpaqueCloud(f,x,y,px,py,now){
@@ -2269,6 +2272,8 @@ function drawSubstrate(px,py,x,y,colors,visible){
     drawTerrainReactions(now,b);
     drawWorldLights(now,b);
     drawSceneryFog(b,colors.fog||'#080503');
+    // trees are objects: once their base is in view the whole tree is, so they are drawn after the tile fog and never cut by it
+    drawThornForest(b);
     drawGlassTowerBodies(b,now);
     drawCityBodies(b,now);
 
@@ -2832,6 +2837,30 @@ const ACTOR_SPEC={
   '상급 무도가':{a:'dojo',c:'#8c785b',h:'#bba27c',ac:'#d5ba85'},
   '백사 사범':{a:'dojo',c:'#d0be9f',h:'#bba27c',ac:'#846342'},
   '사범급 무도가':{a:'dojo',c:'#d0be9f',h:'#bba27c',ac:'#846342'},
+  '쐐기벌레':{a:'caterpillar',c:'#6f9a48',h:'#a9cf6a',ac:'#e8f0a8'},
+  '모기':{a:'mosquito',c:'#5a4a50',h:'#8a7a80',ac:'#e0a0a8'},
+  '알벌레':{a:'grub',c:'#d8cf9a',h:'#efe8bc',ac:'#7a6e3a'},
+  '벌레 알':{a:'egg',c:'#d8d0a0',h:'#f4eec8',ac:'#8a7e4a'},
+  '사마귀 알':{a:'egg',c:'#c9d6a0',h:'#eef4c8',ac:'#6f8a3a'},
+  '독가스 덩굴':{a:'gas_vine',c:'#3c6a26',h:'#7aa84a',ac:'#e6ff6a'},
+  '환각 포자초':{a:'gas_spore',c:'#5a2f78',h:'#a064c0',ac:'#ff5ad8'},
+  '실명 안개초':{a:'gas_mist',c:'#6e7684',h:'#b8c0cc',ac:'#c8d0dc'},
+  '철갑충':{a:'beetle',c:'#34423c',h:'#5e7468',ac:'#d9c27a'},
+  '병갑충':{a:'beetle_horn',c:'#4a382c',h:'#8a6a4a',ac:'#e0c27a'},
+  '개미굴':{a:'mound',c:'#7a5c3c',h:'#a88458',ac:'#3a2f2a'},
+  '불개미굴':{a:'mound',c:'#8a4a30',h:'#b8603c',ac:'#ff9a52'},
+  '독개미굴':{a:'mound',c:'#58603a',h:'#7a8a4a',ac:'#a8d050'},
+  '개미':{a:'ant',c:'#2f2622',h:'#5a4a40',ac:'#8a6a50'},
+  '불개미':{a:'ant',c:'#a8402c',h:'#d8683c',ac:'#ffc060'},
+  '독개미':{a:'ant',c:'#4d6a2e',h:'#86a84a',ac:'#d8f070'},
+  '매미 허물':{"a":"branch","c":"#b58f52","h":"#e3c689","ac":"#efe9d4","design":"cicada_husk"},
+  '푸른가시뱀':{a:'snake',c:'#2f5f90',h:'#6fa8d8',ac:'#c8ecff'},
+  '말벌':{a:'wasp',c:'#d6b24a',h:'#f0d878',ac:'#a33'},
+  '전기말벌':{a:'wasp',c:'#7fb8d8',h:'#c8ecff',ac:'#fff6a0'},
+  '가루나방':{a:'moth',c:'#8a8472',h:'#d8d2bc',ac:'#c8a0d8'},
+  '검은소금쟁이':{a:'strider',c:'#252c38',h:'#4a5666',ac:'#9ad0e8'},
+  '벌레덤불':{a:'bugbush',c:'#3c4c2e',h:'#5c7040',ac:'#d8e890'},
+  '큰사마귀':{a:'mantis',c:'#3d7a2c',h:'#6fa243',ac:'#ff5a1f',resolution:1.7},
   '객잔 쥐':{a:'rat',c:'#766858',h:'#ad9170',ac:'#cf5d5d'},
   '취객':{a:'drunk',c:'#765644',h:'#b18a63',ac:'#c8614f'},
   '객잔 경비병':{a:'inn_guard',c:'#5c4838',h:'#9f7652',ac:'#d2a45f'},
@@ -3513,6 +3542,42 @@ function drawBranchCreature(q,m,frame,sp){
   }
   break;
  }
+ case'cicada_husk':{
+  // A molted cicada skin left clinging upright: hollow amber shell split down the back, glassy empty eye bulbs, hooked forelegs, and a pale silk line it fires from the seam.
+  const style=(m.shackleStyle??0)%3,aim=m.intent61?.type==='shackleCounter';
+  const shell='#b58f52',shellD='#6e5230',shellL='#e3c689',hollow='#1c1510',silk='#efe9d4',vein='#8a6a3a';
+  const y=aim?3:b;
+  const leg=(x0,y0,x1,y1,x2,y2)=>{L(x0,y0,x1,y1,shellD,2.2);L(x1,y1,x2,y2,shellD,1.6);L(x0,y0,x1,y1,shell,1);L(x1,y1,x2,y2,shell,.8)};
+  if(style===0){
+   // upright on bark, legs spread wide
+   leg(12,19+y,6,16+y,4,24);leg(20,19+y,26,16+y,28,24);leg(13,24+y,8,27,6,32);leg(19,24+y,24,27,26,32);
+   P(shell,[[12,10+y],[16,8+y],[20,10+y],[22,20+y],[19,30],[16,32],[13,30],[10,20+y]]);
+   P(shellD,[[16,10+y],[17,20+y],[16,31],[15,20+y]],null);
+   for(const k of[-1,1])L(16+k*2,13+y,16+k*5,26,vein,.7);
+   E(12.4,10.4+y,2.6,2.8,shellL);E(19.6,10.4+y,2.6,2.8,shellL);E(12.4,10.8+y,1.4,1.7,hollow);E(19.6,10.8+y,1.4,1.7,hollow);
+   P(shellL,[[7,14+y],[11,12+y],[12,19+y],[8,21+y]]);P(shellL,[[25,14+y],[21,12+y],[20,19+y],[24,21+y]]);
+   L(8,15+y,10,19+y,vein,.6);L(24,15+y,22,19+y,vein,.6);
+  }else if(style===1){
+   // hanging head-down from a thread, forelegs hooked in front
+   L(16,0,16,9+y,silk,.9);
+   P(shell,[[12,10+y],[20,10+y],[22,20+y],[19,29],[16,31],[13,29],[10,20+y]]);
+   P(shellD,[[16,11+y],[17,21+y],[16,30],[15,21+y]],null);
+   E(12.6,25,2.4,2.6,shellL);E(19.4,25,2.4,2.6,shellL);E(12.6,25.4,1.3,1.6,hollow);E(19.4,25.4,1.3,1.6,hollow);
+   leg(11,13+y,5,18+y,8,24);leg(21,13+y,27,18+y,24,24);leg(12,16+y,7,12+y,5,7);leg(20,16+y,25,12+y,27,7);
+   P(shellL,[[11,10+y],[8,6+y],[13,9+y]],null);P(shellL,[[21,10+y],[24,6+y],[19,9+y]],null);
+  }else{
+   // crouched, shoulders hunched, wing cases folded over the back
+   leg(11,22+y,5,24,3,30);leg(21,22+y,27,24,29,30);leg(13,26+y,10,30,8,33);leg(19,26+y,22,30,24,33);
+   P(shell,[[9,24+y],[12,14+y],[16,12+y],[20,14+y],[23,24+y],[19,30],[13,30]]);
+   P(shellL,[[11,16+y],[16,13+y],[16,27],[12,26]],null);P(shellD,[[16,13+y],[21,16+y],[20,26],[16,27]],null);
+   L(16,13+y,16,27,hollow,.8);
+   E(12,19+y,2.2,2.4,shellL);E(20,19+y,2.2,2.4,shellL);E(12,19.4+y,1.2,1.4,hollow);E(20,19.4+y,1.2,1.4,hollow);
+   P(shell,[[7,18+y],[11,14+y],[12,21+y]]);P(shell,[[25,18+y],[21,14+y],[20,21+y]]);
+  }
+  // the seam stays open: a thread of silk gathers there when it aims
+  if(aim){L(16,8+y,16,3,silk,1);L(16,3,10,0,silk,.7);L(16,3,22,0,silk,.7);R(15,6+y,2,2,silk)}
+  break;
+ }
  case'hook_prisoner':{
   // Emaciated prisoner with exposed bones, a striped rag and one exaggerated hooked arm.
   P('#493631',[[10,14+b],[18,13+b],[21,22+b],[17,27],[9,27],[7,20+b]]);P(c,[[11,15+b],[18,15+b],[18,24],[10,24]],null);
@@ -3566,7 +3631,7 @@ function monsterCanvas(m,frame=0){
  if(m?.palaceActor105||monsterSpeciesName(m)==='용궁 정원사'){const key='palace:'+(m.palaceActor105||'gardener')+':'+!!(m.palaceLotus105&&palaceWet(m))+':'+heldWeaponKey1001(m.weapon)+':'+frame;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas(m,m.palaceActor105==='king'?PALACE_KING_SPRITE.resolution:1);drawPalaceActor(q,m,frame);ACTOR_CACHE.set(key,c);return c;}
  if(m?.citadelActor105&&(m.citadelActor105==='lancer'||!ACTOR_SPEC[monsterSpeciesName(m)])){const key='citadel:'+m.name+':'+frame;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas();drawCitadelActor(q,m,frame);ACTOR_CACHE.set(key,c);return c;}
  if(m?.branchBoss105||m?.treeMimic105||m?.hiveTree105||m?.beeSwarm105){const dormant=m.treeMimic105&&m.mimicDormant105!==false,disguise=dormant?[state?.branchContext105?.id||'stockade',m.x,m.y,branchHeight(m.x,m.y)].join(':'):'awake',key='mountain:'+m.name+':'+dormant+':'+disguise+':'+frame;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas(null,m.branchBoss105?2:1);if(!m.branchBoss105)q.translate(0,4);drawMountainActor(q,m,frame);ACTOR_CACHE.set(key,c);return c;}
- const source=m?.combatFixture54==='slime-shell'?{a:'slime_shell_empty'}:shellSlimeProtected(m)?{a:'slime_shell'}:m?.shellSlime?{a:'slime_shell_exposed'}:m?.martialActor105?ACTOR_SPEC['문하생']:m?.combatFixture54==='core'?{a:'thought_core',c:'#382840',h:m.color,ac:'#fff1ce'}:m?.combatFixture54==='silk'?{a:'silk_mirror'}:ACTOR_SPEC[m?.name]||ACTOR_SPEC[m?.spriteSpecies105]||ACTOR_SPEC[monsterSpeciesName(m)]||genericSpec(m),sp=m?.shopPortrait58===2?{...ACTOR_SPEC['구미호'],c:'#305879',h:'#8bc6e0',ac:'#dbf3fa'}:source,a=sp.a,revivePhase=m?.revivePhase57||'normal',key=`r9|${m?.name||a}|${a}|${m?.shopPortrait58??''}|${m?.silkMirrorColor54||''}|${revivePhase}|${sp.design==='shackle_doll'?[m.shackleStyle??0,m.intent61?.type==='shackleCounter'].join(':'):''}|${m.martialActor105?[m.dojoRank105,m.dojoStyle105,JSON.stringify(m.dojoLook105||{}),m.weapon?.name||'fist',m.armor?.name||'',m.cloak?.name||''].join(':'):''}|${frame}`;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas(m,sp.resolution||1),b=frame?1:0;q.clearRect(0,0,32,36);
+ const source=m?.combatFixture54==='slime-shell'?{a:'slime_shell_empty'}:shellSlimeProtected(m)?{a:'slime_shell'}:m?.shellSlime?{a:'slime_shell_exposed'}:m?.martialActor105?ACTOR_SPEC['문하생']:m?.combatFixture54==='core'?{a:'thought_core',c:'#382840',h:m.color,ac:'#fff1ce'}:m?.combatFixture54==='silk'?{a:'silk_mirror'}:ACTOR_SPEC[m?.name]||ACTOR_SPEC[m?.spriteSpecies105]||ACTOR_SPEC[monsterSpeciesName(m)]||genericSpec(m),sp=m?.shopPortrait58===2?{...ACTOR_SPEC['구미호'],c:'#305879',h:'#8bc6e0',ac:'#dbf3fa'}:source,a=sp.a,revivePhase=m?.revivePhase57||'normal',key=`r9|${m?.name||a}|${a}|${m?.shopPortrait58??''}|${m?.silkMirrorColor54||''}|${revivePhase}|${m?.antMound105?m.moundDormant105!==false:''}|${m?.name==='전기말벌'?'e':''}|${(sp.design==='shackle_doll'||sp.design==='cicada_husk')?[m.shackleStyle??0,m.intent61?.type==='shackleCounter'].join(':'):''}|${m.martialActor105?[m.dojoRank105,m.dojoStyle105,JSON.stringify(m.dojoLook105||{}),m.weapon?.name||'fist',m.armor?.name||'',m.cloak?.name||''].join(':'):''}|${frame}`;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas(m,sp.resolution||1),b=frame?1:0;q.clearRect(0,0,32,36);
  const hi=sp.h, base=sp.c, ac=sp.ac;
  switch(a){ case'branch':{drawBranchCreature(q,m,frame,sp);break;}case'dojo':{drawDojoActor(q,m,frame);break;
  }case'thought_core':{
@@ -3660,6 +3725,69 @@ break;}
    eR9(q,19.5,32.5,1,1.7,venom,null);r(glint,19,31.5,.5,1);eR9(q,8,28+b,.7,1.1,'#90aa51',null);
    break;
   }
+  case'caterpillar':{shadow1012(q,16,33,26);const segs=[[6,25],[11,22],[16,21],[21,22],[26,25]];for(let i=0;i<5;i++){const[x,y]=segs[i];eR9(q,x,y+(i%2?b:0),4.7,4.6,i%2?base:hi)}for(const[x,y]of segs)for(let a2=-2;a2<=2;a2++)lR9(q,x+a2*1.6,y-4+(a2%2?0:b),x+a2*2.3,y-9,ac,1.2);eR9(q,28,21+b,4.4,4.2,hi);eyePairR9(q,26,30,20+b,'#1c1f14');lR9(q,29,16+b,31,11,ac,1);lR9(q,26,16+b,25,11,ac,1);for(const x of[7,12,17,22])lR9(q,x,29,x,31,'#2f3a22',1.4);break}
+  case'mosquito':{shadow1012(q,16,33,13);q.globalAlpha=.55;eR9(q,9,12+b,8,3.2,'#c8d0d8',null);eR9(q,23,12+b,8,3.2,'#c8d0d8',null);q.globalAlpha=1;eR9(q,16,24+b,3.2,5,'#9b3a46');eR9(q,16,17+b,3.4,6,base);eR9(q,16,10+b,3,3,hi);lR9(q,16,11+b,22,19+b,'#2b2326',1.1);for(const sx of[-1,1])for(const y of[16,19,22]){lR9(q,16+sx*2,y+b,16+sx*8,y+5+b,base,.9);lR9(q,16+sx*8,y+5+b,16+sx*10,y+11+b,base,.8)}eyePairR9(q,14.8,17.2,9.5+b,ac);break}
+  case'grub':{shadow1012(q,16,33,28);eR9(q,15,23+b,12.5,8.5,base);for(let i=0;i<4;i++)lR9(q,9+i*4,16+b,9+i*4,30,'rgba(80,70,40,.35)',1);for(const[x,y]of[[8,24],[13,27],[18,24],[22,27]])eR9(q,x,y+b,2.2,2.2,'#f3ecc4','#8a7e4a');eR9(q,27,21+b,4.6,4.3,hi);eyePairR9(q,26,29,20+b,'#2a2418');lR9(q,29,17+b,31,13,ac,1);lR9(q,26,17+b,25,13,ac,1);break}
+  case'egg':{shadow1012(q,16,33,18);eR9(q,16,21+b,8,9.5,base);eR9(q,13,17+b,3,4,hi,null);for(const[x,y]of[[18,22],[15,26],[19,19]])eR9(q,x,y+b,1.2,1,ac,null);glowR9(q,16,21,11,'rgba(255,246,200,.18)');break}
+  case'beetle':{shadow1012(q,16,33,26);for(const y of[18,23,28]){lR9(q,6,y+b,1,y+3,hi,2);lR9(q,26,y+b,31,y+3,hi,2)}eR9(q,16,22+b,11,9,base);eR9(q,16,21+b,9,7.2,hi);lR9(q,16,13+b,16,29+b,'rgba(0,0,0,.45)',1.2);for(const x of[10,13,19,22])lR9(q,x,16+b,x,28+b,'rgba(0,0,0,.28)',1);eR9(q,16,10+b,4.5,3.6,base);lR9(q,13,8+b,10,3+b,ac,1.6);lR9(q,19,8+b,22,3+b,ac,1.6);eyePairR9(q,14,18,10+b,'#f0d98a');break}
+  case'beetle_horn':{shadow1012(q,16,33,26);for(const y of[19,24,28]){lR9(q,6,y+b,1,y+3,hi,2);lR9(q,26,y+b,31,y+3,hi,2)}eR9(q,16,23+b,10,8.5,base);eR9(q,16,22+b,8.2,6.8,hi);lR9(q,16,15+b,16,30+b,'rgba(0,0,0,.45)',1.2);eR9(q,16,13+b,4.6,3.8,base);pR9(q,ac,[[15,12+b],[13,2+b],[16,5+b],[19,2+b],[17,12+b]]);lR9(q,13,12+b,9,7+b,ac,1.4);lR9(q,19,12+b,23,7+b,ac,1.4);eyePairR9(q,14,18,13+b,'#f0d98a');break}
+  case'ant':{shadow1012(q,16,33,22);for(const[ox,oy]of[[5,20],[16,16],[11,27]]){eR9(q,ox,oy+b,2.6,2.2,base);eR9(q,ox+3.6,oy+b,2,1.8,hi);eR9(q,ox+7.2,oy+b,3.4,2.7,base);eR9(q,ox+8,oy+b,1.6,1.3,ac,null);for(const dx of[2,4,6]){lR9(q,ox+dx,oy+b,ox+dx-1,oy+4+b,base,.8);lR9(q,ox+dx,oy+b,ox+dx-1,oy-3+b,base,.8)}lR9(q,ox-1,oy+b,ox-3,oy-3+b,hi,.7)}break}
+  case'mound':{const dorm=m.moundDormant105!==false;shadow1012(q,16,33,28);pR9(q,base,[[2,31],[6,22],[12,16],[20,16],[26,22],[30,31]]);pR9(q,hi,[[6,24],[12,18],[17,18],[11,27],[7,28]],null);for(const[x,y]of[[8,27],[14,24],[22,26],[19,21]])eR9(q,x,y,1.4,1,'rgba(0,0,0,.25)',null);if(!dorm){eR9(q,16,23+b,6.5,3.8,'#17110c');eR9(q,16,22.6+b,4.8,2.5,'#050403');for(const[x,y]of[[9,20],[24,22],[12,29]])eR9(q,x,y+b,1.2,1,ac,null);glowR9(q,16,23,9,'rgba(255,150,80,.18)')}else{for(const x of[6,11,22,27])lR9(q,x,24,x+(x<16?-1:1),20,'#4a5a30',1)}break}
+  case'wasp':{shadow1012(q,16,33,14);q.globalAlpha=.6;eR9(q,9,14+b,7,3,'#e8f2f8',null);eR9(q,23,14+b,7,3,'#e8f2f8',null);q.globalAlpha=1;if(m.name==='전기말벌')glowR9(q,16,20,12,'rgba(127,200,232,.5)');eR9(q,16,21+b,4,8,base);for(const y of[18,22,26])lR9(q,12.5,y+b,19.5,y+b,'#1a1612',1.6);eR9(q,16,12+b,3.2,3.2,hi);lR9(q,16,29+b,16,33,'#1a1612',1.6);eyePairR9(q,14.8,17.2,11.6+b,ac);if(m.name==='전기말벌'){q.strokeStyle='#fff6a0';q.lineWidth=1;q.beginPath();q.moveTo(5,10);q.lineTo(9,13);q.lineTo(7,16);q.lineTo(11,19);q.stroke()}break}
+  case'moth':{shadow1012(q,16,33,18);for(const sx of[-1,1]){pR9(q,hi,[[16,17+b],[16+sx*14,6+b],[16+sx*15,18+b],[16+sx*8,24+b]]);pR9(q,base,[[16,18+b],[16+sx*12,12+b],[16+sx*12,20+b],[16+sx*6,23+b]],null);eR9(q,16+sx*9,15+b,2.2,2.2,ac,null)}eR9(q,16,19+b,2.6,6,base);eR9(q,16,12+b,2.4,2.4,hi);lR9(q,15,11+b,12,5,ac,1);lR9(q,17,11+b,20,5,ac,1);break}
+  case'strider':{shadow1012(q,16,33,24);eR9(q,16,20+b,4,3,base);eR9(q,16,16+b,2.5,2.5,hi);for(const sx of[-1,1]){lR9(q,16+sx*3,19+b,16+sx*12,14+b,base,1.2);lR9(q,16+sx*12,14+b,16+sx*15,22,base,1);lR9(q,16+sx*3,21+b,16+sx*13,26+b,base,1.2);lR9(q,16+sx*13,26+b,16+sx*14,31,base,1);eR9(q,16+sx*15,31,3,1,'rgba(160,210,230,.45)',null)}eyePairR9(q,15,17,15+b,ac);break}
+  case'bugbush':{shadow1012(q,16,33,24);for(const[x,y,r]of[[9,24,7],[22,24,7],[16,19,8],[12,14,6],[21,15,6]])eR9(q,x,y,r,r*.85,base);for(const[x,y,r]of[[11,20,4],[20,18,4],[16,12,3]])eR9(q,x,y,r,r*.8,hi,null);for(const[x,y]of[[10,22],[20,18],[14,27],[23,25],[16,14],[8,28]]){eR9(q,x,y+b,1.5,1.2,ac,null);lR9(q,x-2,y-1+b,x+2,y-1+b,'#222',.7)}break}
+  case'mantis':{shadow1012(q,16,33,26);const dk='#0f1c0b',deep='#264d1c',bone='#efe8cc',eye='#ffa628';
+   const X=(sx,x)=>sx<0?x:32-x,P2=(sx,col,pts,st)=>pR9(q,col,pts.map(([x,y])=>[X(sx,x),y]),st);
+   // two broad leaf-shaped wings behind the body
+   for(const sx of[-1,1]){P2(sx,deep,[[13.4,14+b],[7,17+b],[4.6,29],[11.6,31.6],[14,23]]);lR9(q,X(sx,13),16+b,X(sx,7.6),28.4,dk,.7)}
+   // slender abdomen
+   pR9(q,base,[[13,21],[19,21],[19.8,27],[16,32.6],[12.2,27]]);for(const y of[24,27])lR9(q,13.2,y,18.8,y,dk,.8);
+   // two pairs of thick legs
+   for(const sx of[-1,1]){lR9(q,X(sx,13.6),23.4,X(sx,7),26,dk,2.4);lR9(q,X(sx,7),26,X(sx,5),32.6,dk,2);lR9(q,X(sx,13.8),26.4,X(sx,9),30.2,dk,2.2);lR9(q,X(sx,9),30.2,X(sx,8),33,dk,1.8)}
+   // long upright thorax
+   pR9(q,base,[[13.4,11.6+b],[18.6,11.6+b],[19.2,22],[12.8,22]]);lR9(q,16,12.6+b,16,21.4,hi,2);
+   // the raised scythes: a heavy upper arm, then a clean crescent blade with four fangs on its inner edge
+   for(const sx of[-1,1]){
+    P2(sx,base,[[13.4,13.6+b],[11.6,9.6+b],[4.2,3.4+b],[3.2,7+b],[10.8,14.6+b]]);
+    P2(sx,hi,[[4.2,3.4+b],[1.4,11+b],[4.6,19.6],[9.4,24],[8.4,16.4+b],[6.4,10.4+b]]);
+    for(const[x,y]of[[6.9,12.2],[7.5,15.4],[8.2,18.6],[8.9,21.6]])P2(sx,bone,[[x,y-1.4],[x+2.8,y+.6],[x,y+1.6]],null);
+    lR9(q,X(sx,2.8),8+b,X(sx,4.2),17.6,'#d6e8a6',.9)}
+   // a neat angular head: two amber eyes, short jaws, long feelers
+   pR9(q,base,[[10,1.2+b],[22,1.2+b],[20.4,9.4+b],[16,13.6+b],[11.6,9.4+b]]);
+   for(const sx of[-1,1]){P2(sx,eye,[[11.2,3.2+b],[15.6,4.2+b],[14.2,8.4+b]]);P2(sx,'#fff3b0',[[13,4.6+b],[14.8,5+b],[14.1,6.8+b]],null);lR9(q,X(sx,14.6),4.4+b,X(sx,14.6),8+b,dk,.8);lR9(q,X(sx,13),2.2+b,X(sx,8.6),-1.6+b,dk,.8)}
+   pR9(q,bone,[[14.6,11+b],[17.4,11+b],[16,14+b]],null);
+   break}
+  case'gas_vine':{shadow1012(q,16,33,23);const dk='#12200c',bone='#cfd69a',gas='rgba(150,215,70,';
+   // thorned, knotted stalk gripping the ground, topped by a hunched pod with a jagged toothed maw
+   for(const sx of[-1,1]){q.strokeStyle=dk;q.lineWidth=2.4;q.lineCap='round';q.beginPath();q.moveTo(16,31);q.quadraticCurveTo(16+sx*7,31,16+sx*11,27);q.stroke()}
+   q.strokeStyle=dk;q.lineWidth=5.2;q.beginPath();q.moveTo(16,32);q.bezierCurveTo(8,28,23,25,16,19);q.stroke();q.strokeStyle=base;q.lineWidth=3.2;q.beginPath();q.moveTo(16,32);q.bezierCurveTo(8,28,23,25,16,19);q.stroke();
+   for(const[x,y,d]of[[11.4,28.4,-1],[19.6,26.2,1],[13.2,23.6,-1],[18.8,21,1]])pR9(q,bone,[[x,y],[x+d*3.4,y-1.2],[x+d*.4,y-3]],null);
+   pR9(q,dk,[[7.4,17+b],[9,9.8+b],[16,6.4+b],[23,9.8+b],[24.6,17+b],[20,21+b],[12,21+b]]);pR9(q,base,[[8.8,16.6+b],[10.2,10.8+b],[16,8+b],[21.8,10.8+b],[23.2,16.6+b],[19.4,19.8+b],[12.6,19.8+b]],null);
+   pR9(q,'#1a2a10',[[9.6,13.2+b],[16,11+b],[22.4,13.2+b],[20.4,15.6+b],[16,14.2+b],[11.6,15.6+b]]);
+   for(let i=0;i<5;i++){const x=10.8+i*2.6;pR9(q,bone,[[x,13.2-(i%2?.2:.8)+b],[x+1.3,15.8+b],[x+2.4,13.2-(i%2?.2:.8)+b]],null)}
+   eR9(q,16,13.4+b,1.6,.8,'#e6ff6a',null);
+   for(const x of[10.8,21.2])pR9(q,bone,[[x,10+b],[x+(x<16?-1.6:1.6),5.4+b],[x+(x<16?1.4:-1.4),9+b]],null);
+   q.fillStyle=gas+'.5)';for(const[x,y,r]of[[12,6,2.6],[19.6,4,3.2],[15.6,1.6,2.2],[24,7,1.8],[8,3.4,1.5]]){q.beginPath();q.arc(x,y-b*.5,r,0,6.3);q.fill()}
+   break}
+  case'gas_spore':{shadow1012(q,16,33,23);const dk='#140a1e',glow='#ff5ad8';
+   // a twisted pale stem rooted in a mat of grasping hyphae, a swollen cap bristling with ridges, studded with glowing eye-spots
+   for(const sx of[-1,1]){lR9(q,16,31,16+sx*10,30.4,'#8a6a98',1.2);lR9(q,16,31,16+sx*7,27.6,'#8a6a98',1)}
+   q.strokeStyle='#241530';q.lineWidth=5.6;q.lineCap='round';q.beginPath();q.moveTo(16,32);q.bezierCurveTo(21,27,10,24,16,18.6);q.stroke();q.strokeStyle='#cdbbd6';q.lineWidth=3.6;q.beginPath();q.moveTo(16,32);q.bezierCurveTo(21,27,10,24,16,18.6);q.stroke();
+   pR9(q,dk,[[2.8,17+b],[4.6,9.6+b],[10,5+b],[16,3.4+b],[22,5+b],[27.4,9.6+b],[29.2,17+b],[24,20.4+b],[16,19+b],[8,20.4+b]]);
+   pR9(q,base,[[4.6,16.6+b],[6,10.6+b],[10.6,6.6+b],[16,5.2+b],[21.4,6.6+b],[26,10.6+b],[27.4,16.6+b],[16,17.6+b]],null);
+   for(let i=0;i<8;i++){const x=6+i*2.9;lR9(q,x,17.2+b,x+(x<16?-.6:.6),20+b,glow,.7)}
+   lR9(q,6,12+b,26,12+b,dk,.0);for(const[x,y,r]of[[9.6,11.4,1.9],[16,8.4,2.3],[22.6,11.2,2],[13,14,1.2],[19.6,14.4,1.2]]){eR9(q,x,y+b,r+.9,r*.8+.9,dk,null);eR9(q,x,y+b,r,r*.8,glow,null);eR9(q,x,y+b,r*.35,r*.7,dk,null)}
+   q.fillStyle='rgba(255,140,235,.75)';for(const[x,y]of[[5,4],[11,1.4],[20,2],[27,5],[8,8],[24,0.6]]){q.beginPath();q.arc(x,y-b,.9,0,6.3);q.fill()}
+   break}
+  case'gas_mist':{shadow1012(q,16,33,23);const dk='#14171e',spike='#e9edf2';
+   // a cluster of grey spore-pods bristling with long white spines, venting a low pale fog
+   for(const[x,y]of[[9,28],[16,30],[23,27]])lR9(q,x,y,x+(x<16?-1:x>16?1:0),y-7,dk,2);
+   for(const[x,y,r]of[[16,14,7.4],[8.4,19,5],[23.8,18.4,5.4]]){
+    for(let i=0;i<12;i++){const a=i*Math.PI/6+(x*.1),x1=x+Math.cos(a)*r*.9,y1=y+Math.sin(a)*r*.9+b*.5,x2=x+Math.cos(a)*(r+5.4),y2=y+Math.sin(a)*(r+5.4)+b*.5;if(y2>31)continue;pR9(q,spike,[[x1-Math.sin(a)*.9,y1+Math.cos(a)*.9],[x2,y2],[x1+Math.sin(a)*.9,y1-Math.cos(a)*.9]],dk)}
+    eR9(q,x,y+b*.5,r+1,r+1,dk);eR9(q,x,y+b*.5,r,r,base);eR9(q,x-r*.3,y-r*.34+b*.5,r*.42,r*.34,hi,null);eR9(q,x,y+b*.5,r*.28,r*.28,dk,null)}
+   q.fillStyle='rgba(205,214,226,.42)';for(const[x,y,r]of[[5,29,3.4],[14,31.4,3.8],[24,30,3.4],[29,25,2.2],[2,24,2]]){q.beginPath();q.ellipse(x,y,r*1.6,r*.7,0,0,6.3);q.fill()}
+   break}
   case'spider':{shadow1012(q,16,33,28);for(const [x1,y1,x2,y2]of[[11,19,1,10],[10,22,0,19],[11,26,1,32],[21,19,31,10],[22,22,32,19],[21,26,31,32],[13,18,5,4],[19,18,27,4]])lR9(q,x1,y1+b,x2,y2+b,hi,2);eR9(q,16,22+b,10,8,base);eR9(q,16,13+b,6,5,hi);for(const[x,y]of[[13,11],[17,10],[20,13],[15,15]])eye1012(q,x,y+b,ac);break}
   case'reaper':{shadow1012(q,16,33,22);pR9(q,base,[[8,15+b],[16,9+b],[24,15+b],[27,30+b],[20,28+b],[16,34],[12,28+b],[5,30+b]]);eR9(q,16,11+b,4,4,'#7f9382');pR9(q,'#27372e',[[5,9+b],[16,4+b],[27,9+b],[23,11+b],[9,11+b]],null);eyePairR9(q,14,18,11+b,ac);lR9(q,25,29,29,8,'#b7c5aa',2);pR9(q,'#cdd7bd',[[29,7],[24,9],[29,11],[32,10]],null);q.globalAlpha=.35;glowR9(q,16,19,10,'rgba(160,210,170,.45)');q.globalAlpha=1;break}
   case'flower':{shadow1012(q,16,33,20);lR9(q,16,31,16,16,base,3);for(const [x,y,rx,ry]of[[16,8,5,7],[8,14,7,5],[24,14,7,5],[10,22,6,5],[22,22,6,5]])eR9(q,x,y+b,rx,ry,hi);eR9(q,16,15+b,6,6,ac);eyePairR9(q,14,18,15+b,'#3b2636');for(const x of[8,12,20,24])lR9(q,16,29,x,34,'#3f5d34',2);break}
@@ -4534,6 +4662,52 @@ function drawFood(q,it){
   line(q,24,16,24,10,'#8f7440',2);ell(q,'#d4b574',24,9,3,2);line(q,22,9,19,7,'#c9ab6a',1);line(q,26,9,29,7,'#c9ab6a',1);
   for(const [x,y]of[[9,20],[38,24],[11,38]])itemArtDot(q,x,y,'#c99bd6');
  }
+ else if(n==='쐐기 허물'){
+  // a curled, bristling caterpillar husk: pale ridged segments in an arc, each tufted with dark spines
+  for(const [x,y,r] of [[14,30,5.6],[19,24,6],[25,20,6.2],[31,19,5.8],[36,22,5]]){
+   for(let a=-2;a<=2;a++){const ang=-Math.PI/2+a*.55;line(q,x+Math.cos(ang)*r*.8,y+Math.sin(ang)*r*.8,x+Math.cos(ang)*(r+4.5),y+Math.sin(ang)*(r+4.5),'#3a2e1c',1.3)}
+   ell(q,'#2a2216',x+.6,y+.9,r+1,r+1);ell(q,'#cdbf8f',x,y,r,r);ell(q,'#ebe0b4',x-r*.3,y-r*.35,r*.5,r*.4);line(q,x-r*.7,y+r*.1,x+r*.7,y-r*.1,'#8f7e52',1)}
+  ell(q,'#2a2216',11,33,3.2,3.2);ell(q,'#a89868',11,33,2.4,2.4);itemArtDot(q,10,32,'#1a140c');
+ }
+ else if(n==='포자 줄기'){
+  // a dry grey-green stalk bowed under a cracked spore sac that leaks yellow dust
+  line(q,24,41,22,29,'#1c2a1e',5);line(q,24,41,22,29,'#7e9a72',3);line(q,23,36,17,31,'#7e9a72',2);line(q,24,33,31,29,'#6a8660',2);
+  ell(q,'#1c2a1e',22,22,9.5,8.5);ell(q,'#a8b878',22,22,8.5,7.5);ell(q,'#cdd8a0',19,19,4.4,3.4);
+  line(q,18,18,23,25,'#4a5a34',1);line(q,26,17,24,24,'#4a5a34',1);
+  for(const [x,y,r] of [[33,16,1.8],[36,21,1.4],[31,10,1.5],[13,12,1.4],[27,7,1.2],[38,13,1.1]])ell(q,'#e6e48a',x,y,r,r);
+ }
+ else if(n==='나방 가루'){
+  // a pinch of lilac scale-dust heaped on a torn wing-scrap, glittering
+  poly(q,'#2a2433',[[9,34],[13,20],[24,13],[36,19],[40,32],[30,39],[16,40]]);poly(q,'#5c5470',[[11,33],[15,22],[24,16],[34,21],[38,31],[29,37],[17,38]]);
+  for(const [x1,y1,x2,y2] of [[24,16,18,35],[24,16,24,37],[24,16,32,34],[24,16,13,27],[24,16,36,26]])line(q,x1,y1,x2,y2,'#8a80a6',1);
+  ell(q,'#443a5c',25,34,11,5);ell(q,'#cbbfe8',25,32,10,4.6);ell(q,'#e8e0fa',22,30,5.5,2.4);
+  for(const [x,y] of [[16,26],[33,25],[29,19],[20,22],[36,33],[12,34]])itemArtDot(q,x,y,'#fff6ff');
+ }
+ else if(n==='말벌 침'){
+  // a long, curved stinger on its small venom sac, a bead of amber at the tip
+  poly(q,'#2a1c0c',[[10,40],[7,33],[12,22],[22,12],[34,6],[40,6],[36,11],[28,17],[20,26],[17,36]]);
+  poly(q,'#d7a038',[[11,38],[10,33],[14,24],[23,15],[34,8],[37,8],[32,13],[25,19],[18,28],[16,35]]);
+  line(q,13,30,22,17,'#f4d890',1.2);
+  ell(q,'#2a1c0c',12,38,7.5,5.5);ell(q,'#8a5a1c',12,38,6.4,4.6);ell(q,'#e0a838',10,36,3.2,2);
+  ell(q,'#2a1c0c',41,11,2.2,3.2);ell(q,'#f0b84a',41,11,1.4,2.4);
+ }
+ else if(n==='개미 턱'){
+  // a pair of dark mandibles hooked toward each other, saw-edged on the inside
+  for(const sx of [-1,1]){const T=x=>24+sx*x;
+   poly(q,'#2a0f08',[[T(2),40],[T(9),34],[T(12),22],[T(8),11],[T(3),6],[T(5),14],[T(5),24],[T(1),32]]);
+   poly(q,'#8a3a1c',[[T(3),38],[T(8),33],[T(10.4),22],[T(7),12],[T(4.4),9],[T(5.4),16],[T(5.4),25],[T(2),31]]);
+   for(const y of [14,19,24,29])poly(q,'#e8c8a0',[[T(5.2),y],[T(1.6),y+1.6],[T(5.2),y+3]]);
+   line(q,T(9),30,T(10.4),20,'#c8683a',1)}
+  ell(q,'#2a0f08',24,40,7,3.4);ell(q,'#6a2a14',24,39.4,5.6,2.4);
+ }
+ else if(n==='허물 조각'){
+  // a translucent amber shard of a cast shell: ridged, glassy, with a bright edge
+  poly(q,'#3a2c14',[[8,30],[12,16],[24,7],[37,12],[41,26],[34,38],[18,40]]);
+  poly(q,'#c9a85a',[[10,29],[14,18],[24,10],[35,14],[39,25],[33,36],[19,38]]);
+  poly(q,'#ecd48c',[[14,24],[17,17],[24,13],[31,15],[27,22],[20,27]]);
+  for(const y of [20,25,30,34])line(q,13+(y-20)*.2,y,36-(y-20)*.2,y-1.2,'#a98a42',.9);
+  poly(q,'#fff2c0',[[17,16],[24,11],[22,15],[18,18]]);
+ }
  else if(n==='깨끗한 물'||n==='빙결액'){outlineRect(q,15,9,18,30,'#7a8a89');rect(q,17,15,14,20,n==='빙결액'?'#a9d6df':'#77b7c3');rect(q,20,7,8,6,'#76563c');rect(q,19,17,3,14,'rgba(255,255,255,.35)');if(n==='빙결액')poly(q,'#e5f7f3',[[24,16],[28,23],[24,30],[20,23]])}
  else {outlineRect(q,10,16,28,20,'#6d4e35');rect(q,13,13,22,8,'#d5b47a');rect(q,16,22,16,8,'#709b4d')}
 }
@@ -5254,6 +5428,7 @@ function drawBranchCell(t,px,py,x,y,foreground=null){
  if(state.branchContext105.id==='dojo')return drawDojoCell(t,px,py,x,y);
  if(state.branchContext105.id==='citadel')return drawCitadelCell(t,px,py,x,y,foreground);
  if(state.branchContext105.id==='mine')return drawMineCell(t,px,py,x,y,foreground);
+ if(state.branchContext105.id==='thorn')return drawThornCell(t,px,py,x,y,foreground);
  if(BRANCH_RENDER_MAP!==state.map){BRANCH_RENDER_MAP=state.map;BRANCH_TILE_CACHE.clear()}
  const indoor=['canal','granary'].includes(state.branchContext105.id),actual=t;t=terrainBaseTile58(x,y,t);if(!indoor&&[TT.GARDEN_TREE,TT.STONE_PILLAR,TT.CRATE,TT.JAR,TT.RACK].includes(actual)&&state.branchTerrain105.props[k(x,y)])t=actual;
  if(isWaterTile105(t)||indoor&&[TT.VOID,TT.LAVA,TT.MERCURY].includes(t)){
@@ -5444,7 +5619,7 @@ function drawMountainActor(q,m,frame){
  }
 
  if(m.beeSwarm105){for(let i=0;i<5;i++){const x=5+(i*11)%23,y=8+(i*7)%19+(frame%2?i%2:-i%2);q.fillStyle='#b8d5ce';q.fillRect(x-2,y-3,3,3);q.fillRect(x+3,y-2,3,2);q.fillStyle='#272b28';q.fillRect(x-1,y,7,4);q.fillStyle='#d1a852';q.fillRect(x,y,2,3);q.fillRect(x+4,y,1,3);q.fillStyle='#efdb99';q.fillRect(x,y,2,1)}return;}
- if(m.hiveTree105){q.fillStyle='#263229';q.fillRect(5,27,24,4);q.strokeStyle='#3e332b';q.lineWidth=5;q.beginPath();q.moveTo(11,31);q.lineTo(16,21);q.lineTo(14,5);q.moveTo(15,17);q.lineTo(5,11);q.lineTo(1,4);q.moveTo(15,12);q.lineTo(25,8);q.lineTo(30,2);q.stroke();q.strokeStyle='#a48c66';q.lineWidth=2;q.stroke();q.fillStyle='#66533c';q.fillRect(19,10,8,13);q.fillStyle='#c1a05d';q.fillRect(18,12,10,8);q.fillStyle='#e0bd72';q.fillRect(20,10,5,2);for(let y=13;y<21;y+=3){q.fillStyle='#806537';q.fillRect(19,y,8,1);q.fillStyle='#332d24';q.fillRect(y%2?23:21,y+1,2,2)}q.fillStyle='#65734b';q.fillRect(3,3,5,2);q.fillRect(24,4,4,2);return;}
+ if(m.hiveTree105){q.fillStyle='#263229';q.fillRect(5,27,24,4);q.strokeStyle='#3e332b';q.lineWidth=5;q.beginPath();q.moveTo(11,31);q.lineTo(16,21);q.lineTo(14,5);q.moveTo(15,17);q.lineTo(5,11);q.lineTo(1,4);q.moveTo(15,12);q.lineTo(25,8);q.lineTo(30,2);q.stroke();q.strokeStyle='#a48c66';q.lineWidth=2;q.stroke();q.fillStyle='#66533c';q.fillRect(19,10,8,13);q.fillStyle='#c1a05d';q.fillRect(18,12,10,8);q.fillStyle='#e0bd72';q.fillRect(20,10,5,2);for(let y=13;y<21;y+=3){q.fillStyle='#806537';q.fillRect(19,y,8,1);q.fillStyle='#332d24';q.fillRect(y%2?23:21,y+1,2,2)}q.fillStyle='#65734b';q.fillRect(3,3,5,2);q.fillRect(24,4,4,2);if(m.name==='말벌나무'){q.fillStyle='#6a6354';q.beginPath();q.ellipse(22,15,7.5,9.5,0,0,6.28);q.fill();q.fillStyle='#9a9280';q.beginPath();q.ellipse(21,13,5.5,7,0,0,6.28);q.fill();for(let y=9;y<22;y+=3){q.strokeStyle='rgba(40,36,28,.5)';q.lineWidth=1;q.beginPath();q.moveTo(15,y);q.quadraticCurveTo(22,y+2,29,y);q.stroke()}q.fillStyle='#16130f';q.beginPath();q.ellipse(22,22,2.4,1.8,0,0,6.28);q.fill();q.strokeStyle='#7fc8e8';q.lineWidth=1;q.beginPath();q.moveTo(28,8);q.lineTo(30,11);q.lineTo(28,12);q.lineTo(31,16);q.stroke()}return;}
  if(m.mimicDormant105!==false){q.fillStyle='rgba(0,0,0,.35)';q.fillRect(4,23,25,7);drawMountainTree(q,m.x,m.y,true,state?.branchContext105?.id||'stockade',branchHeight(m.x,m.y));return;}drawMountainTree(q,17,23,true,'black',2);q.fillStyle='#ebc67e';q.fillRect(12,14,2,2);q.fillRect(18,14,2,2);q.strokeStyle='#ac9673';q.lineWidth=2;for(const sign of[-1,1]){q.beginPath();q.moveTo(16,23);q.lineTo(16+sign*9,27-frame);q.lineTo(16+sign*13,30);q.stroke()}
 }
 const STOCKADE_PINE_SPRITES = new Map();
@@ -7177,5 +7352,5 @@ function updatePanels(){
   }
 window.__manruZoomActive=false;
 window.__manruZoomSuppressUntil=0;
-globalThis.__MANRU_DRAW_HOOKS_R19__={world:[{id:'role61',draw:drawRoleOverlay},{id:'legendary47',draw:drawLegendWorld}],post:[{id:'boss-intent54',draw:drawBossIntent},{id:'flash-bomb',draw:drawFlashBombs},{id:'flash-blast',draw:drawFlashBlasts},{id:'feeling62',draw:drawFeelingOverlay},{id:'element74',draw:drawElementOverlay},{id:'martial965',draw:drawMartialOverlay},{id:'hazard1005',draw:drawHazardOverlay},{id:'legion-ping',draw:drawLegionPing},{id:'oddity',draw:drawOddityFx}]};
+globalThis.__MANRU_DRAW_HOOKS_R19__={world:[{id:'role61',draw:drawRoleOverlay},{id:'legendary47',draw:drawLegendWorld}],post:[{id:'thorn-burst',draw:drawThornBursts},{id:'boss-intent54',draw:drawBossIntent},{id:'flash-bomb',draw:drawFlashBombs},{id:'flash-blast',draw:drawFlashBlasts},{id:'feeling62',draw:drawFeelingOverlay},{id:'element74',draw:drawElementOverlay},{id:'martial965',draw:drawMartialOverlay},{id:'hazard1005',draw:drawHazardOverlay},{id:'legion-ping',draw:drawLegionPing},{id:'oddity',draw:drawOddityFx}]};
 const VF_IMG={creature:new Image(),tile:new Image(),decor:new Image(),item:new Image()};

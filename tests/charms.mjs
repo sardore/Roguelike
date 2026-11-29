@@ -166,8 +166,8 @@ const cur = await s.page.evaluate(() => {
   // banes work while a relic or trinket carrying them is worn
   p.trinket = { name: 'b1', bane: 'scream' }; p.hp = 20; st.turn = 200; p.curseScreamCd = 0;
   T.baneHurt(null, 5); r.screamCd = p.curseScreamCd > 200;
-  p.trinket = { name: 'b2', bane: 'mirror_image' }; st.map[p.y][p.x + 2] = st.map[p.y][p.x]; st.monsters = st.monsters.filter(m => !(m.x === p.x + 2 && m.y === p.y)); const dead = { name: '시험체', x: p.x + 2, y: p.y, maxHp: 30 };
-  const before = st.monsters.length; T.baneKill(dead); r.mirror = st.monsters.length - before; r.mirrorTagged = st.monsters.some(m => m.curseMirror991);
+  p.trinket = { name: 'b2', bane: 'mirror_image' }; st.map[p.y][p.x + 2] = st.map[p.y][p.x]; st.monsters = st.monsters.filter(m => !(m.x === p.x + 2 && m.y === p.y)); const dead = { name: '독거미', x: p.x + 2, y: p.y, maxHp: 30 };
+  const before = st.monsters.length; T.baneKill(dead); r.mirror = st.monsters.length - before; r.mirrorTagged = st.monsters.some(m => m.curseMirror991); r.mirrorSpecies = st.monsters.filter(m => m.curseMirror991).map(m => m.name).join();
   // a worn bane fires on its own clock and stops when the piece comes off
   st.monsters = []; p.trinket = { name: 'b3', bane: 'roar' }; p.baneClock = {}; const t0 = st.turn; let fired = 0;
   for (let i = 0; i < 30; i++) { st.turn = t0 + i; const before = p.baneClock.roar; T.post(); if (before != null && p.baneClock.roar !== before) fired++ }
@@ -178,7 +178,7 @@ console.log('curses', JSON.stringify(cur));
 assert.deepEqual(cur.catalog, [true, true, true, true, true, true, true]); assert.equal(cur.notCurses, true, 'banes are not curses'); assert.equal(cur.roarFired, 2, 'roar every 14 turns while worn'); assert.equal(cur.clockCleared, true); assert.equal(cur.glutton250, 250);
 assert.equal(cur.roar, true); assert.equal(cur.summon, true); assert.equal(cur.summoned, 1); assert.equal(cur.summon2, false);
 assert.equal(cur.blastHurt, true); assert.equal(cur.blastAlive, true); assert.equal(cur.blastNoKill, true);
-assert.equal(cur.ate, 1); assert.equal(cur.bite, 3); assert.equal(cur.screamCd, true); assert.equal(cur.mirror, 1); assert.equal(cur.mirrorTagged, true);
+assert.equal(cur.ate, 1); assert.equal(cur.bite, 3); assert.equal(cur.screamCd, true); assert.equal(cur.mirror, 1); assert.equal(cur.mirrorTagged, true); assert.equal(cur.mirrorSpecies, '독거미', '거울상은 쓰러진 적 그 종의 반영이어야 한다');
 
 const dist = await s.page.evaluate(() => {
   const T = charmTest, tally = {}, old = ['chainBurst', 'luckyMend', 'lastStand', 'feast', 'frostWard'];

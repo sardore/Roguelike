@@ -147,6 +147,15 @@ function itemPrototype(name){if(name==='용궁 조수 안내서')return palaceGu
   }
   const itemEffects=(it)=>{if(!it)return'';const a=[];if(it.atk)a.push(`ATK +${displayNumber53(it.atk)}`);if(it.def)a.push(`DEF ${it.def>0?'+':''}${displayDef42(it.def)}`);if(it.eva)a.push(`EVA ${it.eva>0?'+':''}${it.eva}`);if(it.will)a.push(`WILL ${it.will>0?'+':''}${it.will}`);if(it.vision)a.push(`VIS ${it.vision>0?'+':''}${it.vision}`);if(it.focus)a.push(`기력 +${displayNumber53(it.focus)}`);if(it.speed)a.push(`공속 ${it.speed}× · ${displayNumber53(attackTurnCost(it))}턴`);if(it.range)a.push(`사거리 ${it.range}`);if(it.heal)a.push(`HP +${it.heal}`);if(it.focusGain)a.push(`기력 +${it.focusGain}`);if(it.hunger)a.push(`허기 +${it.hunger}`);if(it.ability&&it.ability!=='없음')a.push(`[${it.ability}]`);if(it.curse)a.push(`저주: ${it.curse}`);return a.join(' · ')};
   const POTIONS=[
+    {name:'핏빛 진액',type:'potion',potionKind:'thorn_blood',thornPotion105:'blood',tier:3,rarity:'rare',stackMax:4,minFloor:99,color:'#a8283a',throwable:true,throwRange:4,ability:'투척 · 3×3 출혈 4턴 · 자기 칸을 고르면 유물에 바름',desc:'핏빛 숲에서 우러난 진한 진액. 던지면 주변 3×3의 적이 상처를 입고 출혈한다. 가시 표식을 낀 채 자기 자리를 고르면 표식에 발라 핏빛 표식으로 바꾼다.',useCost:.8},
+    {name:'균사 진액',type:'potion',potionKind:'thorn_fungus',thornPotion105:'fungus',tier:3,rarity:'rare',stackMax:4,minFloor:99,color:'#3fb8a0',throwable:true,throwRange:4,ability:'투척 · 3×3 중독 5턴 · 자기 칸을 고르면 유물에 바름',desc:'균사가 뿜어낸 청록 진액. 던지면 주변 3×3의 적이 포자에 중독된다. 가시 표식을 낀 채 자기 자리를 고르면 표식에 발라 균사 표식으로 바꾼다.',useCost:.8},
+    {name:'거미 진액',type:'potion',potionKind:'thorn_web',thornPotion105:'web',tier:3,rarity:'rare',stackMax:4,minFloor:99,color:'#c8c4d8',throwable:true,throwRange:4,ability:'투척 · 3×3 약화 3턴·경직 1턴 · 자기 칸을 고르면 유물에 바름',desc:'거미줄에서 뽑은 끈끈한 진액. 던지면 주변 3×3의 적이 줄에 엉겨 약해지고 굳는다. 가시 표식을 낀 채 자기 자리를 고르면 표식에 발라 거미 표식으로 바꾼다.',useCost:.8},
+    {name:'가시 진액',type:'potion',potionKind:'thorn_thorn',thornPotion105:'thorn',tier:3,rarity:'rare',stackMax:4,minFloor:99,color:'#8d63c8',throwable:true,throwRange:4,ability:'투척 · 3×3 피해 5 · 출혈 3턴 · 약화 2턴',desc:'가시나무 숲의 보랏빛 진액. 던지면 주변 3×3의 적이 가시에 찔려 피를 흘리고 힘이 빠진다.',useCost:.8},
+    {name:'부패 진액',type:'potion',potionKind:'thorn_rot',thornPotion105:'rot',tier:3,rarity:'rare',stackMax:4,minFloor:99,color:'#8a8a3a',throwable:true,throwRange:4,ability:'투척 · 3×3 피해 3 · 중병 4턴',desc:'삭은 껍질과 이끼에서 우러난 탁한 진액. 던지면 주변 3×3의 적이 속부터 썩어 들어가는 병을 앓는다.',useCost:.8},
+    {name:'벌집 진액',type:'potion',potionKind:'thorn_honey',thornPotion105:'honey',tier:3,rarity:'rare',stackMax:4,minFloor:99,color:'#e0a838',throwable:true,throwRange:4,ability:'투척 · 3×3 피해 2 · 실명 4턴',desc:'말벌 침과 꿀이 졸아든 호박빛 진액. 던지면 주변 3×3의 적 얼굴로 벌 떼의 독기가 몰려 눈을 뜨지 못한다.',useCost:.8},
+    {name:'허물 진액',type:'potion',potionKind:'thorn_shell',thornPotion105:'shell',tier:3,rarity:'rare',stackMax:4,minFloor:99,color:'#cbb98f',throwable:true,throwRange:4,ability:'투척 · 3×3 피해 4 · 기봉인 4턴',desc:'속 빈 허물과 갑각을 우려낸 뼛빛 진액. 던지면 주변 3×3의 적이 껍질에 갇힌 듯 기술을 쓰지 못한다.',useCost:.8},
+    {name:'발광 진액',type:'potion',potionKind:'thorn_glow',thornPotion105:'glow',tier:3,rarity:'rare',stackMax:1,minFloor:99,color:'#f2e08a',ability:'마시면 즉시 폭발 · 주변에 성광 피해 50 · 자신은 5턴 기절 · 큰 소음',desc:'마시는 순간 몸 안에서 눈부신 빛이 터져 나가 사방에 성광의 피해를 입힌다. 쓴 사람도 빛에 눈이 멀어 다섯 턴 동안 움직이지 못하고, 소리가 숲 끝까지 울린다. 한 병뿐이다.',useCost:.8},
+    {name:'진흙 진액',type:'potion',potionKind:'thorn_mud',thornPotion105:'mud',tier:3,rarity:'rare',stackMax:4,minFloor:99,color:'#9a6a3a',throwable:true,throwRange:4,ability:'투척 · 착탄 지점 상하좌우에 흙벽 4개 · 두 번째 턴 뒤 각 벽이 주변 3×3에 흙속성 피해 7',desc:'걸쭉한 진흙 진액. 던지면 떨어진 자리 둘레 네 방향에서 흙벽이 솟았다가, 곧 무너지며 주변에 흙속성 피해를 준다. 벽에 겹친 대상은 잠깐 기절한다.',useCost:.8},
     {name:'소회복 비약',type:'potion',potionKind:'heal_small',tier:1,rarity:'common',stackMax:3,minFloor:1,color:'#c64f49',ability:'최대 HP의 32% 회복 (최소 10)',desc:'상처를 빠르게 봉합하는 붉은 비약. 최대 HP의 32%를 회복하며 최소 회복량은 10이다.',useCost:.8},
     {name:'중회복 비약',type:'potion',potionKind:'heal_medium',tier:2,rarity:'rare',stackMax:3,minFloor:4,color:'#d66b57',ability:'최대 HP의 60% 회복 (최소 18) · 출혈 완화',desc:'농축된 금창 약액. 최대 HP의 60%를 회복하며 최소 회복량은 18이고, 50% 확률로 출혈을 제거한다.',useCost:.8},
     {name:'막걸리',type:'potion',potionKind:'makgeolli',tier:2,rarity:'rare',stackMax:3,minFloor:4,color:'#e3dcc7',ability:'취함 8턴 · 매턴 최대 HP 9% 누적 회복 · 총 약 72%',desc:'탁한 쌀술. 마시면 8턴 동안 부적을 읽을 수 없고 이동과 공격 판단이 불안정해지지만, 취함이 유지되는 동안 최대 HP의 9%씩 회복량을 누적해 정수 HP로 회복한다. 8턴 총 잠재 회복량은 최대 HP의 약 72%다.',useCost:.8,drunkTurns57:8,regenPercent57:.09,regenMin57:2},
@@ -180,7 +189,20 @@ function itemPrototype(name){if(name==='용궁 조수 안내서')return palaceGu
     {id:'ink',name:'먹빛 약병',color:'#3e4148',glass:'#8c939c'},
     {id:'ochre',name:'황갈색 유리 약병',color:'#9a805e',glass:'#c9b58f'}
   ];
-  const APP_BY_ID=new Map(APPEARANCES.map(a=>[a.id,a]));
+  // the forest's own vials: nine patterns of their own, shuffled among the nine forest potions every run, so what is inside is learned the same way as any other potion
+  const THORN_APPEARANCES=[
+    {id:'thornDots',name:'점무늬 약병',color:'#8d63c8',glass:'#c7b0ec',design:'dots'},
+    {id:'thornStripes',name:'줄무늬 약병',color:'#38b8a0',glass:'#a8e6d8',design:'stripes'},
+    {id:'thornWaves',name:'물결무늬 약병',color:'#cfcbe0',glass:'#f0eefa',design:'waves'},
+    {id:'thornDiamonds',name:'마름모무늬 약병',color:'#8a8a3a',glass:'#c8c88a',design:'diamonds'},
+    {id:'thornSwirl',name:'소용돌이무늬 약병',color:'#e0a838',glass:'#f4d890',design:'swirl'},
+    {id:'thornChecks',name:'바둑무늬 약병',color:'#cbb98f',glass:'#ece0c0',design:'checks'},
+    {id:'thornZigzag',name:'지그재그무늬 약병',color:'#b02a3a',glass:'#e69aa0',design:'zigzag'},
+    {id:'thornRings',name:'고리무늬 약병',color:'#9a6a3a',glass:'#d8bf94',design:'rings'},
+    {id:'thornCrosses',name:'십자무늬 약병',color:'#5a7a90',glass:'#a9c2d0',design:'crosses'}
+  ];
+  const THORN_APP_IDS=new Set(THORN_APPEARANCES.map(a=>a.id));
+  const APP_BY_ID=new Map([...APPEARANCES,...THORN_APPEARANCES].map(a=>[a.id,a]));
   const POTION_META={
     heal_small:{sense:'묽고 따뜻하다. 약한 쇠 냄새가 나며 천천히 피부를 당긴다.',candidates:['heal_small','heal_medium','makgeolli','cleanse'],family:'상처·정화 계열'},
     heal_medium:{sense:'점성이 높고 따뜻하다. 마른 피와 약초를 섞은 냄새가 난다.',candidates:['heal_medium','heal_small','makgeolli','fortify'],family:'회복·강화 계열'},
@@ -286,6 +308,35 @@ function matchRecipe(items){return FOOD_RECIPES.find(r=>{if(r.stations&&!r.stati
 function openCooking(x,y){if(!gameplayUiOpen57())return false;const tile=state?.map[y]?.[x],station={map:state?.map,x,y,tile};if(!cookingFireAvailable105(station)){toast('불씨가 꺼져 있다. 불속성으로 다시 지펴야 한다.');return false;}if(!state)return;ensureFoodState();cancelAutoWalk();if(inventoryOpen)closeInventory();if(typeof closeMobileDrawer==='function')closeMobileDrawer();if(typeof closeInspect==='function')closeInspect();V57.cookStation=station;V57.cookSource=tile===TT.BRAZIER?'brazier':'pot';V57.selected.clear();V57.cookOpen=true;cookingPanel.classList.add('show');document.body.classList.toggle('ux-modal-open',activeGameplayPanels57().length>0);renderCooking()}
 function closeCooking(){V57.cookOpen=false;V57.cookStation=null;V57.selected.clear();cookingPanel.classList.remove('show');document.body.classList.toggle('ux-modal-open',activeGameplayPanels57().length>0)}
 function consumeCookingSelection(sel){for(const {idx} of [...sel].sort((a,b)=>b.idx-a.idx)){const it=state.player.inventory[idx];if(!it)continue;consumeItemQuantity(it)}}
+// ---- the forest's cauldron has nothing to do with cooking: its own sheet, its own list (only remains), its own rule (one brew, then dry)
+const THORN_POT={open:false,station:null,selected:new Set()};
+const thornPotPanel=document.createElement('div');
+function thornPotItems(){return state.player.inventory.map((item,idx)=>({item,idx})).filter(v=>v.item.thornRemain105)}
+function openThornPot(x,y){
+ if(!gameplayUiOpen57())return false;const pot=thornCauldronAt(x,y),tile=state?.map[y]?.[x],station={map:state?.map,x,y,tile};
+ if(pot?.used){toast('솥의 물이 말라 있다. 더는 우러날 것이 없다.');return false}
+ if(!cookingFireAvailable105(station)){toast('불씨가 꺼져 있다. 불속성으로 다시 지펴야 한다.');return false}
+ cancelAutoWalk();if(inventoryOpen)closeInventory();if(typeof closeMobileDrawer==='function')closeMobileDrawer();if(typeof closeInspect==='function')closeInspect();
+ THORN_POT.station=station;THORN_POT.selected.clear();THORN_POT.open=true;thornPotPanel.classList.add('show');document.body.classList.toggle('ux-modal-open',activeGameplayPanels57().length>0);renderThornPot()}
+function closeThornPot(){THORN_POT.open=false;THORN_POT.station=null;THORN_POT.selected.clear();thornPotPanel.classList.remove('show');document.body.classList.toggle('ux-modal-open',activeGameplayPanels57().length>0)}
+function renderThornPot(){
+ const list=thornPotItems(),sel=[...THORN_POT.selected].filter(i=>state.player.inventory[i]?.thornRemain105);THORN_POT.selected=new Set(sel);
+ document.getElementById('thornPotPreview105').innerHTML=list.length?(sel.length<2?`유해를 두 가지 이상, 최대 ${THORN_BREW_LIMIT}종 고르시오.`:'유해가 우러난다. 무엇이 나올지는 끓여 봐야 안다. 솥의 물은 한 번뿐이다.'):'넣을 유해가 없다. 가시숲의 생물을 쓰러뜨리면 가끔 유해가 나온다.';
+ const inv=document.getElementById('thornPotInv105');
+ inv.innerHTML=list.length?list.map(({item,idx})=>`<button class="cookItem57 ${THORN_POT.selected.has(idx)?'sel':''}" data-thornpot105="${idx}">${typeof vfIconHtml==='function'?vfIconHtml(item,'small'):''}<b>${item.name}</b><span>${item.count||1}개</span></button>`).join(''):'<div style="grid-column:1/-1;padding:24px;text-align:center;color:#7e674e">유해가 없다.</div>';
+ inv.querySelectorAll('[data-thornpot105]').forEach(b=>b.onclick=()=>{const idx=+b.dataset.thornpot105;if(THORN_POT.selected.has(idx))THORN_POT.selected.delete(idx);else if(THORN_POT.selected.size<THORN_BREW_LIMIT)THORN_POT.selected.add(idx);else toast(`유해는 최대 ${THORN_BREW_LIMIT}종까지 넣을 수 있다.`);renderThornPot()})}
+function thornPotBrew(){
+ const action=playerAction57('cook',{uiOwner:'thornPot105'});if(!action.ok)return false;
+ if(!THORN_POT.open||!cookingFireAvailable105(THORN_POT.station)){toast('솥의 불씨가 꺼져 있다.');return false}
+ const sel=[...THORN_POT.selected].map(idx=>({idx,item:state.player.inventory[idx]})).filter(v=>v.item?.thornRemain105);
+ if(sel.length<2){toast('유해를 두 가지 이상 넣어야 우러난다.');return false}
+ const pot=thornCauldronAt(THORN_POT.station.x,THORN_POT.station.y);if(!pot||pot.used){toast('솥의 물이 말라 있다.');return false}
+ const result=thornBrew(sel);consumeCookingSelection(sel);pot.used=true;
+ if(result.type==='potion')identifyItem(result,'');
+ giveItem(result);closeThornPot();burst(state.player.x,state.player.y,'#8fd070',18,.8);
+ addLog(`솥이 끓어올랐다. ${result.name} 한 병이 우러났다. 솥의 물은 이제 바닥났다.`);
+ globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"thornPotBrew"}).value;
+ return true}
 function cookSelected(){
  const action=playerAction57('cook',{uiOwner:'cook57'});if(!action.ok)return false;
  if(!V57.cookOpen||!cookingFireAvailable105(V57.cookStation)){toast('조리할 불씨가 꺼져 있다.');return false;}
@@ -718,8 +769,12 @@ const esc53=v=>displayText53(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&l
     const K=state.knowledge56;
     K.potionMap=K.potionMap||{};K.potionKnown=K.potionKnown||{};K.potionSeen=K.potionSeen||{};K.roomHints=K.roomHints||{};K.talismanHistory=K.talismanHistory||[];K.clueSeen=K.clueSeen||{};
     K.talismanMap=K.talismanMap||{};K.talismanKnown=K.talismanKnown||{};K.talismanSeen=K.talismanSeen||{};K.talismanKnown.identify=true;
+    const forest=POTION_LIST.filter(p=>p.thornPotion105);for(const p of forest)if(!THORN_APP_IDS.has(K.potionMap[p.potionKind]))delete K.potionMap[p.potionKind];
+    // the forest vials are shuffled from the run's own seed, never from the shared random stream, so adding or removing a forest potion cannot shift any other roll of a seeded run
+    const usedT0=new Set(Object.values(K.potionMap)),freeF=THORN_APPEARANCES.filter(a=>!usedT0.has(a.id)).map(a=>a.id);{let h=2166136261;for(const ch of String(state.runId984||state.runId||state.seed||'run'))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;const next=()=>{h=Math.imul(h^(h>>>15),2246822519)>>>0;h=Math.imul(h^(h>>>13),3266489917)>>>0;h=(h^(h>>>16))>>>0;return h/4294967296};for(let i=freeF.length-1;i>0;i--){const j=Math.floor(next()*(i+1));[freeF[i],freeF[j]]=[freeF[j],freeF[i]]}}
+    for(const p of forest)if(!K.potionMap[p.potionKind])K.potionMap[p.potionKind]=freeF.shift();
     const used=new Set(Object.values(K.potionMap)),free=shuffle(APPEARANCES.filter(a=>!used.has(a.id)).map(a=>a.id));
-    for(const p of POTION_LIST)if(!K.potionMap[p.potionKind])K.potionMap[p.potionKind]=free.shift()||APPEARANCES[Object.keys(K.potionMap).length%APPEARANCES.length].id;
+    for(const p of POTION_LIST)if(!p.thornPotion105&&!K.potionMap[p.potionKind])K.potionMap[p.potionKind]=free.shift()||APPEARANCES[Object.keys(K.potionMap).length%APPEARANCES.length].id;
     const usedT=new Set(Object.values(K.talismanMap)),freeT=shuffle(TALISMAN_APPEARANCES.filter(a=>!usedT.has(a.id)).map(a=>a.id));
     // Talisman texture is a run-stable physical appearance, never an identification-state skin.
     // Every base talisman kind (including the always-known identify talisman) receives one shuffled
@@ -872,7 +927,7 @@ function applyRecoveryPotion57(actor,item){
 function renderInventory(...args){inventoryDirty=false;for(const s of INVENTORY_RENDER.pre)s.fn(...args);const core=INVENTORY_RENDER.core?.fn||renderInventoryFallbackR;const result=core(...args);for(const s of INVENTORY_RENDER.post)s.fn(...args);return result}
   /* ---------- rich log ---------- */
   const meta=[];
-  function drink(item){const p=state.player;pstate();const recovery=['heal_small','heal_medium'].includes(item.potionKind);if(recovery){if(!applyRecoveryPotion57(p,item))return false;}else switch(item.potionKind){case'makgeolli':{const turns=Math.max(1,Math.floor(item.drunkTurns57||8));state.status.drunk=Math.max(state.status.drunk||0,turns+1);state.makgeolliRecoveryTurns57=state.status.drunk;state.drunkBornTurn57=state.turn+1;state.makgeolliHealHundredths57=0;identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 취함 ${turns}턴 · 매턴 지속 회복. 취기는 중첩되지 않고 남은 시간을 ${turns}턴까지 새로 고친다.`);break}case'focus':{const b=p.focus;p.focus=Math.min(getStats().maxFocus,p.focus+20);state.status.willBoost=Math.max(state.status.willBoost,6);identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 기력 +${p.focus-b} · WILL 강화.`);break}case'cleanse':{const b=p.hp,h=Math.max(4,Math.ceil(p.maxHp*.12));recoverCombatHealth(p,h);state.status.illness=0;state.status.poison=0;state.status.bleed=0;state.status.weaken=0;state.status.upset=0;identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 독·출혈·약화·배탈 해제 · HP +${displayNumber53(Math.round(p.hp-b))}.`);break}case'swift':state.status.swift=Math.max(state.status.swift,7);identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 6턴 신속.`);break;case'fortify':state.status.fortify=Math.max(state.status.fortify,9);identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 8턴 DEF 강화.`);break;default:return false}burst(p.x,p.y,pcolor(item),12,.75);if(!recovery)consumeRef(item);closeInventory();globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:item.useCost||.8,reason:"drink"}).value;return true}
+  function drink(item){const p=state.player;pstate();const recovery=['heal_small','heal_medium'].includes(item.potionKind);if(recovery){if(!applyRecoveryPotion57(p,item))return false;}else switch(item.potionKind){case'makgeolli':{const turns=Math.max(1,Math.floor(item.drunkTurns57||8));state.status.drunk=Math.max(state.status.drunk||0,turns+1);state.makgeolliRecoveryTurns57=state.status.drunk;state.drunkBornTurn57=state.turn+1;state.makgeolliHealHundredths57=0;identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 취함 ${turns}턴 · 매턴 지속 회복. 취기는 중첩되지 않고 남은 시간을 ${turns}턴까지 새로 고친다.`);break}case'focus':{const b=p.focus;p.focus=Math.min(getStats().maxFocus,p.focus+20);state.status.willBoost=Math.max(state.status.willBoost,6);identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 기력 +${p.focus-b} · WILL 강화.`);break}case'cleanse':{const b=p.hp,h=Math.max(4,Math.ceil(p.maxHp*.12));recoverCombatHealth(p,h);state.status.illness=0;state.status.poison=0;state.status.bleed=0;state.status.weaken=0;state.status.upset=0;identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 독·출혈·약화·배탈 해제 · HP +${displayNumber53(Math.round(p.hp-b))}.`);break}case'thorn_glow':thornGlowDrink(item);break;case'swift':state.status.swift=Math.max(state.status.swift,7);identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 6턴 신속.`);break;case'fortify':state.status.fortify=Math.max(state.status.fortify,9);identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 8턴 DEF 강화.`);break;default:return false}burst(p.x,p.y,pcolor(item),12,.75);if(!recovery)consumeRef(item);closeInventory();globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:item.useCost||.8,reason:"drink"}).value;return true}
 function rewardRooms(){for(const fr of state?.featureRooms||[]){if(fr.name==='연금술방'){addP(fr,['소회복 비약','중회복 비약','청심탕','해독산']);addP(fr,['경신약','강골주','연막병','화유병','청심탕'])}else if(fr.name==='사당')addP(fr,['청심탕','해독산','강골주']);else if(fr.name==='무기고'&&globalThis.__MANRU_RANDOM57__()<.82)addP(fr,['연막병','화유병','강골주']);else if(fr.name==='감방'&&globalThis.__MANRU_RANDOM57__()<.68)addP(fr,['중회복 비약','강골주','연막병']);else if(fr.name==='주방'&&globalThis.__MANRU_RANDOM57__()<.42)addP(fr,['소회복 비약','해독산'])}}
   function uxType(item){return item?.mineItem105==='stone'?'투척 도구':item?.type==='potion'?'비약 / 약병':itemTypeLabel(item?.type||'')}
   function uxStats(item){
@@ -1112,6 +1167,7 @@ const INVENTORY_RENDER={core:{id:'ux45-core',fn:renderInventoryCore},pre:[{id:'r
   const targetHud74=()=>document.getElementById('talismanTarget56');
   function monsterInfo986(mon){
     if(mon?.treeMimic105&&mon.mimicDormant105!==false)return mountainDeadTreeInfo();
+    if(mon?.antMound105&&mon.moundDormant105!==false)return antMoundInfo();
     const desc=monsterConcept(mon);
     const hints=[],stats=[`HP ${displayHealth(mon.hp)}/${displayHealth(mon.maxHp)}`,`ATK ${displayNumber53(mon.atk)}`,`DEF ${displayNumber53(mon.def)}`,`EVA ${displayNumber53(mon.eva||0)}`],meta=[];
     if(mon.combustion105){hints.push(`연소 기본 피해 ${COMBUSTION_RULES105.damage}, 불바닥 위에서는 기본 피해 3. 식물은 화염에 더 약하다. 물·냉기로 꺼지며 주변을 자동 점화하지 않는다.`)}
@@ -1293,6 +1349,12 @@ function createCookingPanel(){
   cookingPanel.id='cook57';
   cookingPanel.innerHTML=`<div class="cookSheet57"><span class="uiCorners63" aria-hidden="true"></span><div class="cookHead57"><div><h2>비방 조리</h2><small id="cookStation57">솥에서 재료를 실험한다.</small></div><button class="uxClose" id="cookClose57" aria-label="닫기">×</button></div><div class="cookPreview57" id="cookPreview57">재료를 최대 ${COOKING_INGREDIENT_LIMIT57}종 고르시오.</div><div class="cookBody57"><div class="cookInv57" id="cookInv57"></div><section class="cookBook57"><h3>조리 도감</h3><div id="cookBookList57"></div></section></div><div class="cookFoot57"><button id="cookClear57">선택 해제</button><button class="primary" id="cookDo57">조리</button></div></div>`;
   document.body.appendChild(cookingPanel);
+  thornPotPanel.id='thornPot105';
+  thornPotPanel.innerHTML=`<div class="cookSheet57"><span class="uiCorners63" aria-hidden="true"></span><div class="cookHead57"><div><h2>가시숲 솥</h2><small>숲 생물의 유해를 끓여 진액을 우려낸다 · 솥의 물은 한 번뿐</small></div><button class="uxClose" id="thornPotClose105" aria-label="닫기">×</button></div><div class="cookPreview57" id="thornPotPreview105"></div><div class="cookBody57"><div class="cookInv57" id="thornPotInv105"></div></div><div class="cookFoot57"><button id="thornPotClear105">선택 해제</button><button class="primary" id="thornPotDo105">끓이기</button></div></div>`;
+  document.body.appendChild(thornPotPanel);
+  thornPotPanel.querySelector('#thornPotClose105').onclick=e=>{e.preventDefault();e.stopPropagation();closeThornPot()};
+  thornPotPanel.querySelector('#thornPotClear105').onclick=()=>{THORN_POT.selected.clear();renderThornPot()};
+  thornPotPanel.querySelector('#thornPotDo105').onclick=e=>{e.preventDefault();thornPotBrew()};
   cookingPanel.querySelector('#cookClose57').onclick=e=>{e.preventDefault();e.stopPropagation();closeCooking()};
   cookingPanel.querySelector('#cookClear57').onclick=()=>{V57.selected.clear();renderCooking()};
   cookingPanel.querySelector('#cookDo57').onclick=ActionDispatcher.handleEvent;

@@ -27,6 +27,7 @@ function authoredWoodWall(x,y,world=state){
     if(t===TT.LAVA)return '전설던전의 실제 위험지형이다. 장식용 균열이 아니며, 화염·용암 대책이 없다면 직접 밟지 않는 편이 좋다.';
     return'';
   }
+  function antMoundInfo(){return{name:'흙더미',desc:'가시숲에 쌓인 흙더미다. 별다른 기척은 없다.',hint:''}}
   function mountainDeadTreeInfo(){return{name:'메마른 나무',desc:'잎을 잃고 말라붙은 고목이다.',hint:'가까이 다가갈 때는 손에 든 무기를 조심하자.'}}
 const LEGEND_DUNGEON_LAYOUTS={
 // Each plan has its own silhouette, room sequence and loop system. Last two rooms are sealed wings.
@@ -293,6 +294,7 @@ function branchEntrance({required=true}={}){
  return true;
 }
 function branchTransition(portal){
+ if(state?.branchContext105?.id==='thorn'&&state.branchContext105.level===2&&!state.player.relic?.thornTheme105){toast('가시 표식을 끼지 않으면 숲이 길을 열어 주지 않는다.');return false}
  if(!portal||!WorldTransition57.allowed(portal))return false;if(portal.requireWorld105&&!portal.requireWorld105.keys.every(key=>state.branchWorld105?.[portal.requireWorld105.section]?.opened?.[key])){toast(portal.requireWorld105.hint);return false;}if(state.branchContext105?.id==='dojo'){if(!dojoPortalReady(portal))return false;if(portal.kind==='dojo-local')return dojoTraverse(portal);}const transaction=captureGenerationSnapshot();
  try{
  const world=state.branchWorld105||(state.branchWorld105={version:1,pages:{}}),oldKey=branchWorldKey(),carry=branchCarry(),ward={drownUntil:state.hazard1005?.drownUntil||0,voidUntil:state.hazard1005?.voidUntil||0};
@@ -303,7 +305,7 @@ function branchTransition(portal){
  const [targetId,targetLv]=portal.to.split(':');if(state.branchContext105?.id==='palace'&&targetId!=='palace')palaceAdvance(1);
  if(targetId==='stockade'&&+targetLv>2&&!world.pages[portal.to]){world.blackReturn105={to:oldKey,arrival:portal.id};portal={...portal,to:'black:1',arrival:'up'};}
  if(targetId==='black'&&+targetLv>2&&!world.pages[portal.to]){toast('흑산채는 이제 2층까지다. 돌아가는 문을 이용하자.');return false;}
- world.pages[oldKey]=branchSnapshot();const [id,lv]=portal.to.split(':'),level=Number(lv);
+ world.pages[oldKey]=branchSnapshot();const [id,lv]=portal.to.split(':'),level=Number(lv);const thornDirBefore=id==='thorn'&&level===2?thornRun().dir:null;if(thornDirBefore)thornRun().dir=portal.arrival==='down'?'up':'down';
  if(world.pages[portal.to]){state={...branchUnpackPage(structuredClone(world.pages[portal.to])),...carry,branchWorld105:world};state.seen=new Set(state.seen||[]);state.visible=new Set();state.grassTufts1020=new Set(state.grassTufts1020||[]);COLS=state.map[0].length;ROWS=state.map.length;}
  else{if(id==='main')throw Error('Missing return map');state={...carry,branchWorld105:world,floor:BRANCH_DEFS105[id].parent};GameState.initialize(state);buildBranch(id,level);}
  if(state.branchContext105?.id==='mirror'){
@@ -314,7 +316,7 @@ function branchTransition(portal){
  const anchor=state.branchPortals105.find(p=>p.id===portal.arrival);if(!anchor)throw Error('Missing arrival anchor '+portal.arrival);
  const cells=[...DIRS4,...DIRS8].map(([dx,dy])=>({x:anchor.x+dx,y:anchor.y+dy})).filter(q=>ReachabilityService.playerTerrainPassable(q.x,q.y)&&!OccupancyService.isOccupied(q.x,q.y));
  if(!cells.length)throw Error('Arrival blocked');Object.assign(state.player,cells[0]);state.player.smokeInside1005=false;summonPlaceFollowers105(followers);if(mineState()?.palaceControls105)mineTick();
- state.hazard1005={...(state.hazard1005||{armed:{},collapsed:{},lastWarn:{}}),...ward};
+ state.hazard1005={...(state.hazard1005||{armed:{},collapsed:{},lastWarn:{}}),...ward};if(thornDirBefore&&thornDirBefore!==thornRun().dir)thornRecenter(true);
  if(state.branchContext105?.id==='palace')globalThis.__MANRU_HAZARD_CORE__?.revalidateAll('palace-arrival');WorldTransition57.complete();cancelAutoWalk();clearHeldInput53();normalizeRunState57();normalizeItemContainers57();resetVisualState();resetTurnState();VisibilityService.compute();BRANCH_TILE_CACHE.clear();updateAll();
  addLog(`${hudLocation58().full}에 들어섰다. 돌아가는 문은 항상 열려 있다.`);if(id==='stockade'&&level===1&&!world.elevationHint){world.elevationHint=true;addLog('절벽벽과 나무 사이의 산길을 따라 오른다. 절벽벽은 이동과 시야를 막고, 검은 낭떠러지는 추락 위험이다. 보급품은 초소와 정상 건물에 모여 있다.');}
  globalThis.__MANRU_SAVE_SERVICE__?.request?.('floor');return true;
@@ -322,7 +324,7 @@ function branchTransition(portal){
 }
 /* Every floor has an authored topology. Corridors are physical, not drawn lines. */
 function buildBranch(id,level){
- const transaction=captureGenerationSnapshot(),attempts=['mine','canal','granary','mirror'].includes(id)?16:1;let error;
+ const transaction=captureGenerationSnapshot(),attempts=['mine','canal','granary','mirror','thorn'].includes(id)?16:1;let error;
  for(let attempt=0;attempt<attempts;attempt++){
   if(attempt)restoreGenerationSnapshot(transaction);
   try{return buildBranchAttempt(id,level,attempt)}catch(e){error=e;}
@@ -333,10 +335,10 @@ function buildBranchAttempt(id,level,attempt){
  const def=BRANCH_DEFS105[id];if(!def||level<1||level>def.count)throw Error('Invalid branch depth');
  const carry=branchCarry(),world=state.branchWorld105;state={...carry,branchWorld105:world,floor:def.parent};GameState.initialize(state);
  if(id==='canal')state.branchWorld105.canalRevision105=1;
- [COLS,ROWS]=id==='palace'?[level===1?123:131,level===1?123:131]:id==='citadel'?[241,241]:id==='dojo'?(level===2?[155,137]:[213,65]):id==='mine'?[91,95]:id==='canal'?[103,69]:id==='granary'?[73,level===2?126:101]:id==='stockade'?[111,85]:id==='mirror'?MIRROR_TOWER_SIZE:[105,87];const outdoor=['stockade','black','mine','citadel','mirror'].includes(id);
+ [COLS,ROWS]=id==='palace'?[level===1?123:131,level===1?123:131]:id==='citadel'?[241,241]:id==='dojo'?(level===2?[155,137]:[213,65]):id==='mine'?[91,95]:id==='canal'?[103,69]:id==='granary'?[73,level===2?126:101]:id==='stockade'?[111,85]:id==='mirror'?MIRROR_TOWER_SIZE:id==='thorn'?THORN_SIZE:[105,87];const outdoor=['stockade','black','mine','citadel','mirror'].includes(id);
  Object.assign(state,{terrainReactions105:newTerrainReactions105(),branchContext105:{id,level},branchPortals105:[],branchTerrain105:{heights:Array.from({length:ROWS},()=>Array(COLS).fill(0)),ramps:{},surfaces:{},props:{},landmarks:[]},map:Array.from({length:ROWS},()=>Array(COLS).fill(outdoor?TT.VOID:TT.WALL)),rooms:[],monsters:[],items:[],decals:[],decor:[],featureRooms:[],vaults:[],switches:[],rafts:[],routeTags:[],neutralInteractables58:[],seen:new Set(),visible:new Set(),grassTufts1020:new Set(),terrainUnderlay58:{},terrainAttachment58:{},stairs:{x:0,y:0},floorKeys:0,floorKeysRequired:0,floorTurn:0,layoutName:`${def.name} ${level}층 · ${def.titles[level-1]}`,specialFloor:true,generatedBuild:'10.0.6-branches-v2',visionPenalty:0,tempFields:[],tempTerrain74:[],elementFields74:[],legendDecor47:[],legendFireFields47:[],legendTerrain47:[],legendSkyAxes47:[],artifactFields46:[],gazeBursts57:[],jarGasFields57:[],silkTraps57:{},hiddenGroups60:[],hiddenLookup60:{},hiddenBase60:{},hiddenReplacement60:{},portalLinks981:{},portalEdges981:{},portalRooms981:[],discoveredPortals981:{},rumorSpaces1030:[],crumbleBase60:{},hazard1005:{armed:{},collapsed:{},lastWarn:{}},naturalPopulation57:{initial:0},martialEcho:null,pendingGroundItems57:[]});
  const ter=state.branchTerrain105,m=state.map;
- const result=id==='palace'?buildPalace(level):id==='citadel'?buildCitadel(level):id==='dojo'?buildDojo(level,attempt):id==='mine'?buildMine(level,attempt):id==='canal'||id==='granary'?buildIndoorBranch(id,level):id==='mirror'?buildMirrorTower(level):buildMountainBranch(id,level);
+ const result=id==='palace'?buildPalace(level):id==='citadel'?buildCitadel(level):id==='dojo'?buildDojo(level,attempt):id==='mine'?buildMine(level,attempt):id==='canal'||id==='granary'?buildIndoorBranch(id,level):id==='mirror'?buildMirrorTower(level):id==='thorn'?buildThornwood(level):buildMountainBranch(id,level);
  produceWallMaterials105(state,true);
  // Geometry and surface labels are fixed after generation; hazards change the map and dynamic branch state.
  const geometry={heights:ter.heights,surfaces:ter.surfaces,ramps:ter.ramps};branchTerrainPack(geometry);
@@ -454,7 +456,7 @@ function palaceRootWallExplode(records){
    hit.parts.push(root.damage??root.atk*1.4);hit.poison=Math.max(hit.poison,root.poison||0);hit.drunk=Math.max(hit.drunk,root.drunk||0);if(effect.credit==='player')hit.effect=effect;
   }elementBreakFx105(wall.x,wall.y,elem);
  }
- let damaged=0;for(const[target,groups]of hits)for(const[elem,hit]of groups){const grass=elem==='grass',result=resolveElementDamage57(target,elem,hit.parts[0],{effect:hit.effect,damageParts105:hit.parts,source:elem==='fire'?'화염벽 폭발':elem==='ice'?'관 폭발':grass?'목령벽 폭발':'해련 바위벽 붕괴',ground:elem==='earth',color:elem==='fire'?'#ff9652':grass?'#b7d85d':'#bf8b59',contactHandled105:true});
+ let damaged=0;for(const[target,groups]of hits)for(const[elem,hit]of groups){const grass=elem==='grass',result=resolveElementDamage57(target,elem,hit.parts[0],{effect:hit.effect,damageParts105:hit.parts,source:elem==='fire'?'화염벽 폭발':elem==='ice'?'관 폭발':grass?'목령벽 폭발':'바위벽 붕괴',ground:elem==='earth',color:elem==='fire'?'#ff9652':grass?'#b7d85d':'#bf8b59',contactHandled105:true});
   if(result.damage>0){damaged++;if(grass&&target.hp>0){applyCombatStatus(target,'poison',hit.poison,1,{source:hit.effect,element:elem});applyCombatStatus(target,'drunk',hit.drunk,1,{source:hit.effect,element:elem});}}
  }
  for(const patch of footprints.values()){
@@ -463,7 +465,7 @@ function palaceRootWallExplode(records){
   else emitElementContact105(patch.elem,cells,patch.effect,{terrainAttack105:true});
  }
  for(const wall of walls)if(wall.rootWall105.summon105)citadelRaiseCorpse(wall.rootWall105,wall.x,wall.y);
- if(damaged)addLog(`${walls.some(w=>w.rootWall105.element==='fire')?'화염벽 폭발':walls.some(w=>w.rootWall105.element==='coffin')?'관 폭발':walls.some(w=>w.rootWall105.element==='grass')?'뿌리벽 폭발':'해련 바위벽 붕괴'}: ${damaged}체 피해.`);return damaged;
+ if(damaged)addLog(`${walls.some(w=>w.rootWall105.element==='fire')?'화염벽 폭발':walls.some(w=>w.rootWall105.element==='coffin')?'관 폭발':walls.some(w=>w.rootWall105.element==='grass')?'뿌리벽 폭발':'바위벽 붕괴'}: ${damaged}체 피해.`);return damaged;
 }
 // A coffin that has burst wakes one 강시 (jiangshi), weakened, through the common summon rule. The caster must still be alive and below its limit.
 function citadelRaiseCorpse(root,x,y){
@@ -802,6 +804,7 @@ function branchWarningDoor(x,y){const d=state?.branchTerrain105?.warningDoors?.f
 function branchRevealReward(r){BRANCH_TILE_CACHE.clear();if(!r.reward||r.rewardGranted)return;r.rewardGranted=true;PlacementService.placeItem({...clone(BRANCH_REWARDS.canal)},r.reward);addLog('솟아오른 미로의 끝에 수문지기의 행낭이 드러났다.')}
 function branchTerrainInfo(t,x,y){const palace=palaceInspect(t,x,y);if(palace)return palace;
  const mirror=mirrorTowerInfo(t,x,y);if(mirror)return mirror;
+ const thorn=thornTerrainInfo(t,x,y);if(thorn)return thorn;
  const dojoInfo=dojoTerrainInfo(t,x,y);if(dojoInfo)return dojoInfo;
  if(!state?.branchContext105)return null;const ter=state.branchTerrain105,sw=state.switches?.find(s=>s.x===x&&s.y===y&&s.kind==='branch-reveal');
  if(sw){const r=ter.reveals.find(r=>r.switchId===sw.id),remaining=(r.cells||[]).filter(c=>branchLeafAt(c.x,c.y)&&state.map[c.y]?.[c.x]===TT.PAPER_BRIDGE).length;return{name:r.reward?'잎막이 수문 스위치':'침수 구획 인양 스위치',desc:sw.used?'물 아래의 지형을 모두 인양했다. 다시 작동하지 않는다.':'물 아래의 바닥·벽·가구가 솟아오르고 잠겨 있던 적들이 나타난다. 구조물 위에 사람이 있으면 작동하지 않는다.',hint:sw.used?'인양 완료. 처음 들어온 문을 통해 돌아갈 수 있다.':r.reward?`잎사귀가 인양 장치를 막고 있다. 남은 잎 ${remaining}칸. 모두 없앤 뒤 뭍으로 돌아와 작동하자.`:'스위치는 뭍에서 작동한다. 침수 구역에 먼저 들어갈 필요가 없다.'}}
@@ -978,8 +981,8 @@ function mountainHiveDamaged(mon){
  if(!mon.hiveTree105||!state.monsters.includes(mon))return;
  // Identity is local to a saved branch page; no transient counter or extra global state.
  const owner=mon.hiveOwner105||(mon.hiveOwner105=branchWorldKey()+':hive:'+mon.x+','+mon.y);
- if(state.monsters.filter(m=>m.hp>0&&m.beeSwarm105&&m.hiveOwner105===owner).length>=4)return;
- for(const[dx,dy]of DIRS8){const def=MONSTERS.find(d=>d.name==='벌떼');if(!def)return null;const bee=scaledMonster(def,mon.debugFloor57||branchCombatFloor());Object.assign(bee,{x:mon.x+dx,y:mon.y+dy,hiveOwner105:owner,alerted:true,spawnProvenance57:'summon'});inheritCombatFaction57(bee,mon);if(!PlacementService.monsterCanStand(bee,bee.x,bee.y)||!OccupancyService.addMonster(bee))continue;playSummonArrival(mon,bee);floatText(mon.x,mon.y,'벌떼!','#e4bd65',11);return bee;}
+ if(state.monsters.filter(m=>m.hp>0&&m.hiveOwner105===owner).length>=(mon.hiveCap105||4))return;
+ for(const[dx,dy]of DIRS8){const def=MONSTERS.find(d=>d.name===(mon.hiveSpecies105||'벌떼'));if(!def)return null;const bee=scaledMonster(def,mon.debugFloor57||branchCombatFloor());Object.assign(bee,{x:mon.x+dx,y:mon.y+dy,hiveOwner105:owner,alerted:true,spawnProvenance57:'summon'});inheritCombatFaction57(bee,mon);if(!PlacementService.monsterCanStand(bee,bee.x,bee.y)||!OccupancyService.addMonster(bee))continue;playSummonArrival(mon,bee);floatText(mon.x,mon.y,mon.hiveSpecies105?mon.hiveSpecies105+'!':'벌떼!','#e4bd65',11);return bee;}
 }
 function mountainOutdoor(pos){return !!state?.branchTerrain105?.mountainVersion105&&!state.branchTerrain105.buildings.some(b=>pos.x>b.x&&pos.y>b.y&&pos.x<b.x+b.w-1&&pos.y<b.y+b.h-1)}
 function paintStockadeSummit(b,put,height){
@@ -1511,7 +1514,7 @@ const n=nodes[b.node],s=black&&b.summit?'ironstone':'wood';for(let y=b.y;y<b.y+b
  const portal=(pid,q,to,arrival,label)=>{put(q.x,q.y,TT.PORTAL,t.surfaces[k(q.x,q.y)]||'stone',t.heights[q.y][q.x]);state.branchPortals105.push({id:pid,kind:'branch',...q,to,arrival,label})};
  portal('up',up,level>1?`${id}:1`:black?'stockade:2':'main:7',level>1?'down':black?'black':'stockade',level>1?`${def.name} 1층으로`:black?'산채 2층으로':'만루 7층으로');
  if(black&&level===1&&state.branchWorld105.blackReturn105)Object.assign(state.branchPortals105[0],state.branchWorld105.blackReturn105);
- if(level===1)portal('down',down,`${id}:2`,'up',`${def.name} 2층으로`);else if(!black)portal('black',down,'black:1','up','흑산채 입구');
+ if(level===1)portal('down',down,`${id}:2`,'up',`${def.name} 2층으로`);else if(!black){let h=0;for(const ch of String(state.runId984||state.runId||''))h=(h*31+ch.charCodeAt(0))>>>0;if(h%100<25)portal('black',down,'thorn:1','thorn','가시숲 입구');else portal('black',down,'black:1','up','흑산채 입구')}
  Object.assign(state.player,up);state.fixedStart={...up};state.fixedExit={...down};
  if(id==='stockade'&&level===2)mineEnsureEntrance({required:true});
  const traversal=ReachabilityService.playerSearch(up,{unlock:true}),reach=traversal.cells;
@@ -2860,7 +2863,8 @@ const BRANCH_DEFS105=Object.freeze({
  stockade:{name:'산채',count:2,parent:7,titles:['겹비탈 숲길','상봉 산성'],color:'#a6b482'},
  mine:{name:'광산',count:2,parent:7,parentBranch:'stockade',parentLevel:2,titles:['등롱 갱도','꺼져 가는 심부'],color:'#d3a46b'},
  black:{name:'흑산채',count:2,parent:7,parentBranch:'stockade',parentLevel:2,titles:['고목 능선','흑기 정상성'],color:'#ac8eae'},
- mirror:{name:'천면경탑',count:3,parent:14,climbs105:true,titles:['반영 회랑','어긋난 난간','파경대'],color:'#b4c1c7'}
+ mirror:{name:'천면경탑',count:3,parent:14,climbs105:true,titles:['반영 회랑','어긋난 난간','파경대'],color:'#b4c1c7'},
+ thorn:{name:'가시숲',count:3,parent:7,parentBranch:'stockade',parentLevel:2,titles:['굽이치는 가시길','가시 미궁','둥지 대굴'],color:'#9b7fc4'}
 });
 function produceWallMaterials105(world=state,reset=false){
  if(!world?.map?.length)return;
@@ -2923,6 +2927,7 @@ function bumpTileAction(x,y,opts={}){
   }
   // Stations and deliberate containers remain walk-only interactions. Forced/teleport landing never opens a UI or loots a station for the player.
   if(active&&tile===TT.COOKPOT){const feed=citadelFeedAt(x,y);if(feed)return citadelFeedUse(feed)}
+  if(active&&tile===TT.COOKPOT&&thornCauldronAt(x,y)){openThornPot(x,y);return true;}
   if(active&&(tile===TT.BRAZIER||tile===TT.COOKPOT)){openCooking(x,y);return true;}
   if(tile===TT.RUMOR){const record=state.branchTerrain105?.citadel105?.features105?.find(f=>f.x===x&&f.y===y&&f.theme==='archive');if(record&&state.branchContext105?.id==='citadel'){const district=CITADEL_TOWERS[record.tower105].district105,release=CITADEL_RELEASES.find(r=>CITADEL_TOWERS[r.tower].district105===district&&r.key!=='central-shortcut');addLog(release?`성채 기록: ${CITADEL_TOWERS[release.tower].name} ${release.level}층에서 ${release.targetLevel}층 ${release.label}의 걸쇠를 풀 수 있다.`:'성채 기록: 동쪽 상층 연결교를 따라 중앙탑 4층에 진입한 뒤 최하층으로 내려가라.');addLog('미궁 기록: 세 걸쇠의 순서는 자유다. 두 등불은 불로 켜고, 동쪽 바위는 옆 피난길에서 돌을 던져 풀어라. 내측 철창은 빠르지만 5턴 뒤 닫힌다.');}else rumorEvent();setTerrainTile58(state.map,x,y,TT.FLOOR);return true;}
   if(tile===TT.TRAP){trapEvent(x,y);return true;}
@@ -3013,7 +3018,7 @@ function inferTerrainUnderlay58(x,y,tile=state?.map?.[y]?.[x]){
   const counts=new Map();for(const[dx,dy]of DIRS8){const t=state?.map?.[y+dy]?.[x+dx];if(terrainSurface58(t))counts.set(t,(counts.get(t)||0)+1)}
   let best=TT.FLOOR,n=-1;for(const[t,c]of counts)if(c>n){best=t;n=c}return best;
 }
-function bumpBlockedTile(x,y,actionCtx=null){if(x<0||y<0||x>=COLS||y>=ROWS)return false;const act=actionCtx||playerAction57('interact',{stunMessage:'몸이 굳어 상호작용하지 못했다.'});if(!act.ok)return !!act.consumed;const t=state.map[y][x];const chest=state.branchTerrain105?.palace105?.starterChest;if(chest?.x===x&&chest.y===y)return openPalaceStarterChest(chest);if(t===TT.JAR){toast('항아리를 깨려면 공격하세요.');return false}const branch=state.branchPortals105?.find(p=>p.x===x&&p.y===y);if(branch){toast('문 옆에서 상호작용 버튼(F)으로 출입할 수 있다.');return false}if(t===TT.BED&&branchBedData()){const bed=dojoAdjacentBed();if(bed?.x===x&&bed?.y===y)return dojoUseBed(bed,act);return true;}const rumorEntrance=globalThis.__MANRU_RUMOR_SPACES1030__?.openEntranceAt?.(x,y,t,act);if(rumorEntrance?.handled)return rumorEntrance.result;const silent=[TT.STONE_PILLAR,TT.LANTERN_POST,TT.WALL_BANNER,TT.CRATE,TT.BENCH,TT.FLOWERBED,TT.ROCK,TT.STATUE,TT.RACK,TT.LOW_FENCE,TT.WINDOW];if(silent.includes(t))return true;if(t===TT.HIDDEN_BRIDGE||t===TT.HIDDEN_WALL){if(globalThis.__MANRU_HIDDEN60_ACTIONS__?.revealAt?.(x,y)){commitPlayerAction57(act,1);return true}}const noisy=[TT.TABLE,TT.SCREEN,TT.HEDGE,TT.BAMBOO,TT.FAKE_DOOR,TT.SECRET_DOOR].includes(t);if(noisy)alertNearby(x,y,7);if(t===TT.HEDGE){setTerrainTile58(state.map,x,y,state.floor===24?TT.LIGHT_GRASS:TT.GRASS);burst(x,y,'#8ab36b',10,.55);addLog('울타리를 베어 통로를 냈다. 주변 적이 소리를 들었다.');commitPlayerAction57(act,1);return true}if(t===TT.BAMBOO){setTerrainTile58(state.map,x,y,TT.FLOOR);burst(x,y,'#7caf60',10,.55);addLog('대나무를 베어 샛길을 냈다. 주변 적이 소리를 들었다.');commitPlayerAction57(act,1);return true}if(t===TT.LOCKED_GATE&&state?.keyPlan96&&globalThis.__MANRU_TYPED_KEYS__?.tryOpenAt){const rr=globalThis.__MANRU_TYPED_KEYS__.tryOpenAt(x,y);if(rr?.handled)return true}if(t===TT.TABLE||t===TT.SCREEN){setTerrainTile58(state.map,x,y,releaseTerrainUnderlay58(x,y,furnitureFloor57(x,y)));impact(x,y,t===TT.SCREEN?'#c76858':'#9a704b',3);burst(x,y,'#b48b65',12,.9);addLog(t===TT.SCREEN?'비단 병풍을 베어 통로를 냈다.':'탁자를 부숴 길을 냈다.');if(t===TT.TABLE&&globalThis.__MANRU_RANDOM57__()<.12)dropRandomItem({x,y},false);commitPlayerAction57(act,1);return true}if(t===TT.FAKE_DOOR){setTerrainTile58(state.map,x,y,TT.WALL);doorFX(x,y);addLog('문을 밀었지만 뒤에는 차가운 벽뿐이다. 가짜 문이었다.');commitPlayerAction57(act,1);return true}if(t===TT.SECRET_DOOR){setTerrainTile58(state.map,x,y,TT.OPEN_DOOR);doorFX(x,y);burst(x,y,'#d8bd77',12,.7);addLog('벽 문양이 갈라지며 숨은 문이 열렸다.');commitPlayerAction57(act,1);return true}if(t===TT.LOCKED_GATE){if((state.floorKeys||0)>=(state.floorKeysRequired||0)){setTerrainTile58(state.map,x,y,TT.OPEN_DOOR);doorFX(x,y);addLog(state.floor===6?'봉인 고문서고 열쇠로 문을 열었다.':'모은 열쇠로 봉쇄문을 열었다.');commitPlayerAction57(act,1)}else toast(`열쇠 ${state.floorKeys||0}/${state.floorKeysRequired||0}. 창고를 더 뒤져야 한다.`);return true}if(t===TT.PEACH_TREE){setTerrainTile58(state.map,x,y,releaseTerrainUnderlay58(x,y,TT.GRASS));burst(x,y,'#e1a9a3',13,.7);giveFood('신선도',x,y);addLog('복숭아나무에서 신선도 한 알을 땄다.');commitPlayerAction57(act,1);return true}return false}
+function bumpBlockedTile(x,y,actionCtx=null){if(x<0||y<0||x>=COLS||y>=ROWS)return false;const act=actionCtx||playerAction57('interact',{stunMessage:'몸이 굳어 상호작용하지 못했다.'});if(!act.ok)return !!act.consumed;const t=state.map[y][x];const chest=state.branchTerrain105?.palace105?.starterChest;if(chest?.x===x&&chest.y===y)return openPalaceStarterChest(chest);if(t===TT.JAR){toast('항아리를 깨려면 공격하세요.');return false}const branch=state.branchPortals105?.find(p=>p.x===x&&p.y===y);if(branch){toast('문 옆에서 상호작용 버튼(F)으로 출입할 수 있다.');return false}if(t===TT.BED&&branchBedData()){const bed=dojoAdjacentBed();if(bed?.x===x&&bed?.y===y)return dojoUseBed(bed,act);return true;}const rumorEntrance=globalThis.__MANRU_RUMOR_SPACES1030__?.openEntranceAt?.(x,y,t,act);if(rumorEntrance?.handled)return rumorEntrance.result;const silent=[TT.STONE_PILLAR,TT.LANTERN_POST,TT.WALL_BANNER,TT.CRATE,TT.BENCH,TT.FLOWERBED,TT.ROCK,TT.STATUE,TT.RACK,TT.LOW_FENCE,TT.WINDOW];if(silent.includes(t))return true;if(t===TT.HIDDEN_BRIDGE||t===TT.HIDDEN_WALL){if(globalThis.__MANRU_HIDDEN60_ACTIONS__?.revealAt?.(x,y)){commitPlayerAction57(act,1);return true}}const noisy=[TT.TABLE,TT.SCREEN,TT.HEDGE,TT.BAMBOO,TT.FAKE_DOOR,TT.SECRET_DOOR].includes(t);if(noisy)alertNearby(x,y,7);if(t===TT.HEDGE&&state.branchContext105?.id==='thorn')return thornBushCut(x,y,act);if(t===TT.HEDGE){setTerrainTile58(state.map,x,y,state.floor===24?TT.LIGHT_GRASS:TT.GRASS);burst(x,y,'#8ab36b',10,.55);addLog('울타리를 베어 통로를 냈다. 주변 적이 소리를 들었다.');commitPlayerAction57(act,1);return true}if(t===TT.BAMBOO){setTerrainTile58(state.map,x,y,TT.FLOOR);burst(x,y,'#7caf60',10,.55);addLog('대나무를 베어 샛길을 냈다. 주변 적이 소리를 들었다.');commitPlayerAction57(act,1);return true}if(t===TT.LOCKED_GATE&&state?.keyPlan96&&globalThis.__MANRU_TYPED_KEYS__?.tryOpenAt){const rr=globalThis.__MANRU_TYPED_KEYS__.tryOpenAt(x,y);if(rr?.handled)return true}if(t===TT.TABLE||t===TT.SCREEN){setTerrainTile58(state.map,x,y,releaseTerrainUnderlay58(x,y,furnitureFloor57(x,y)));impact(x,y,t===TT.SCREEN?'#c76858':'#9a704b',3);burst(x,y,'#b48b65',12,.9);addLog(t===TT.SCREEN?'비단 병풍을 베어 통로를 냈다.':'탁자를 부숴 길을 냈다.');if(t===TT.TABLE&&globalThis.__MANRU_RANDOM57__()<.12)dropRandomItem({x,y},false);commitPlayerAction57(act,1);return true}if(t===TT.FAKE_DOOR){setTerrainTile58(state.map,x,y,TT.WALL);doorFX(x,y);addLog('문을 밀었지만 뒤에는 차가운 벽뿐이다. 가짜 문이었다.');commitPlayerAction57(act,1);return true}if(t===TT.SECRET_DOOR){setTerrainTile58(state.map,x,y,TT.OPEN_DOOR);doorFX(x,y);burst(x,y,'#d8bd77',12,.7);addLog('벽 문양이 갈라지며 숨은 문이 열렸다.');commitPlayerAction57(act,1);return true}if(t===TT.LOCKED_GATE){if((state.floorKeys||0)>=(state.floorKeysRequired||0)){setTerrainTile58(state.map,x,y,TT.OPEN_DOOR);doorFX(x,y);addLog(state.floor===6?'봉인 고문서고 열쇠로 문을 열었다.':'모은 열쇠로 봉쇄문을 열었다.');commitPlayerAction57(act,1)}else toast(`열쇠 ${state.floorKeys||0}/${state.floorKeysRequired||0}. 창고를 더 뒤져야 한다.`);return true}if(t===TT.PEACH_TREE){setTerrainTile58(state.map,x,y,releaseTerrainUnderlay58(x,y,TT.GRASS));burst(x,y,'#e1a9a3',13,.7);giveFood('신선도',x,y);addLog('복숭아나무에서 신선도 한 알을 땄다.');commitPlayerAction57(act,1);return true}return false}
   function unequipAction5(p,slot){const act=playerAction57('unequip',{allowInventory:true,closeInventory:true,stunMessage:'몸이 굳어 장비를 해제하지 못했다.'});if(!act.ok)return;const it=p[slot];if(!it)return;if(p.inventory.length>=inventoryCapacity()&&it.branchEffect105!=='capacity'){toast('행낭이 가득 찼다.');return}UX.modalDirty=true;UX.paused=null;p[slot]=null;branchInventoryOverflow();addInventoryItem(it);globalThis.__MANRU_LEGEND47__?.syncEquip?.();addLog(`${it.name} 해제.`);UX.invEquipSlot=null;inventorySelection=p.inventory.length-1;renderInventory();commitPlayerAction57(act,1)}
   function validateSpecial60(){return state.floor===23?validateDrownedCity():state.floor===24?validate24Progress60():{ok:true,floor:state.floor}}
 /* R58 canonical semantic policies: one owner for tool-breakable furniture and one turn-owned jar gas field. */

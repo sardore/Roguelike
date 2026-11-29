@@ -163,7 +163,7 @@ function attackMonsterInitialCoreR(mon,bonus=0,context={}){
  return monsterAttackResultR(mon,ctx,{hit:true,damage:dmg,attackerAlive:mon.hp>0});
 }
 const BOSS_REWARD_STAGES={pre:[{id:'boss54',run:bossExperience}],post:[]};
-function bossReward(mon){if(mon.bossPattern==='palaceKing105'||mon.mirrorKeeper105)return;if(mon.branchBoss105){if(state.branchTerrain105.frostReward105)return;for(const stage of BOSS_REWARD_STAGES.pre)stage.run(mon);return mountainBossReward(mon);}if(state.floor===10&&mon.boss&&!state.passiveRecoveryUnlocked57){state.passiveRecoveryUnlocked57=true;state.lastDamageAgencyTurn57=state.playerAgencyTurns57||0;addLog('화공의 기운이 흩어진다. 숨을 고르면 상처가 빠르게 아물기 시작한다.')}
+function bossReward(mon){if(mon.bossPattern==='palaceKing105'||mon.mirrorKeeper105)return;if(mon.bossPattern==='thornMantis105'){addLog('큰사마귀를 쓰러뜨렸다. 가시숲 깊은 곳이 잠잠해진다.');return}if(mon.branchBoss105){if(state.branchTerrain105.frostReward105)return;for(const stage of BOSS_REWARD_STAGES.pre)stage.run(mon);return mountainBossReward(mon);}if(state.floor===10&&mon.boss&&!state.passiveRecoveryUnlocked57){state.passiveRecoveryUnlocked57=true;state.lastDamageAgencyTurn57=state.playerAgencyTurns57||0;addLog('화공의 기운이 흩어진다. 숨을 고르면 상처가 빠르게 아물기 시작한다.')}
   for(const stage of BOSS_REWARD_STAGES.pre)stage.run(mon);
   state.bossDefeated=true;grantMartialManual(mon);addLog('구역 보스 격파.');
   if(state.floor===5){state.player.blinkLevel=2;addLog('점멸 습득: 2칸.')}if(state.floor===15){state.player.blinkLevel=3;addLog('점멸 강화: 3칸.')}if(state.floor===20){state.player.blinkLevel=4;addLog('점멸 강화: 4칸.')}
@@ -377,6 +377,7 @@ function setAimPower(power,source=null){
 function isNaturalMonster(m){return !!(isHostileTarget57(m)&&!m.boss&&!m.friendly47&&!m.friendly&&!m.combatFixture54&&!m.npc&&!m.storyId&&!m.eventOnly&&!m.citadelTrialGuard105&&!NON_REWARDING_SPAWN_PROVENANCE57.has(m.spawnProvenance57)&&!['boss-fixture','event','rumor-space'].includes(m.spawnProvenance57))}
 function branchReinforcementDefs(){
  const ctx=state.branchContext105;if(ctx?.id==='citadel')return CITADEL_ENEMIES105;
+ if(ctx?.id==='thorn')return thornRosterDefs();
  if(ctx?.id==='mirror')return MIRROR_ROSTERS[Math.max(0,Math.min(MIRROR_ROSTERS.length-1,(ctx.level||1)-1))].map(name=>{const dungeon=MIRROR_ROSTER_DUNGEON[name];return dungeon?globalThis.__MANRU_LEGEND47__.enemyDefinitions(dungeon).find(d=>d.name===name):MONSTERS.find(d=>d.name===name)}).filter(Boolean);
  return floorEnemyDefinitions();
 }
@@ -515,7 +516,7 @@ function releaseBossWave(predicate,color='#c8b4da'){
  for(const child of summons){child.hp=0;child.deathProcessed57=true;clearIntent(child);burst(child.x,child.y,color,12,.65);OccupancyService.removeMonster(child)}
  return summons.size;
 }
-function tickBossFixture(fixture){if(fixture.combatFixture54==='core')summonCoreWave(fixture);else if(fixture.combatFixture54==='silk')summonSilkWave(fixture);else if(fixture.combatFixture54==='mirrorOrb')tickMirrorOrb(fixture);else if(fixture.combatFixture54==='flashBomb')tickFlashBomb(fixture);}
+function tickBossFixture(fixture){if(fixture.combatFixture54==='core')summonCoreWave(fixture);else if(fixture.combatFixture54==='silk')summonSilkWave(fixture);else if(fixture.combatFixture54==='mirrorOrb')tickMirrorOrb(fixture);else if(fixture.combatFixture54==='flashBomb')tickFlashBomb(fixture);else if(fixture.combatFixture54==='mantisEgg')tickMantisEgg(fixture);}
 function summonSilkWave(mirror){
  if(mirror.silkMirrorColor54!=='black'||!mirror.silkWave54||mirror.hp<=0)return;
  const clock=mirror.silkWave54,boss=bossOwner(mirror,'needle'),rule=BOSS_ARENA_RULES.silk;if(!boss||clock.lastTurn===state.floorTurn)return;clock.lastTurn=state.floorTurn;
@@ -1036,7 +1037,7 @@ function alliesTurn(){
   if(a.dormant57||a.sleeping105){finishAllyAction(a);continue}
   if(a.intent61?.type==='shackleCounter'){shackleCounterTurn(a,null);finishAllyAction(a);continue}
  if(a.martialActor105)tickMartialActor(a);if(a.stunned>0){a.stunned--;finishAllyAction(a);continue}const schedule=monsterActionSchedule(a),escort=a.summonOwner105==='player';
-  if(!schedule.act&&a.name!==SHACKLE_DOLL.name){finishAllyAction(a);continue}
+  if(!schedule.act&&!(a.name===SHACKLE_DOLL.name||a.shackleDoll105)){finishAllyAction(a);continue}
   for(let action=0;action<(schedule.actions||1);action++){
   if(a.hp<=0||a.stunned>0||state.dead||!state.monsters.includes(a))break;
   if(schedule.act&&palaceTideResponse(a)){finishAllyAction(a);continue;}
@@ -1153,12 +1154,12 @@ function shackleCounterTurn(mon,target){
  mon.shackleCounterTurn=state.turn;
  mon.shackleStyle=(previousStyle+1+Math.floor(globalThis.__MANRU_RANDOM57__()*(SHACKLE_COUNTER.styles-1)))%SHACKLE_COUNTER.styles;
  shackleFoldMotion.set(mon,{from,showFrom,previousStyle,start:performance.now(),map:state.map,x:mon.x,y:mon.y});
- return setMonsterIntent(mon,'shackleCounter',[],'사슬 사격 예고',{force61:true,targetId:id,range});
+ return setMonsterIntent(mon,'shackleCounter',[],(mon.shackleDoll105?'실 사격 예고':'사슬 사격 예고'),{force61:true,targetId:id,range});
 }
 function evaluateMonsterSpecials(mon,sees,d,target=state.player){
  if(mon.legion57&&legionTurn(mon,sees))return true;
  const stackRules=visibilityStackRules(mon),targetId=target===state.player?'player':combatTargetValid57(mon,target)?combatantId(target):null;if(mon.specialOpponent105!==targetId){mon.specialOpponent105=targetId;for(const rule of stackRules)mon[rule.counter]=0;}
- if((sees||mon.alerted||mon.intent61||mon.asuraZone61||mon.asuraWarn61)&&!mon.boss){const resolvingCharge=mon.intent61?.type==='charge',used=globalThis.__MANRU_AI61__?.special(mon,d,target);if(used){if(mon.stunned>0&&!resolvingCharge)mon.stunned--;return true}if(mon.stunned>0){mon.stunned--;return true}}
+ if((sees||mon.alerted||mon.intent61||mon.asuraZone61||mon.asuraWarn61)&&(!mon.boss||mon.bossPattern==='thornMantis105')){const resolvingCharge=mon.intent61?.type==='charge',used=globalThis.__MANRU_AI61__?.special(mon,d,target);if(used){if(mon.stunned>0&&!resolvingCharge)mon.stunned--;return true}if(mon.stunned>0){mon.stunned--;return true}}
  if(mon.support&&!(mon.skillSeal105>0)){const ally=state.monsters.filter(x=>x!==mon&&entitiesAllied57(mon,x)&&x.hp>0&&x.alerted&&entityDistance57(x,mon)<=4&&entityCombatLineCheckR(mon,x,{range:4,ignore:x,units:false}).ok).sort((a,b)=>b.atk-a.atk)[0];if(ally){setMonsterBuff(ally,2,3);projectileFX(mon.x,mon.y,ally.x,ally.y,'#d8bd62');return true}}
  let liveSees=sees,liveDistance=d;
  if(gumihoRetreat(mon,liveSees,liveDistance,target)){
@@ -1209,6 +1210,7 @@ function monsterTurn(){
    if(mon.martialActor105)tickMartialActor(mon);if(mon.combatFixture54){tickBossFixture(mon);continue}
     if(prisonContainedTurn(mon))continue;
     if(mountainMimicTurn(mon))continue;
+    if(mon.antMound105&&moundTurn(mon,selectEnemyTarget(mon)||p,entityDistance57(mon,p)))continue;
     const observedOpponent=selectEnemyTarget(mon),opponentDetected=observedOpponent&&actorDetectedTarget57(mon,observedOpponent,monsterSenseRadius(mon));let d=entityDistance57(mon,p);
     if(mon.sleeping105){if(mon.doorSleep105)continue;if(mon.hp<mon.maxHp||mon.alerted||(opponentDetected&&entityDistance57(mon,observedOpponent)<=1))branchWake(mon,'접근');else continue;}
     if(playerConcealedFrom(mon)&&(!observedOpponent||observedOpponent===p))clearPlayerTracking58(mon);
@@ -1222,8 +1224,9 @@ function monsterTurn(){
     if(!observedOpponent||observedOpponent===p)updateSummonerEngagement(mon,sees);
     if(mon.furyCrow105&&!mon.furyStarted105)crowFuryTick(mon,sees);
     const schedule57=monsterActionSchedule(mon);
-    if(mon.name===SHACKLE_DOLL.name){resolveMonsterTargetTurn57(mon,observedOpponent,schedule57);continue}
+    if((mon.name===SHACKLE_DOLL.name||mon.shackleDoll105)){resolveMonsterTargetTurn57(mon,observedOpponent,schedule57);continue}
     if(!schedule57.act)continue;
+    if(mon.callPack105&&mon.alerted&&callPack(mon,d))continue;
     for(let action=0;action<(schedule57.actions||1);action++){
     if(mon.hp<=0||mon.stunned>0||state.dead||state!==phaseState||state.map!==phaseMap||!state.monsters.includes(mon))break;d=entityDistance57(mon,p);sees=playerDetectedBy(mon);
     if(palaceTideResponse(mon))continue;if(prisonEscapeTurn(mon))continue;
@@ -1287,6 +1290,9 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     '구미호':['gaze','직선 시야를 붙들며 3칸 안으로 다가오면 한 칸 물러선다. 후퇴한 턴에도 시선 누적과 윈도 소환은 계속되지만 일반 사격은 하지 않는다.'],
     '분홍거미':['webber','큰 몸으로 통로와 벽을 무너뜨린다. 한 턴 예고 후 표시된 3×3 범위를 공격하고 비단 함정을 최대 두 개 남긴다. 함정은 현재 체력의 절반을 깎으며 인접 상호작용으로 해제할 수 있다.'],
     '환각의 향로':['gas','한 턴 예고한 구역에 3턴간 취기 가스를 남긴다. 연기를 피해 이동해야 하며 회복 효과는 없다.'],
+    '독가스 덩굴':['gas','한 턴 예고한 구역에 3턴간 독가스를 남긴다. 연기를 피해 이동해야 한다.'],
+    '환각 포자초':['gas','한 턴 예고한 구역에 3턴간 환각 가스를 남긴다. 연기를 피해 이동해야 한다.'],
+    '실명 안개초':['gas','한 턴 예고한 구역에 3턴간 실명 가스를 남긴다. 연기를 피해 이동해야 한다.'],
     '강시':['formation','다른 강시와 붙으면 단단해지는 느린 전열'],
     '식귀':['flanker','정면 전열 옆으로 파고들어 허기를 갉는 추격자'],
     '산성 슬라임':['poison','갑옷을 파고드는 산성 몸체. 죽으면 보상을 남기지 않는 소형 슬라임 둘로 한 번만 분열한다. 공격에 맞으면 4턴간 실명한다.'],
@@ -1307,6 +1313,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
   function executeMonsterIntent(m,immediate=null){const I=immediate||m.intent61;if(!I)return false;if(!immediate&&!m.crossfire&&state.turn<=(I.armedPlayerTurn??state.turn))return true;const targets=bossAreaTargets(m,I.cells),target=targets[0]||selectCombatOpponent(m),hit=targets.length>0;
     if(I.type==='blast'){alertNearby(I.data.x,I.data.y,9,'explosion');projectileFX(m.x,m.y,I.data.x,I.data.y,'#d7a36c',{kind:'shell',life:720/automationPresentationRate70()});for(const target of bossAreaTargets(m,I.cells))monsterAttacksTarget(m,I.data.bonus??3,{target,delivery:'area',reflectable:false,range:10,origin57:{x:I.data.x,y:I.data.y},impactDelay:720*.74/automationPresentationRate70(),discoveryEvade:!!m.crossfire});if(m.crossfire)m.nextArtilleryTurn=state.turn+m.crossfire.cooldown;}
     else if(I.type==='phoenixDash'){resolvePhoenixDash(m,I)}
+    else if(I.type==='mantisFlash'){resolveMantisFlash(m,I)}
     else if(I.type==='fire'){alertNearby(I.data.x,I.data.y,8,'explosion');projectileFX(m.x,m.y,I.data.x,I.data.y,'#f0823c',{kind:'shell',element:'fire',cells:I.cells,life:720/automationPresentationRate70()});for(const target of bossAreaTargets(m,I.cells))monsterAttacksTarget(m,2,{target,delivery:'area',reflectable:false,range:10,damageElement105:'fire',impactDelay:720*.74/automationPresentationRate70()});addField('fire',I.data.x,I.data.y,4,I.cells||null,{...effectSource57(m),terrainAttack105:true});burst(I.data.x,I.data.y,'#f0823c',18,.9,720*.74/automationPresentationRate70())}
     else if(I.type==='shackleCounter'){
       m.shackleCounterTurn=state.turn;
@@ -1317,8 +1324,8 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
         const shot=projectileFX(m.x,m.y,victim.x,victim.y,'#cba4ee',{kind:'shackle',life:640});
         const result=monsterAttacksTarget(m,0,{target:victim,skillId:SHACKLE_COUNTER.id,delivery:'ranged',projectile:true,reflectable:true,range,impactDelay:SHACKLE_COUNTER.flightMs});
         shot.mark=result.damage>0;
-        if(shot.mark)for(const key of ['skillSeal','bleed'])applyCombatStatus(victim,key,SHACKLE_COUNTER[key],1,{source:m});
-        addLog(`${m.name}이 사슬을 쐈다.`);
+        if(shot.mark)for(const key of ['skillSeal','bleed'])applyCombatStatus(victim,key,(m.shackleStatus105||SHACKLE_COUNTER)[key],1,{source:m});
+        addLog(`${m.name}이 ${m.shackleDoll105?'실을':'사슬을'} 쐈다.`);
       }
     }
     else if(I.type==='poison'){for(const target of targets){const r=monsterAttacksTarget(m,0,{target,delivery:'area',reflectable:false,range:10});if(r.hit)applyCombatStatus(target,'poison',5,1,{source:m})}for(const c of I.cells)if(state.map[c.y][c.x]===TT.FLOOR&&globalThis.__MANRU_RANDOM57__()<.20)RuntimeTerrainOwner.mutate(c.x,c.y,TT.SNARE,{source:'poison-intent61'})}
@@ -1330,7 +1337,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
       const count=m.silkTrapCount57||0;if(count){let made=0;for(const c of I.cells){if(made>=count)break;if(!terrainSurface58(state.map[c.y]?.[c.x])||OccupancyService.isOccupied(c.x,c.y))continue;const base=state.map[c.y][c.x];if(RuntimeTerrainOwner.mutate(c.x,c.y,TT.SNARE,{source:'silk-trap'}).ok){state.silkTraps57=state.silkTraps57||{};state.silkTraps57[k(c.x,c.y)]={base,source:m.name};made++}}}
       else{for(const c of I.cells)if(state.map[c.y]?.[c.x]===TT.FLOOR&&globalThis.__MANRU_RANDOM57__()<.28)RuntimeTerrainOwner.mutate(c.x,c.y,TT.SNARE,{source:'web-intent61'})}
     }
-    else if(I.type==='gas'){spawnJarGasField57(I.data.x,I.data.y,{status:m.gasStatus57,duration:3,cells:I.cells,source:m});burst(I.data.x,I.data.y,m.gasStatus57==='drunk'?'#b88bc2':'#83b36d',12,.7)}
+    else if(I.type==='gas'){spawnJarGasField57(I.data.x,I.data.y,{status:m.gasStatus57,duration:3,cells:I.cells,source:m});burst(I.data.x,I.data.y,m.gasStatus57==='drunk'?'#b88bc2':m.gasStatus57==='blind'?'#6a7080':'#83b36d',12,.7)}
     else if(I.type==='passageSeal'){
       const rule=m.passageSeal,ownerId=combatantId(m),sourceFaction=entityFaction(m);
       for(const c of I.cells){
@@ -1446,9 +1453,14 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(entityDistance57(m,target)<=range&&monsterAttackLineR(m,range,{target}).ok&&state.floorTurn%period===phase%period){const x=target.x,y=target.y;return setMonsterIntent(m,m.role61==='fireArtillery'?'fire':'blast',intentCells(x,y,1),m.role61==='fireArtillery'?'화염 착탄 예고':'포탄 착탄 예고',{x,y})}
     return false;
   }
-  function specialTurn(m,ignoredDistance=null,target=state.player){const floor=combatDepth(m);if((target===state.player&&playerConcealedFrom(m))){if(m?.intent61)return executeMonsterIntent(m);if(m?.role61==='asura')return asuraTurn(m,entityDistance57(m,target));return false}if(globalThis.__MANRU_LEGEND47__?.enemySpecial?.(m,target))return true;if((!m?.role61&&!m?.passageSeal&&!m?.sealingWard)||m.boss||!m.alerted||!combatTargetValid57(m,target))return false;if(m.intent61)return executeMonsterIntent(m);if(m.skillSeal105>0)return false;if(!actorDetectedTarget57(m,target,monsterSenseRadius(m)))return false;const d=entityDistance57(m,target),phase=(m.x*3+m.y*5)%7;
+  function specialTurn(m,ignoredDistance=null,target=state.player){const floor=combatDepth(m);if((target===state.player&&playerConcealedFrom(m))){if(m?.intent61)return executeMonsterIntent(m);if(m?.role61==='asura')return asuraTurn(m,entityDistance57(m,target));return false}if(globalThis.__MANRU_LEGEND47__?.enemySpecial?.(m,target))return true;if((!m?.role61&&!m?.passageSeal&&!m?.sealingWard)||(m.boss&&m.bossPattern!=='thornMantis105')||!m.alerted||!combatTargetValid57(m,target))return false;if(m.intent61)return executeMonsterIntent(m);if(m.skillSeal105>0)return false;if(!actorDetectedTarget57(m,target,monsterSenseRadius(m)))return false;const d=entityDistance57(m,target),phase=(m.x*3+m.y*5)%7;
     if(m.role61==='asura'&&asuraTurn(m,d,target))return true;
     if(m.phoenixDash105&&startPhoenixDash(m,target,d))return true;
+    if(m.mantisFlash105&&!m.intent61&&startMantisFlash(m,target,d))return true;
+    if(m.eggLayer105&&!m.intent61&&layMantisEggs(m))return true;
+    if((m.periodicSummon105||m.bugBush105)&&periodicSummon(m,d))return true;
+    if(m.callPack105&&callPack(m,d))return true;
+    if(m.selfPower105&&selfPower(m,d))return true;
     if(m.role61==='coffin'&&d<=COFFIN_WALL.range&&monsterAttackLineR(m,COFFIN_WALL.range,{target}).ok&&startCoffinWall(m,target))return true;
     if(m.intent61)return executeMonsterIntent(m);
     
@@ -1490,7 +1502,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(m.charge&&d>=2&&d<=6&&(m.chargeNextAgency57||0)<=state.floorTurn){
       const dx=Math.sign(target.x-m.x),dy=Math.sign(target.y-m.y);if(m.x===target.x||m.y===target.y||Math.abs(target.x-m.x)===Math.abs(target.y-m.y)){const cells=[];for(let i=1;i<=5;i++){const x=m.x+dx*i,y=m.y+dy*i;if(x<1||y<1||x>=COLS-1||y>=ROWS-1)break;cells.push({x,y});if(terrainBaseTile58(x,y)===TT.WALL)break}if(setMonsterIntent(m,'charge',cells,'직선 돌진 예고')){m.chargeNextAgency57=state.floorTurn+5;return true}}
     }
-    if(m.role61==='gas'&&d<=6&&(m.gasNextAgency57||0)<=state.floorTurn){const x=target.x,y=target.y;if(setMonsterIntent(m,'gas',intentCells(x,y,1),m.gasStatus57==='drunk'?'취기 가스 예고':'독가스 예고',{x,y})){m.gasNextAgency57=state.floorTurn+6;return true}}
+    if(m.role61==='gas'&&d<=6&&(m.gasNextAgency57||0)<=state.floorTurn){const x=target.x,y=target.y;if(setMonsterIntent(m,'gas',intentCells(x,y,1),m.gasStatus57==='drunk'?(m.shape==='mage'&&m.name!=='환각의 향로'?'환각 가스 예고':'취기 가스 예고'):m.gasStatus57==='blind'?'실명 가스 예고':'독가스 예고',{x,y})){m.gasNextAgency57=state.floorTurn+6;return true}}
     if(combatBlinkActive(target)&&m.role61==='blinkPunisher'&&d<=4&&monsterAttackLineR(m,4,{target}).ok){projectileFX(m.x,m.y,target.x,target.y,'#9566ac');const r=monsterAttacksTarget(m,2,{target,delivery:'ranged',projectile:true,reflectable:true,range:4});if(r.hit&&!state.dead){const drain=floor>=21?3:2;target.focus=Math.max(0,(target.focus||0)-drain);addLog(`${m.name}이 점멸 흔적을 물어뜯었다. 기 -${drain}.`)}setMonsterStatus(m,'stunned',1);return true}
     if(m.targetMark61&&d<=10&&(m.markCd61||0)<=0){state.targetMark61=Math.max(state.targetMark61||0,m.targetMark61.turns);m.markCd61=m.targetMark61.cooldown;floatText(m.x,m.y,'목표 지정','#ff9a8a',10);addLog(`${m.name}이 목표를 지정했다. ${m.targetMark61.turns}턴 동안 모든 적이 당신의 위치를 안다.`);setMonsterStatus(m,'stunned',1);return true}else if(m.markCd61>0)m.markCd61--;
     if((m.role61==='alarm'||m.alarmSkill61)&&d<=8&&(m.alarmCd61||0)<=0){soundAlarmBell(m,floor);m.alarmCd61=floor>=16?7:8;setMonsterStatus(m,'stunned',1);return true}else if(m.alarmCd61>0)m.alarmCd61--;
@@ -1508,9 +1520,9 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
   // Inspection reads the live actor's traits; it never configures or mutates combat.
   function monsterSkills(mon){
     const skills=[],floor=combatDepth(mon),add=(id,name,seal,meta,desc,style='roar',type='기술')=>skills.push({id,name,seal,meta,type,desc,style});
-    if(mon.name===SHACKLE_DOLL.name)add('shackle-counter','접힌 족쇄','鎖','피격·시야 이탈 · 예고 1턴',
-      `대상의 시야 끝으로 접혀 이동해 자세를 낮춘다. 다음 턴에 사거리 안에서 사선이 트인 대상에게 사슬을 발사한다. 명중 시 기봉인 ${SHACKLE_COUNTER.skillSeal}턴, 출혈 ${SHACKLE_COUNTER.bleed}턴.`);
-    if(mon.name===SHACKLE_DOLL.name)add('shackle-pace','느린 움직임','遲','기본 행동 속도 ×0.5','기본 이동과 공격은 두 턴에 한 번 가능하다.','ghost','지속');
+    if((mon.name===SHACKLE_DOLL.name||mon.shackleDoll105))add('shackle-counter',mon.shackleDoll105?'허물 되돌아봄':'접힌 족쇄',mon.shackleDoll105?'絲':'鎖','피격·시야 이탈 · 예고 1턴',
+      `대상의 시야 끝으로 접혀 이동해 자세를 낮춘다. 다음 턴에 사거리 안에서 사선이 트인 대상에게 ${mon.shackleDoll105?'실을':'사슬을'} 발사한다. 명중 시 기봉인 ${(mon.shackleStatus105||SHACKLE_COUNTER).skillSeal}턴, 출혈 ${(mon.shackleStatus105||SHACKLE_COUNTER).bleed}턴.`);
+    if((mon.name===SHACKLE_DOLL.name||mon.shackleDoll105))add('shackle-pace','느린 움직임','遲','기본 행동 속도 ×0.5','기본 이동과 공격은 두 턴에 한 번 가능하다.','ghost','지속');
     if(mon.shellSlime)add('shell-slime','껍질 탈주','殼',shellSlimeProtected(mon)?'껍질 안 · 행동 속도 ×0.5':'껍질 밖 · 사거리 2칸',`껍질 안에서 매 턴 최대 체력의 ${SHELL_SLIME.healFraction*100}%를 회복하고 방어력 +${SHELL_SLIME.armorBonus}. 밖에서는 사거리 ${SHELL_SLIME.needleRange}칸의 침을 쏜다. 적중해 피해를 주면 중병·배탈·실명·출혈·독을 각각 기본 확률 ${SHELL_SLIME.ailmentChance*100}%로 굴린다. 빈 껍질이 부서지면 다시 들어갈 수 없다.`,'constitution','지속');
     if(mon.seesStealth105)add('sees-stealth','투명 감지','視','상시','은신·투명 상태의 대상도 감지한다. 모습을 감춰도 따돌릴 수 없다.','ghost','지속');
     if(mon.actionSpeed>1)add('action-speed','연속 행동','迅',`행동 속도 ×${mon.actionSpeed}`,`한 턴에 최대 ${mon.actionSpeed}번 행동한다.`,'ghost','지속');
@@ -1578,7 +1590,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(mon.idlePotionKind105){const item=mon.inventory?.find(i=>i.potionKind===mon.idlePotionKind105);add('potion','중회복 비약','藥',item?'HP 50% 이하 · 소지품 소모':'소지 비약 없음',`기술·공격할 일이 없을 때 마신다. HP +${Math.max(18,Math.ceil(mon.maxHp*.6))}(최대 HP까지), 출혈을 50% 확률로 제거. 마신 약은 드롭되지 않는다.`,'constitution','조건');}
     if(mon.wallBreak)add('wall-break','구조물 파괴','破','이동 경로','길을 막은 부술 수 있는 벽·가구를 무너뜨리며 접근한다.','strong','지속');
     if(mon.martialActor105)return skills;
-    if(mon.bossPattern||mon.palaceLotus105)return skills;
+    if((mon.bossPattern&&mon.bossPattern!=='thornMantis105')||mon.palaceLotus105)return skills;
     if(mon.combatFixture54==='silk'){
       add('silk-link','비단의 매듭','絲','거울 연결 중','거울을 깨면 연결된 실이 사라진다.','constitution','지속');
       if(mon.silkMirrorColor54==='black')add('mirror-summon','거울 속 환영','鏡','실로 연결되어 있을 때','환영들을 점점 빠르게 부른다. 이 거울을 깨면 여기서 나온 환영과 그 소환수도 사라진다.');
@@ -1611,7 +1623,9 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(role==='alarm'||mon.alarmSkill61)add('alarm','경종','♪',`주변 8칸 · 재사용 ${floor>=16?7:8}턴`,`아군을 깨우고 ${floor}턴 동안 괴력을 부여한다. 괴력: ATK +2 · DEF +7 · 매턴 최대 HP 2% 회복 · 행동력 ×1.5. 끝나면 같은 시간 실명·배탈에 빠진다.`,'strong');
     if(mon.targetMark61)add('target-mark','목표 지정','標',`10칸 안 · 재사용 ${mon.targetMark61.cooldown}턴 · 지속 ${mon.targetMark61.turns}턴`,'지속시간 동안 층의 모든 적이 시야와 상관없이 플레이어의 위치를 안다.','ghost');
     if(mon.furyCrow105)add('crow-fury','태양의 추적','日',`적을 알아본 ${mon.furyCrow105.delay}턴 뒤 · 1회`,`거리를 재며 불꽃을 쏘다가, ${mon.furyCrow105.delay}턴이 지나면 스스로 괴력과 추적을 ${mon.furyCrow105.turns}턴 얻는다. 추적 중에는 벽 너머에서도 목표를 알고, 물러서지 않고 날아든다.`);
-    if(mon.phoenixDash105)add('phoenix-dash','관통 돌진','翔',`2~${mon.phoenixDash105.range}칸 · 예고 1턴 · 재사용 ${mon.revivePhase57==='full'?mon.phoenixDash105.fullCooldown:mon.phoenixDash105.cooldown}턴`,'목표를 지나는 직선을 날아 닿는 적마다 꿰뚫고, 꿰뚫은 자리에 5×5 화염 폭발과 불바닥을 남긴다. 부활한 뒤에는 더 자주 쓴다.');
+    if(mon.phoenixDash105){const d=mon.phoenixDash105,side=2*(d.burstRadius??2)+1,grass=d.element==='grass';add('phoenix-dash','관통 돌진','翔',`2~${d.range}칸 · 예고 1턴 · 재사용 ${mon.revivePhase57==='full'?d.fullCooldown:d.cooldown}턴`,grass?`목표를 지나는 직선을 달려 닿는 적마다 꿰뚫고, 꿰뚫은 자리에 ${side}×${side} 풀속성 폭발을 일으킨다.`:`목표를 지나는 직선을 날아 닿는 적마다 꿰뚫고, 꿰뚫은 자리에 ${side}×${side} 화염 폭발과 불바닥을 남긴다. 부활한 뒤에는 더 자주 쓴다.`)}
+    if(mon.mantisFlash105){const d=mon.mantisFlash105;add('mantis-flash','대각선 섬광','閃',`${d.range}칸 안 · 예고 1턴 · 재사용 ${d.cooldown}턴`,`대각선 네 방향으로 빛줄기가 뻗을 ${d.points}곳을 먼저 표시한다. 한 턴 뒤 그 자리에서 대각선으로 ${d.reach}칸까지 풀속성 섬광이 터지며 피해 ${d.damage}를 준다. ${d.waves}줄로 이어서 터지고, 줄마다 다음 곳을 다시 예고한다.`)}
+    if(mon.eggLayer105){const d=mon.eggLayer105;add('mantis-egg','알 낳기','卵',`재사용 ${d.cooldown}턴 · 최대 ${d.max}개`,`주변에 알을 ${d.count}개 낳는다. 알은 ${d.fuse}턴 뒤 터져 주변 3×3에 피해 ${d.blast}를 주고 ${d.hatch}를 깨운다. 알을 먼저 부수면 그 자리에서 터진다.`)}
     if(role==='coffin')add('coffin-wall','흑관 융기','棺',`${COFFIN_WALL.range}칸 안 · 직선 시야 · 예고 1턴 · 재사용 ${COFFIN_WALL.cooldown}턴`,`자신과 대상 사이에 관 ${COFFIN_WALL.count}개가 가로로 솟아 겹친 적을 1턴 기절시키고, 2턴 뒤 냉기 폭발과 함께 ${COFFIN_WALL.weakenTurns}턴간 약해진 강시를 깨운다. 한 번에 최대 ${COFFIN_WALL.maxAlive}마리까지만 거느린다.`);
     if(role==='swoop')add('swoop','급강하','翔','3~8칸 · 직선 시야',`${floor>=21?3:2}칸 접근. 붙으면 공격력 +2와 1칸 밀침.`);
     if(role==='asura'){add('domain','아수라장','界',`반경 ${mon.asuraRadius47||3}칸 · 지속 ${mon.asuraDuration47||5}턴`,'1턴 예고 후 영역 밖에서 시작된 직접 공격을 무효화.');add('volley','다완 투척','腕',`영역 밖 · 사거리 ${mon.asuraRange47||9}칸`,'1턴 예고 후 공격력 +4, +1로 연속 투척.');}
@@ -1939,9 +1953,9 @@ function setEntityFaction57(entity,faction){
  for(const other of state?.monsters||[]){if(other===entity)continue;if(other.retaliationId53===(entity.allyId53||entity.combatantId54)&&!entitiesHostile57(other,entity))clearRetaliation(other);if(other.allyTargetId54===entity.combatantId54&&!entitiesHostile57(other,entity)){delete other.allyTargetId54;delete other.allyLastSeenPosition54;delete other.allySearchUntilTurn54}}
  return true;
 }
-function inheritCombatFaction57(child,parent){child.faction57=entityFaction(parent);child.friendly47=child.faction57==='player';if(parent?.summonOwner105)summonInherit(child,parent);if(parent?.coreWave54){child.coreWave54=parent.coreWave54;child.bossOwnerId57=parent.bossOwnerId57;child.rewardPolicy57={xp:false,drops:false,kills:false}}if(parent?.silkSourceMirror54){child.silkSourceMirror54=parent.silkSourceMirror54;child.bossOwnerId57=parent.bossOwnerId57;child.rewardPolicy57={xp:false,drops:false,kills:false}}return child}
+function inheritCombatFaction57(child,parent){child.faction57=entityFaction(parent);child.friendly47=child.faction57==='player';if(state?.debugBattle57&&state.monsters.includes(child))child.debugSide57=child.faction57==='player'?'A':'B';if(parent?.summonOwner105)summonInherit(child,parent);if(parent?.coreWave54){child.coreWave54=parent.coreWave54;child.bossOwnerId57=parent.bossOwnerId57;child.rewardPolicy57={xp:false,drops:false,kills:false}}if(parent?.silkSourceMirror54){child.silkSourceMirror54=parent.silkSourceMirror54;child.bossOwnerId57=parent.bossOwnerId57;child.rewardPolicy57={xp:false,drops:false,kills:false}}return child}
 function actorDetectedTarget57(actor,target,range=monsterSenseRadius(actor)){
- if(!combatTargetValid57(actor,target)||entityConcealed(target)||(target.treeMimic105&&target.mimicDormant105!==false))return false;
+ if(!combatTargetValid57(actor,target)||entityConcealed(target)||(target.treeMimic105&&target.mimicDormant105!==false)||(target.antMound105&&target.moundDormant105!==false))return false;
  if(target===state.player)return playerDetectedBy(actor);
  const curses=globalThis.__MANRU_ITEM_IDENTITY991__,sight=applyCombatDebuffStats57({vision:range},actor).vision,sense=Math.max(combatStatusTurns(actor,'blind')>0?STATUS_META57.blind.visionFloor57:2,sight-(target.cloak?.senseReduce||0)+Math.round(2*((curses?.cursePower?.('clang',target)||0)+(curses?.cursePower?.('presence',target)||0))));return entityDistance57(actor,target)<=sense&&entityCombatLineCheckR(actor,target,{range:sense,ignore:target,units:false}).ok;
 }
@@ -1984,7 +1998,7 @@ function terrainName(t){if(t===TT.WATER)return'깊은 물 · 인접 뭍 없으�
     [TT.WOOD_FLOOR]:'황목 마루',[TT.MOON_STONE]:'월백 석판',[TT.DARK_WOOD]:'검목 마루',[TT.GILDED_FLOOR]:'금선 바닥',[TT.PAPER_CRANE]:'종이학 장식',[TT.LOTUS_FLOWER]:'연꽃 장식',[TT.INCENSE_STAND]:'향대',[TT.IRON_HOOK]:'철제 걸이',[TT.GOLD_LAMP]:'금등',[TT.PETAL_MAT]:'꽃잎 깔개',[TT.GARDEN_TREE]:'수목원 나무',
     [TT.STEPPING_STONE]:'징검돌',[TT.BASIN]:'석조 수반',[TT.CRYSTAL]:'청수정 군락',[TT.REED]:'갈대 무리',[TT.MOON_GATE]:'월문',[TT.SHALLOW_WATER]:'얕은 물',[TT.SOUL_LAMP]:'혼등',[TT.UNDERWORLD_STELE]:'명부비석',[TT.SPIDER_LILY]:'피안화 무리',[TT.SOUL_CAIRN]:'넋돌탑',[TT.UNDERWORLD_BELL]:'명종',[TT.BED]:'목제 침상',[TT.BOOK_STACK]:'서고 장부',[TT.RUMOR_BED]:'낡은 침상',[TT.RUMOR_MED_CABINET]:'약품 찬장',[TT.RUMOR_GAS_PIPE]:'봉인 가스관',[TT.RUMOR_FLOOD_GRATE]:'침수 배수격자',[TT.RUMOR_ARCHIVE_PILE]:'무너진 문서더미',[TT.RUMOR_WEAPON_RACK]:'경비 무기걸이',[TT.RUMOR_SILK_DIVAN]:'비단 좌상',[TT.RUMOR_RITUAL_OBELISK]:'제례 석주',[TT.RUMOR_CHARRED_COUNTER]:'그을린 조리대',[TT.RUMOR_INVESTIGATION_BOARD]:'조사 도면판',[TT.RUMOR_SMUGGLER_BUNDLE]:'밀수 포대',[TT.RUMOR_GREENHOUSE_FRAME]:'온실 골조'
   }[t];if(decorName)return decorName;if(t===TT.HIDDEN_BRIDGE)return'공간의 이음새';if(t===TT.HIDDEN_WALL)return'수상한 구조물';if(t===TT.LIGHT_GRASS)return'연두빛 초원';if(t===TT.ICE)return '얼어붙은 물';if(t>=500&&t<660)return ['전용 석판','전용 인레이','전용 재질판','실외 포장','전용 석벽','전용 기둥벽','암반 외벽','영구 다리','대형 구조물'][(t-500)%16]||'전용 건축물';return new Map([
-  [TT.WALL,'벽'],[TT.PALACE_ROCK,'해련 바위벽'],[TT.FLOOR,'바닥'],[TT.STAIR,'다음 층'],[TT.DOOR,'닫힌 문'],[TT.OPEN_DOOR,'열린 문'],[TT.RUMOR,'소문 기록'],[TT.BRAZIER,'화로'],[TT.TRAP,'함정'],[TT.ARMORY,'무기고'],[TT.WATER,'물'],[TT.FOUNTAIN,'정화의 샘'],[TT.MIRROR,'천면경'],[TT.ALTAR,'혈흔 제단'],[TT.VAULT,'금고'],[TT.SNARE,'구속진'],[TT.CACHE,'보급함'],[TT.COOKPOT,'솥'],[TT.PAPER_BRIDGE,'종이 다리'],[TT.JAR,'장독'],[TT.LAVA,'용암'],[TT.DRAWBRIDGE_DOWN,'도개교'],[TT.DRAWBRIDGE_UP,'올라간 도개교'],[TT.VOID,'공허'],[TT.GOLD,'황금 잔광'],[TT.MERCURY,'수은'],[TT.SWITCH,'기계 장치'],[TT.BAMBOO,'대나무'],[TT.TABLE,'연회상'],[TT.SCREEN,'비단 병풍'],[TT.GRASS,'초원'],[TT.HEDGE,'울타리'],[TT.RAFT,'뗏목'],[TT.FAKE_DOOR,'문'],[TT.LOCKED_GATE,'잠긴 격벽'],[TT.KEY_TILE,'열쇠'],[TT.STAMINA_PAD,'기 회복 발판'],[TT.PEACH_TREE,'복숭아나무'],[TT.SECRET_DOOR,'수상한 벽'],[TT.PAVILION,'정자'],[TT.FLOOR,'행선 표식']
+  [TT.WALL,'벽'],[TT.PALACE_ROCK,'바위벽'],[TT.FLOOR,'바닥'],[TT.STAIR,'다음 층'],[TT.DOOR,'닫힌 문'],[TT.OPEN_DOOR,'열린 문'],[TT.RUMOR,'소문 기록'],[TT.BRAZIER,'화로'],[TT.TRAP,'함정'],[TT.ARMORY,'무기고'],[TT.WATER,'물'],[TT.FOUNTAIN,'정화의 샘'],[TT.MIRROR,'천면경'],[TT.ALTAR,'혈흔 제단'],[TT.VAULT,'금고'],[TT.SNARE,'구속진'],[TT.CACHE,'보급함'],[TT.COOKPOT,'솥'],[TT.PAPER_BRIDGE,'종이 다리'],[TT.JAR,'장독'],[TT.LAVA,'용암'],[TT.DRAWBRIDGE_DOWN,'도개교'],[TT.DRAWBRIDGE_UP,'올라간 도개교'],[TT.VOID,'공허'],[TT.GOLD,'황금 잔광'],[TT.MERCURY,'수은'],[TT.SWITCH,'기계 장치'],[TT.BAMBOO,'대나무'],[TT.TABLE,'연회상'],[TT.SCREEN,'비단 병풍'],[TT.GRASS,'초원'],[TT.HEDGE,'울타리'],[TT.RAFT,'뗏목'],[TT.FAKE_DOOR,'문'],[TT.LOCKED_GATE,'잠긴 격벽'],[TT.KEY_TILE,'열쇠'],[TT.STAMINA_PAD,'기 회복 발판'],[TT.PEACH_TREE,'복숭아나무'],[TT.SECRET_DOOR,'수상한 벽'],[TT.PAVILION,'정자'],[TT.FLOOR,'행선 표식']
 ]).get(t)||'지형'}
 function placeNamedMonster(name,pos=null,opts={}){const d=opts.legendDungeon47?globalThis.__MANRU_LEGEND47__.enemyDefinitions(opts.legendDungeon47).find(x=>x.name===name):MONSTERS.find(x=>x.name===name);if(!d)return null;const mon=scaledMonster(d,opts.combatFloor??branchCombatFloor()),point=PlacementService.findMonster(mon,{placementMode:pos?'exact':'floor',...opts,origin:opts.origin||pos||state.player});if(!point)return null;mon.x=point.x;mon.y=point.y;mon.spawnProvenance57=opts.provenance||'generation';OccupancyService.addMonster(mon);return mon}
 const FOOTPRINT_OFFSETS57={
@@ -2149,6 +2163,9 @@ function killMonster(mon){
   if(!state||!mon)return false;if(!state.debugBattle57&&factionsHostile57(entityFaction(state.player),entityFaction(mon))&&mon.boss&&mon.storyPhase992===1&&state.floor===25&&typeof globalThis.storyBreakFriendMask992==='function')return globalThis.storyBreakFriendMask992(mon);if(!(state.monsters||[]).includes(mon)||mon.deathProcessed57)return false;if(mon.revivalLives57){if(mon.revivePhase57==='corpse')return true;if(beginMonsterRevival(mon))return true;}mon.deathProcessed57=true;vfVibrate(mon.boss?HAPTIC_PATTERN57.bossKill:HAPTIC_PATTERN57.kill);const charred=mon.kind==='plant'&&mon.lastDamageElement105==='fire';if(!charred)globalThis.__MANRU_DEATH_FX54__?.record?.(mon);else{if(!mon.summonOwner105)dropBurntCharcoal105(mon.x,mon.y);elementBreakFx105(mon.x,mon.y,'fire')}delete mon.plantBurn105;
   if(mon.combatFixture54==='mirrorOrb')explodeMirrorOrb(mon,bossOwner(mon,'mirrorKeeper105'));
   if(mon.combatFixture54==='flashBomb')flashBombDetonate(mon,null,true);
+  if(mon.combatFixture54==='mantisEgg')mantisEggBurst(mon,false,true);
+  if(mon.deathEggs105)dropDeathEggs(mon);
+  thornRemainDrop(mon);thornBossDrop(mon);
   const reward=monsterRewardPolicy(mon);if(mon.summonsVanish&&releaseBossWave(child=>bossChildOf(child,mon),'#6d4b8f'))addLog(`${mon.name}이 쓰러지자 불려 나온 것들이 흩어졌다.`);if(mon.boss){if(mon.bossPattern==='keeper'&&reward.kills&&!state.debugBattle57)releaseKeeperExit54(mon);for(const fixture of [...state.monsters])if(bossChildOf(fixture,mon)&&fixture.combatFixture54){OccupancyService.removeMonster(fixture)};releaseBossWave(child=>bossChildOf(child,mon)&&(child.coreWave54||child.silkSourceMirror54));delete mon.silk54;clearIntent(mon)}OccupancyService.removeMonster(mon);if(mon.mirrorKeeper105||mon.mirrorCopy105)expireCombatFields({movement:true});summonRecordKill(mon,reward);if(mon.duelOpponent)duelOpponentDown();if(mon.bossPattern==='palaceKing105')palaceKingDefeated(mon);if(mon.martialActor105&&reward.kills)dojoDefeated(mon);if(mon.combatFixture54==='silk')severSilk(mon);if(mon.combatFixture54==='core')releaseCorePhase(mon);if(reward.kills)state.player.kills++;if(reward.xp&&!mon.boss)state.player.xp+=mon.xp||0;
   if(!mon.combatFixture54&&!charred)state.decals.push({x:mon.x,y:mon.y,type:mon.kind==='undead'?'bones':'corpse',color:mon.color||'#d7dde6',t:performance.now()});
   if(mon.deathBlast){const r=mon.deathBlast,cells=intentCells(mon.x,mon.y,r.radius),keys=new Set(cells.map(c=>k(c.x,c.y)));impact(mon.x,mon.y,'#f1b36a',8);burst(mon.x,mon.y,'#d17b42',28,1.3);alertNearby(mon.x,mon.y,10,'explosion');addLog(`${mon.name}의 화약 자폭!`);for(const target of [state.player,...state.monsters]){if(target.hp<=0||!factionsHostile57(entityFaction(mon),entityFaction(target))||!entityFootprintCells57(target).some(c=>keys.has(k(c.x,c.y)))||!entityCombatLineCheckR(mon,target,{range:r.radius,units:false,ignore:target}).ok)continue;const damage=damageEntity(target,Math.max(1,Math.round(mon.atk+r.bonus)),mon,null,{delivery:'area'});if(damage>0)floatText(target.x,target.y,'-'+damage,'#ffb675',14);if(target.hp<=0){if(target===state.player)die(mon.name+'의 자폭');else killMonster(target)}}}
@@ -2156,6 +2173,7 @@ function killMonster(mon){
   if(mon.thornField&&state.map[mon.y]?.[mon.x]===TT.FLOOR)RuntimeTerrainOwner.mutate(mon.x,mon.y,TT.SNARE,{source:'thorn-field'});
   if(mon.split){for(let i=0;i<2;i++){const preferred={x:clamp(mon.x+(i?1:-1),1,COLS-2),y:mon.y},child={x:preferred.x,y:preferred.y,name:mon.split==='acid'?'소형 산성 슬라임':'작은 먹물',concept57:SPECIAL_MONSTER_CONCEPTS57[mon.split==='acid'?'소형 산성 슬라임':'작은 먹물'],hp:mon.split==='acid'?Math.max(1,Math.round(mon.maxHp*.30)):6,maxHp:mon.split==='acid'?Math.max(1,Math.round(mon.maxHp*.30)):6,atk:mon.split==='acid'?Math.max(1,Math.round(mon.atk*.60)):4,def:0,eva:5,xp:0,armorPierce:mon.split==='acid',color:mon.split==='acid'?mon.color:'#46515a',shape:'void',kind:mon.split==='acid'?'slime':'spirit',weakened:0,spawnProvenance57:'split'},p=PlacementService.findMonster(child,{placementMode:'local',origin:preferred,radius:1});if(p){child.x=p.x;child.y=p.y;inheritCombatFaction57(child,mon);OccupancyService.addMonster(child)}}}
   if(reward.drops&&Array.isArray(mon.inventory)){for(const item of mon.inventory.splice(0))PlacementService.placeItem(item,{x:mon.x,y:mon.y},{preferEmpty:false});mon.weapon=null;}
+  if(reward.drops&&mon.dropItem105&&globalThis.__MANRU_RANDOM57__()<mon.dropItem105.chance){const it=CONSUMABLES.find(x=>x.name===mon.dropItem105.name);if(it)PlacementService.placeItem(clone(it),{x:mon.x,y:mon.y})}
   if(reward.drops&&mon.fishDrop){const item=clone(CONSUMABLES.find(x=>x.name==='신선한 생선 살')),drop={x:mon.x,y:mon.y};PlacementService.placeItem(item,drop)}
   if(reward.drops&&mon.name==='여의 수룡'){const item=clone(RELICS.find(x=>x.name==='용의 여의주 파편'));item.type='relic';item.curseImmune991=true;item.identified=true;item.x=mon.x;item.y=mon.y;PlacementService.placeItem(item)}
   if(mon.boss&&reward.kills){bossReward(mon);if(state.victory)return true}else if(reward.drops&&globalThis.__MANRU_RANDOM57__()<BALANCE.baseDrop)dropRandomItem({x:mon.x,y:mon.y},false);
@@ -2300,7 +2318,7 @@ function executeMonsterAttackBundle57(mon,target,opts={}){
 }
 function resolveMonsterTargetTurn57(actor,target,schedule={act:true,steps:1},opts={}){
  if(!actor||actor.hp<=0)return false;
- if(actor.name===SHACKLE_DOLL.name){
+ if((actor.name===SHACKLE_DOLL.name||actor.shackleDoll105)){
   if(actor.intent61?.type==='shackleCounter')return shackleCounterTurn(actor,target);
   if(actor.stunned>0){actor.stunned--;return true}
   if(shackleCounterTurn(actor,target))return true;
@@ -2541,15 +2559,112 @@ function resolvePhoenixDash(mon,I){
   for(const victim of opponents()){
    if(pierced.has(victim)||!monCovers(victim,c.x,c.y))continue;pierced.add(victim);
    monsterAttacksTarget(mon,4,{target:victim,delivery:'melee',range:1,reflectable:false,discoveryEvade:true});
-   const cells=elementCells105(c.x,c.y,2),dmg=Math.max(1,Math.round(mon.atk*1.5));
-   impact(c.x,c.y,'#ff9652',9);burst(c.x,c.y,'#ff7a2e',36,1.5);elementAttackFx105('fire',cells,{x:c.x,y:c.y});alertNearby(c.x,c.y,9,'explosion');
-   for(const t of [state.player,...state.monsters]){if(t===mon||t.hp<=0||!effectCanAffect57(effect,t)||!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,'fire',dmg,{effect,source:'불사조 폭염',color:'#ff9652',contactHandled105:true})}
-   addField('fire',c.x,c.y,4,cells,{...effect,terrainAttack105:true});
+   const rule=mon.phoenixDash105,el=rule.element||'fire',cells=elementCells105(c.x,c.y,rule.burstRadius??2),dmg=Math.max(1,Math.round(mon.atk*1.5));
+   impact(c.x,c.y,el==='fire'?'#ff9652':'#9bd06a',9);burst(c.x,c.y,el==='fire'?'#ff7a2e':'#9bd06a',36,1.5);elementAttackFx105(el,cells,{x:c.x,y:c.y});alertNearby(c.x,c.y,9,'explosion');
+   for(const t of [state.player,...state.monsters]){if(t===mon||t.hp<=0||!effectCanAffect57(effect,t)||!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,el,dmg,{effect,source:rule.sourceName||'불사조 폭염',color:el==='fire'?'#ff9652':'#9bd06a',contactHandled105:true})}
+   if(el==='fire')addField('fire',c.x,c.y,4,cells,{...effect,terrainAttack105:true});
   }
  }
  let landing=null;for(let i=I.cells.length-1;i>=0;i--){const c=I.cells[i];if(!OccupancyService.isOccupied(c.x,c.y)&&PlacementService.monsterCanStand(mon,c.x,c.y)){landing=c;break}}
  if(landing){projectileFX(start.x,start.y,landing.x,landing.y,'#ff9a3c');OccupancyService.move(mon,landing.x,landing.y);burst(landing.x,landing.y,'#ffcf6a',16,.9)}
- addLog(pierced.size?`${mon.name}가 ${pierced.size}기를 꿰뚫고 불길을 터뜨렸다.`:`${mon.name}가 불길을 끌며 돌진했다.`)
+ addLog(mon.phoenixDash105.element==='grass'?(pierced.size?`${mon.name}가 ${pierced.size}기를 꿰뚫고 풀기운을 터뜨렸다.`:`${mon.name}가 풀기운을 끌며 돌진했다.`):(pierced.size?`${mon.name}가 ${pierced.size}기를 꿰뚫고 불길을 터뜨렸다.`:`${mon.name}가 불길을 끌며 돌진했다.`))
+}
+
+// 큰사마귀: 만루보주의 섬광 폭파를 폭탄 없이 스킬로 쓴다. 한 턴 예고(빛줄기가 닿을 칸 표시) 뒤 대각선 네 방향으로 같은 연출의 섬광이 터진다.
+
+// ---- 가시숲 몹의 공용 기믹: 소환(벌레덤불·말벌나무·모기), 개미굴, 알 낳는 벌레, 쐐기벌레, 철갑충의 괴력
+// the most summoned creatures that may live on one floor at once, whatever summoned them (keeps the turn light)
+const THORN_KIN_CAP=24;
+function summonAround(m,name,count,max){
+ const owner=m.summonKinId105||(m.summonKinId105=branchWorldKey()+':kin:'+m.x+','+m.y+':'+m.name);
+ let live=0,kin=0;for(const x of state.monsters){if(x.hp>0&&x.summonKin105){kin++;if(x.summonKin105===owner)live++}}if(live>=max||kin>=THORN_KIN_CAP)return 0;
+ const ring=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx||dy)ring.push({x:m.x+dx,y:m.y+dy,d:Math.max(Math.abs(dx),Math.abs(dy))+globalThis.__MANRU_RANDOM57__()*.5});ring.sort((a,b)=>a.d-b.d);
+ let n=0;for(const c of ring){if(n>=count||live+n>=max||kin+n>=THORN_KIN_CAP)break;if(c.x<1||c.y<1||c.x>=COLS-1||c.y>=ROWS-1||OccupancyService.isOccupied(c.x,c.y)||tileBlocks(state.map[c.y][c.x])||!VisibilityService.lineClear(m.x,m.y,c.x,c.y))continue;
+  const mon=spawnNamed(name,{x:c.x,y:c.y},{placementMode:'exact',provenance:'thorn-summon'});if(!mon)continue;if(!PlacementService.canPlaceEntity(mon,c.x,c.y)){OccupancyService.removeMonster(mon);continue}mon.summonKin105=owner;mon.alerted=true;mon.branch105='thorn';inheritCombatFaction57(mon,m);burst(c.x,c.y,mon.color||'#cfe8a0',8,.6);n++}
+ return n}
+// 벌레덤불은 모자란 개체 수를 채우는 자리다: 자연 증원과 같은 방식으로 이 층의 몹 한 마리를 덤불 곁에 내보낸다.
+function bushReinforce(bush,max){
+ const owner=bush.summonKinId105||(bush.summonKinId105=branchWorldKey()+':kin:'+bush.x+','+bush.y+':'+bush.name);
+ if(state.monsters.filter(x=>x.hp>0&&x.summonKin105===owner).length>=max)return false;
+ const defs=branchReinforcementDefs().filter(d=>!d.fixed&&!d.boss&&!d.miniBoss&&!d.guardPost57&&!d.summonOnly57&&!d.aquatic);if(!defs.length)return false;
+ const m=scaledMonster(ordinaryEnemyPick(defs),branchCombatFloor()),q=PlacementService.findMonster(m,{placementMode:'local',origin:bush,radius:3});if(!q)return false;
+ m.x=q.x;m.y=q.y;m.spawnProvenance57='natural-reentry';m.branch105='thorn';m.alerted=false;m.summonKin105=owner;m.rewardPolicy57={xp:true,drops:false,kills:true};inheritCombatFaction57(m,bush);OccupancyService.addMonster(m);burst(m.x,m.y,'#8ab36b',8,.6);return true}
+function periodicSummon(m,d){
+ const rule=m.periodicSummon105||m.bugBush105;if(!rule||!m.alerted&&d>10||d>10||state.turn<(m.nextPeriodicTurn105||0)||m.skillSeal105>0)return false;
+ m.nextPeriodicTurn105=state.turn+rule.cooldown;
+ if(m.bugBush105){if(!bushReinforce(m,rule.max))return false;addLog(`${m.name}에서 무언가 기어 나왔다.`);return true}
+ if(!summonAround(m,rule.name,rule.count,rule.max))return false;
+ addLog(`${m.name}에서 ${rule.name}이(가) 쏟아져 나왔다.`);return true}
+function callPack(m,d){
+ const rule=m.callPack105;if(!rule||m.summonKin105||!(m.alerted||state.debugBattle57)||d>8||state.turn<(m.nextPackTurn105||0)||m.skillSeal105>0)return false;
+ m.nextPackTurn105=state.turn+rule.cooldown;if(!summonAround(m,rule.name,rule.count,rule.max))return false;
+ floatText(m.x,m.y,'무리!','#d8b0b8',10);addLog(`${m.name}가 무리를 불러 모았다.`);return true}
+function selfPower(m,d){
+ const rule=m.selfPower105;if(!rule||!m.alerted||d>4||state.turn<(m.nextSelfPowerTurn105||0))return false;
+ if(!grantMonsterPower(m,rule.turns))return false;m.nextSelfPowerTurn105=state.turn+rule.cooldown;floatText(m.x,m.y,'괴력','#ffdc8a',10);impact(m.x,m.y,'#ffdc8a',4);return true}
+function thornBurstDamaged(mon,source){
+ const rule=mon.thornBurst105;if(!rule||mon.thornBurstTurn105===state.turn||!source||!state.monsters.includes(mon))return;mon.thornBurstTurn105=state.turn;
+ const cells=intentCells(mon.x,mon.y,1),effect=effectSource57(mon);elementAttackFx105('grass',cells,{x:mon.x,y:mon.y});burst(mon.x,mon.y,'#9bd06a',14,.9);floatText(mon.x,mon.y,'가시!','#cfe8a0',10);
+ for(const t of [state.player,...state.monsters]){if(t===mon||t.hp<=0||!factionsHostile57(entityFaction(mon),entityFaction(t))||!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;
+  resolveElementDamage57(t,'grass',rule.damage,{effect,source:'가시 방어',color:'#9bd06a'});if(t.hp>0)applyCombatStatus(t,'bleed',rule.bleed,1,{source:mon})}}
+function bugBushDamaged(mon){const rule=mon.bugBush105;if(!rule||mon.hp<=0||!state.monsters.includes(mon))return;if(summonAround(mon,globalThis.__MANRU_RANDOM57__()<.5?'쐐기벌레':'모기',1,rule.max+4))floatText(mon.x,mon.y,'벌레!','#cfe8a0',9)}
+function dropDeathEggs(mon){
+ const rule=mon.deathEggs105;if(!rule)return;const ring=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)ring.push({x:mon.x+dx,y:mon.y+dy,d:Math.max(Math.abs(dx),Math.abs(dy))+globalThis.__MANRU_RANDOM57__()});ring.sort((a,b)=>a.d-b.d);let n=0;
+ for(const c of ring){if(n>=rule.count)break;if(c.x<1||c.y<1||c.x>=COLS-1||c.y>=ROWS-1||(c.x===mon.x&&c.y===mon.y)||OccupancyService.isOccupied(c.x,c.y)||tileBlocks(state.map[c.y][c.x]))continue;
+  const egg=spawnNamed('벌레 알',{x:c.x,y:c.y},{placementMode:'exact',provenance:'death-egg'});if(egg){inheritCombatFaction57(egg,mon);egg.fuse105=4;egg.hatch105=rule.hatch;egg.blast105=3;egg.branch105='thorn';burst(c.x,c.y,'#e8e0b0',8,.7);n++}}
+ if(n)addLog(`${mon.name}의 알이 흩어졌다.`)}
+// 개미굴: 흙더미로 위장해 있다가, 적을 알아본 뒤 몇 턴이 지나면(또는 맞으면) 형체를 드러내고 개미떼를 쏟아낸다.
+function revealMound(m){
+ const rule=m.antMound105;if(!rule||m.moundDormant105===false)return;m.moundDormant105=false;m.alerted=true;m.nextMoundTurn105=state.turn+rule.every;
+ burst(m.x,m.y,'#b89a6a',18,.9);impact(m.x,m.y,'#8a6a48',6);floatText(m.x,m.y,'개미굴!','#e8c890',11);summonAround(m,rule.ant,rule.count,rule.count+2);addLog(`흙더미가 갈라지며 ${m.name}이 드러났다. ${rule.ant}떼가 쏟아져 나온다.`)}
+function moundTurn(m,target,d){
+ const rule=m.antMound105;if(!rule)return false;
+ if(m.moundDormant105!==false){if(m.moundSeen105==null){if(d<=7&&actorDetectedTarget57(m,target,7))m.moundSeen105=state.turn;return true}if(state.turn-m.moundSeen105>=rule.wait)revealMound(m);return true}
+ if(d<=10&&state.turn>=(m.nextMoundTurn105||0)){m.nextMoundTurn105=state.turn+rule.every;if(summonAround(m,rule.ant,rule.again,rule.count+2)){addLog(`${m.name}에서 ${rule.ant}가 더 기어 나왔다.`);return true}}
+ return false}
+function planMantisFlash(mon,target,rule){
+ const dirs=flashRayDirs('diag'),probe={name:'섬광',hp:1,kind:'construct',fixed:true,footprint:'one'},free=[];
+ for(let y=target.y-6;y<=target.y+6;y++)for(let x=target.x-6;x<=target.x+6;x++){if(x<1||y<1||x>=COLS-1||y>=ROWS-1||monCovers(mon,x,y)||(x===target.x&&y===target.y))continue;if(PlacementService.monsterCanStand(probe,x,y))free.push({x,y})}
+ const keys=new Set(free.map(c=>k(c.x,c.y))),aimed=[];for(const[dx,dy]of dirs)for(let i=2;i<=5;i++){const c={x:target.x+dx*i,y:target.y+dy*i};if(keys.has(k(c.x,c.y)))aimed.push(c)}
+ if(!aimed.length)return null;const points=[choice(aimed)];
+ for(let t=0;t<30&&points.length<rule.points;t++){const c=choice(free);if(!points.some(q=>q.x===c.x&&q.y===c.y))points.push(c)}
+ return{points,cells:flashBombRayCells(points,rule.reach,dirs)}
+}
+function startMantisFlash(mon,target,d){
+ const rule=mon.mantisFlash105;if(!rule||state.turn<(mon.nextFlashTurn||0)||d>rule.range||!combatTargetValid57(mon,target)||mon.skillSeal105>0||!monsterAttackLineR(mon,rule.range,{target}).ok)return false;
+ const plan=planMantisFlash(mon,target,rule);if(!plan)return false;
+ if(!setMonsterIntent(mon,'mantisFlash',plan.cells,'섬광 폭파 예고 · 대각선 4방향',{force61:true,points:plan.points,reach:rule.reach,damage:rule.damage,wave:0}))return false;
+ for(const c of plan.points)burst(c.x,c.y,'#fff6c8',8,.6);mon.nextFlashTurn=state.turn+rule.cooldown;return true
+}
+// 폭파는 만루보주처럼 세 줄로 이어진다: 한 줄이 터지면 곧바로 다음 줄이 예고된다.
+function resolveMantisFlash(mon,I){
+ const ph=BOSS_ARENA_RULES.master.flash.phases[0],dirs=flashRayDirs('diag'),hit=new Set(),rule=mon.mantisFlash105;
+ for(const pt of I.data.points){const rays=flashBombRays(pt,I.data.reach,dirs),cells=[{x:pt.x,y:pt.y},...rays.flatMap(q=>q.cells)];flashDetonateFx(pt,rays,ph);
+  for(const target of bossAreaTargets(mon,cells)){if(target===mon||target.combatFixture54==='mantisEgg'||hit.has(target)||!combatTargetValid57(mon,target))continue;hit.add(target);
+   resolveElementDamage57(target,ph.element,I.data.damage,{effect:effectSource57(mon),source:'섬광 폭파',color:ph.color});if(target.hp>0)for(const[kind,turns]of ph.status)combatStatus(mon,target,kind,turns)}}
+ addLog(hit.size?`${mon.name}의 섬광이 대각선으로 터졌다.`:`${mon.name}의 섬광이 허공을 갈랐다.`);
+ if(rule&&I.data.wave+1<(rule.waves||3)&&mon.hp>0&&!state.dead){const foe=selectCombatOpponent(mon)||state.player,plan=planMantisFlash(mon,foe,rule);
+  if(plan&&setMonsterIntent(mon,'mantisFlash',plan.cells,'섬광 폭파 예고 · 대각선 4방향',{force61:true,points:plan.points,reach:rule.reach,damage:rule.damage,wave:I.data.wave+1}))for(const c of plan.points)burst(c.x,c.y,'#fff6c8',8,.6)}
+}
+function layMantisEggs(mon){
+ const rule=mon.eggLayer105;if(!rule||state.turn<(mon.nextEggTurn||0)||mon.skillSeal105>0)return false;
+ const live=state.monsters.filter(m=>m.hp>0&&m.combatFixture54==='mantisEgg').length;if(live>=rule.max)return false;
+ const spots=[];for(let y=mon.y-3;y<=mon.y+3;y++)for(let x=mon.x-3;x<=mon.x+3;x++){if(x<1||y<1||x>=COLS-1||y>=ROWS-1||monCovers(mon,x,y)||OccupancyService.isOccupied(x,y))continue;if(PlacementService.monsterCanStand({name:'사마귀 알',fixed:true},x,y))spots.push({x,y})}
+ if(spots.length<2)return false;let n=0;
+ for(let i=0;i<rule.count&&spots.length;i++){const p=spots.splice(Math.floor(globalThis.__MANRU_RANDOM57__()*spots.length),1)[0],egg=spawnNamed('사마귀 알',p,{placementMode:'exact',provenance:'mantis-egg'});if(egg){inheritCombatFaction57(egg,mon);egg.fuse105=rule.fuse;egg.hatch105=rule.hatch;egg.blast105=rule.blast;egg.branch105='thorn';projectileFX(mon.x,mon.y,p.x,p.y,'#e8e0b0',{kind:'shell',element:'grass',life:380});burst(p.x,p.y,'#fff6c8',10,.8,380);burst(p.x,p.y,'#e8e0b0',10,1,380);impact(p.x,p.y,'#e8e0b0',4,380);n++}}
+ if(!n)return false;mon.nextEggTurn=state.turn+rule.cooldown;addLog(`${mon.name}가 알을 낳았다. 곧 터질 것이다.`);return true
+}
+function tickMantisEgg(egg){
+ if(egg.hp<=0||egg.eggSpent105)return;egg.fuse105=(egg.fuse105??4)-1;egg.hitUntil=performance.now()+140;
+ if(egg.fuse105<=0){mantisEggBurst(egg,true);return}
+ floatText(egg.x,egg.y,String(egg.fuse105),'#e8e0b0',12)
+}
+function mantisEggBurst(egg,hatch,fromKill=false){
+ if(!egg||egg.eggSpent105)return;egg.eggSpent105=true;const cells=intentCells(egg.x,egg.y,1),effect=effectSource57(egg);
+ elementAttackFx105('earth',cells,{x:egg.x,y:egg.y});burst(egg.x,egg.y,'#e8e0b0',22,1.1);impact(egg.x,egg.y,'#cfe8a0',6);alertNearby(egg.x,egg.y,8,'explosion');
+ for(const t of [state.player,...state.monsters]){if(t===egg||t.hp<=0||t.combatFixture54==='mantisEgg'||t.name==='큰사마귀'||t.summonKin105&&egg.summonKin105===t.summonKin105||!factionsHostile57(entityFaction(egg),entityFaction(t))&&t!==state.player)continue;if(!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,'earth',egg.blast105??7,{effect,source:'알 폭발',color:'#cfe8a0'})}
+ const at={x:egg.x,y:egg.y};if(!fromKill){egg.hp=0;egg.deathProcessed57=true;OccupancyService.removeMonster(egg)}
+ if(hatch){const sp=spawnNamed(egg.hatch105||'독거미',at,{placementMode:'local',origin:at,radius:2,provenance:'mantis-hatch'});if(sp){inheritCombatFaction57(sp,egg);sp.branch105='thorn';sp.alerted=true}}
 }
 function enemySpecial47(m,target=state.player){
  if((target===state.player&&playerConcealedFrom(m))||!m?.legendMob47||!m.alerted||!combatTargetValid57(m,target)||m.stunned>0||m.skillSeal105>0)return false;const d=entityDistance57(m,target),phase=(m.x*5+m.y*3)%6,skill=m.legendSkill47;
@@ -2581,19 +2696,21 @@ function debugBattleRound57(){
    if(!state.monsters.includes(mon))continue;if(advanceMonsterRevival(mon)||mon.hp<=0)continue;if(mon.combatFixture54){tickBossFixture(mon);continue}
    if(mon.intent61?.type==='shackleCounter'){shackleCounterTurn(mon,null);continue}
    if(mon.stunned>0){mon.stunned--;continue}if(mon.martialActor105)tickMartialActor(mon);
-   const schedule=monsterActionSchedule(mon);if(!schedule.act&&mon.name!==SHACKLE_DOLL.name)continue;
+   const schedule=monsterActionSchedule(mon);if(!schedule.act&&!(mon.name===SHACKLE_DOLL.name||mon.shackleDoll105))continue;
    for(let action=0;action<(schedule.actions||1);action++){
    if(mon.hp<=0||mon.stunned>0||!state.monsters.includes(mon))break;
    const targets=state.monsters.filter(t=>combatTargetValid57(mon,t)).sort((a,c)=>entityDistance57(mon,a)-entityDistance57(mon,c));
    const target=priorityCoreTarget(mon)||targets.find(t=>actorDetectedTarget57(mon,t,80))||targets[0];if(!target){resolveMonsterTargetTurn57(mon,null,schedule);continue}
 
+   if(mon.callPack105&&callPack(mon,entityDistance57(mon,target)))continue;
+   if(mon.antMound105&&moundTurn(mon,target,entityDistance57(mon,target)))continue;
    resolveMonsterTargetTurn57(mon,target,schedule);
    }
   }
   expireCombatFields();RuntimeTerrainOwner.tick();tickJarGasFields();updateRafts();palaceAdvance(1);
  }catch(error){debugBattlePause57();debugBattleMessage57('전투 오류: '+error.message);console.error(error);return}
  finally{OccupancyService.endShared()}
- const sides=['A','B'].map(side=>state.monsters.filter(m=>m.debugSide57===side&&!m.combatFixture54&&(m.hp>0||m.revivePhase57==='corpse')).length);
+ const sides=['A','B'].map(side=>state.monsters.filter(m=>m.debugSide57===side&&(!m.combatFixture54||m.combatFixture54==='mantisEgg')&&(m.hp>0||m.revivePhase57==='corpse')).length);
  if(!sides[0]||!sides[1]){b.winner=sides[0]?'A 진영 승리':sides[1]?'B 진영 승리':'무승부';debugBattlePause57();debugBattleMessage57(b.winner+' · 재대결로 같은 편성을 다시 배치할 수 있습니다.')}
  else if(b.round>=1500){b.winner='1500턴 제한';debugBattlePause57();debugBattleMessage57('1500턴 도달 · 교착 또는 장기전입니다. 편성을 바꿔 재대결하세요.')}
  else debugBattleMessage57(b.playing?'전투 진행 중':'일시정지 · 한 턴 진행 또는 계속 가능');
@@ -3029,7 +3146,7 @@ function silkThreadAt54(x,y){
         }
       }
     }
-    turnResult.stageOrder.push('core:mine');mineTick();if(state.floorTurn%8===0)retryPendingBranchEntrance105();
+    turnResult.stageOrder.push('core:mine');mineTick();if(state.floorTurn%8===0)retryPendingBranchEntrance105();thornBushHazard();thornSpikeHazard();thornRecenter();
     turnResult.stageOrder.push('core:fov-render-request');VisibilityService.compute();updateAll();
   }
   function itemCellInRoom62(r){const a=[];for(let y=r.y+1;y<r.y+r.h-1;y++)for(let x=r.x+1;x<r.x+r.w-1;x++)if(state.map[y]?.[x]===TT.FLOOR&&!OccupancyService.isOccupied(x,y)&&!state.items.some(i=>i.x===x&&i.y===y)&&(x!==state.player.x||y!==state.player.y))a.push({x,y});return a.length?choice(a):null}
