@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = 'globalThis.th={vis:()=>VisibilityService.compute(),canStand:(m,x,y)=>PlacementService.canPlaceEntity(m,x,y),state:()=>state,build:buildBranch,TT,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),near:n=>spawnNamed(n,{x:state.player.x,y:state.player.y},{placementMode:"local",origin:state.player,radius:6}),turn:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"test"}),flags:()=>({dead:state.dead,victory:state.victory,gen:state.generationInProgress57,rs:state.runState57,turn:state.turn,mons:state.monsters.map(m=>m.name+":"+m.hp).join()}),clear:()=>{for(const m of state.monsters.slice())OccupancyService.removeMonster(m)},move:(x,y)=>OccupancyService.move(state.player,x,y),spikeCell:()=>{const T=state.branchTerrain105;for(const key of Object.keys(T.surfaces))if(T.surfaces[key]==="thornSpike"&&state.map[+key.split(",")[1]][+key.split(",")[0]]===TT.FLOOR){const[x,y]=key.split(",").map(Number);return{x,y,phase:()=>thornSpikePhase(x,y)}}return null},dmg:(m,n)=>damageEntity(m,n,state.player),kill:m=>{m.hp=0;killMonster(m)}};';
+const bridge = 'globalThis.th={skills:monsterSkills,vis:()=>VisibilityService.compute(),canStand:(m,x,y)=>PlacementService.canPlaceEntity(m,x,y),state:()=>state,build:buildBranch,TT,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),near:n=>spawnNamed(n,{x:state.player.x,y:state.player.y},{placementMode:"local",origin:state.player,radius:6}),turn:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"test"}),flags:()=>({dead:state.dead,victory:state.victory,gen:state.generationInProgress57,rs:state.runState57,turn:state.turn,mons:state.monsters.map(m=>m.name+":"+m.hp).join()}),clear:()=>{for(const m of state.monsters.slice())OccupancyService.removeMonster(m)},move:(x,y)=>OccupancyService.move(state.player,x,y),spikeCell:()=>{const T=state.branchTerrain105;for(const key of Object.keys(T.surfaces))if(T.surfaces[key]==="thornSpike"&&state.map[+key.split(",")[1]][+key.split(",")[0]]===TT.FLOOR){const[x,y]=key.split(",").map(Number);return{x,y,phase:()=>thornSpikePhase(x,y)}}return null},dmg:(m,n)=>damageEntity(m,n,state.player),kill:m=>{m.hp=0;killMonster(m)}};';
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 try {
@@ -26,7 +26,7 @@ try {
       th.clear(); const open = []; for (let y = 5; y < S.map.length - 5; y++) for (let x = 5; x < S.map[0].length - 5; x++) { let ok = true; for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 6; dx++) if (S.map[y + dy][x + dx] !== th.TT.FLOOR) { ok = false; break } if (ok) open.push({ x, y }) }
       if (!open.length) { r.fail.push('no open arena'); return r }
       const a = open[Math.floor(open.length / 2)]; th.move(a.x, a.y);
-      const boss = th.sp("큰사마귀", a.x + 3, a.y); boss.alerted = true; S.player.baseMaxHpPermanent = 1e6; S.player.hp = S.player.maxHp = 1e6;
+      const boss = th.sp("큰사마귀", a.x + 3, a.y); boss.alerted = true; r.skillIds = th.skills(boss).map(q => q.id); r.skillText = th.skills(boss).map(q => q.desc).join(' '); S.player.baseMaxHpPermanent = 1e6; S.player.hp = S.player.maxHp = 1e6;
       for (let i = 0; i < 90; i++) {
         th.turn(); S = th.state(); const b = S.monsters.find(m => m.name === '큰사마귀'); if (!b) break;
         const t = b.intent61?.type; if (t) r.seen[t] = (r.seen[t] || 0) + 1;
@@ -63,6 +63,8 @@ try {
   console.log(JSON.stringify(out));
   assert.equal(out.fail.length, 0, out.fail.join('|'));
   assert.ok(out.boss, '3층에 큰사마귀');
+  for (const id of ['phoenix-dash', 'mantis-flash', 'mantis-egg']) assert.ok(out.skillIds.includes(id), '조사창에 큰사마귀 스킬 ' + id + ' / ' + out.skillIds.join(','));
+  assert.ok(!/화염|불바닥/.test(out.skillText.split('풀속성')[0] || ''), '큰사마귀 설명에 불사조 문구가 섞이지 않는다');
   for (const n of ['phoenixDash', 'mantisFlash']) assert.ok(out.seen[n] > 0, n + ' 예고가 한 번도 안 나옴 ' + JSON.stringify(out.seen));
   assert.ok(out.eggs > 0, '알 낳기');
   for (const [k, v] of Object.entries(out.seen)) if (k !== 'phoenixDash' && k !== 'mantisFlash') assert.ok(v, k + ' 실패 ' + JSON.stringify(out.seen));

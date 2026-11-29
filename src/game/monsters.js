@@ -1590,7 +1590,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(mon.idlePotionKind105){const item=mon.inventory?.find(i=>i.potionKind===mon.idlePotionKind105);add('potion','중회복 비약','藥',item?'HP 50% 이하 · 소지품 소모':'소지 비약 없음',`기술·공격할 일이 없을 때 마신다. HP +${Math.max(18,Math.ceil(mon.maxHp*.6))}(최대 HP까지), 출혈을 50% 확률로 제거. 마신 약은 드롭되지 않는다.`,'constitution','조건');}
     if(mon.wallBreak)add('wall-break','구조물 파괴','破','이동 경로','길을 막은 부술 수 있는 벽·가구를 무너뜨리며 접근한다.','strong','지속');
     if(mon.martialActor105)return skills;
-    if(mon.bossPattern||mon.palaceLotus105)return skills;
+    if((mon.bossPattern&&mon.bossPattern!=='thornMantis105')||mon.palaceLotus105)return skills;
     if(mon.combatFixture54==='silk'){
       add('silk-link','비단의 매듭','絲','거울 연결 중','거울을 깨면 연결된 실이 사라진다.','constitution','지속');
       if(mon.silkMirrorColor54==='black')add('mirror-summon','거울 속 환영','鏡','실로 연결되어 있을 때','환영들을 점점 빠르게 부른다. 이 거울을 깨면 여기서 나온 환영과 그 소환수도 사라진다.');
