@@ -1624,7 +1624,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(mon.targetMark61)add('target-mark','목표 지정','標',`10칸 안 · 재사용 ${mon.targetMark61.cooldown}턴 · 지속 ${mon.targetMark61.turns}턴`,'지속시간 동안 층의 모든 적이 시야와 상관없이 플레이어의 위치를 안다.','ghost');
     if(mon.furyCrow105)add('crow-fury','태양의 추적','日',`적을 알아본 ${mon.furyCrow105.delay}턴 뒤 · 1회`,`거리를 재며 불꽃을 쏘다가, ${mon.furyCrow105.delay}턴이 지나면 스스로 괴력과 추적을 ${mon.furyCrow105.turns}턴 얻는다. 추적 중에는 벽 너머에서도 목표를 알고, 물러서지 않고 날아든다.`);
     if(mon.phoenixDash105){const d=mon.phoenixDash105,side=2*(d.burstRadius??2)+1,grass=d.element==='grass';add('phoenix-dash','관통 돌진','翔',`2~${d.range}칸 · 예고 1턴 · 재사용 ${mon.revivePhase57==='full'?d.fullCooldown:d.cooldown}턴`,grass?`목표를 지나는 직선을 달려 닿는 적마다 꿰뚫고, 꿰뚫은 자리에 ${side}×${side} 풀속성 폭발을 일으킨다.`:`목표를 지나는 직선을 날아 닿는 적마다 꿰뚫고, 꿰뚫은 자리에 ${side}×${side} 화염 폭발과 불바닥을 남긴다. 부활한 뒤에는 더 자주 쓴다.`)}
-    if(mon.mantisFlash105){const d=mon.mantisFlash105;add('mantis-flash','대각선 섬광','閃',`${d.range}칸 안 · 예고 1턴 · 재사용 ${d.cooldown}턴`,`대각선 네 방향으로 빛줄기가 뻗을 ${d.points}곳을 먼저 표시한다. 한 턴 뒤 그 자리에서 대각선으로 ${d.reach}칸까지 풀속성 섬광이 터지며 피해 ${d.damage}를 준다. ${d.waves}줄로 이어서 터지고, 줄마다 다음 곳을 다시 예고한다.`)}
+    if(mon.mantisFlash105){const d=mon.mantisFlash105;add('mantis-flash','대각선 섬광','閃',`${d.range}칸 안 · 예고 1턴 · 재사용 ${d.cooldown}턴`,`먼저 ${d.points}곳을 골라 표시한다. 한 턴 뒤 표시한 곳마다 대각선 네 방향으로 ${d.reach}칸까지 풀속성 섬광이 터져 피해 ${d.damage}를 준다. 이렇게 ${d.waves}차례 연달아 터지고, 한 차례가 터지면 곧바로 다음 차례의 자리를 다시 예고한다.`)}
     if(mon.eggLayer105){const d=mon.eggLayer105;add('mantis-egg','알 낳기','卵',`재사용 ${d.cooldown}턴 · 최대 ${d.max}개`,`주변에 알을 ${d.count}개 낳는다. 알은 ${d.fuse}턴 뒤 터져 주변 3×3에 피해 ${d.blast}를 주고 ${d.hatch}를 깨운다. 알을 먼저 부수면 그 자리에서 터진다.`)}
     if(role==='coffin')add('coffin-wall','흑관 융기','棺',`${COFFIN_WALL.range}칸 안 · 직선 시야 · 예고 1턴 · 재사용 ${COFFIN_WALL.cooldown}턴`,`자신과 대상 사이에 관 ${COFFIN_WALL.count}개가 가로로 솟아 겹친 적을 1턴 기절시키고, 2턴 뒤 냉기 폭발과 함께 ${COFFIN_WALL.weakenTurns}턴간 약해진 강시를 깨운다. 한 번에 최대 ${COFFIN_WALL.maxAlive}마리까지만 거느린다.`);
     if(role==='swoop')add('swoop','급강하','翔','3~8칸 · 직선 시야',`${floor>=21?3:2}칸 접근. 붙으면 공격력 +2와 1칸 밀침.`);
@@ -2004,6 +2004,7 @@ function placeNamedMonster(name,pos=null,opts={}){const d=opts.legendDungeon47?g
 const FOOTPRINT_OFFSETS57={
   one:[[0,0]],
   x3:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],
+  vertical2:[[0,-1],[0,0]],
   vertical3:[[0,-1],[0,0],[0,1]],
   hound:[[-1,-2],[1,-2],[0,-1],[0,0],[0,1],[-1,2],[1,2]],
   dragon:[[-1,-1],[0,-1],[1,-1],[0,0],[0,1],[-1,1],[1,1]]
