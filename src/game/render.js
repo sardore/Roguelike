@@ -1312,6 +1312,7 @@ function drawAuthoredTerrain(tile,px,py,x,y,now){
       if(grand){X.fillStyle='rgba(223,177,94,.06)';X.fillRect(px,py,32,32)}return true
     }
     if(tile===TT.CARPET){X.fillStyle='#6a352a';X.fillRect(px+1,py+2,30,28);X.fillStyle='#8f4d39';X.fillRect(px+4,py+5,24,22);X.strokeStyle='#cda662';X.strokeRect(px+5.5,py+6.5,21,19);X.strokeStyle='rgba(235,213,163,.28)';X.beginPath();X.moveTo(px+8,py+16);X.lineTo(px+24,py+16);X.moveTo(px+16,py+8);X.lineTo(px+16,py+24);X.stroke();return true}
+    if(tile===TT.WINDOW&&thornWindowTile(X,px,py,x,y))return true;
     if(tile===TT.WINDOW){
       const L=state.map[y]?.[x-1]===TT.WINDOW,R=state.map[y]?.[x+1]===TT.WINDOW,U=state.map[y-1]?.[x]===TT.WINDOW,D=state.map[y+1]?.[x]===TT.WINDOW,horiz=L||R;
       X.fillStyle='#291911';X.fillRect(px,py,32,32);X.fillStyle='#c2b697';X.fillRect(px,py+6,32,21);X.fillStyle='rgba(242,225,184,.11)';X.fillRect(px,py+8,32,4);
@@ -1424,6 +1425,7 @@ function drawCarpetSpecialTerrain(tile,px,py,x,y,now){
     const r=drawStructureSpecialTerrain(tile,px,py,x,y,now,X);if(r&&tile===TT.LOCKED_GATE){const d=doorPos96(x,y);if(d){const meta=keyMeta96(d.keyId);X.fillStyle=meta.color;X.fillRect(px+13,py+13,7,3);X.fillRect(px+15,py+16,3,6)}}return r
   }
 function drawStructureSpecialTerrain(tile,px,py,x,y,now,X){
+    if(tile===TT.WINDOW&&thornWindowTile(X,px,py,x,y))return true;
     if(tile===TT.WINDOW&&state.terrainAttachment58?.[k(x,y)]==='standing'){X.fillStyle='#826346';X.fillRect(px+6,py+3,2,27);X.fillRect(px+24,py+3,2,27);X.fillRect(px+6,py+3,20,2);X.fillRect(px+6,py+24,20,2);X.fillStyle='#d2bd90';X.fillRect(px+9,py+6,14,17);X.strokeStyle='#6e5238';X.lineWidth=1;X.beginPath();X.moveTo(px+16,py+6);X.lineTo(px+16,py+23);X.moveTo(px+9,py+14);X.lineTo(px+23,py+14);X.stroke();return true}
     if(tile===TT.WINDOW){
       const z=regionIndex(),frame=['#492419','#32463d','#4f324b','#485057','#4f4b36'][z],edge=['#a85d39','#719680','#a66e95','#879198','#bda454'][z];

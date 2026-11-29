@@ -23,7 +23,7 @@ function thornZoneAt(x,y,T){
 // ---- floor 2: an endless-looking forest. Far from the middle the world is silently rebuilt around the player: the patch of forest in view
 //      is copied to the centre of a freshly generated map, so nothing visible changes while everything beyond it does.
 const THORN_ZONE_OF_THEME={blood:4,fungus:2,web:3};
-const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall'||sf==='thornPave'||sf==='thornSpike';
+const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall'||sf==='thornPave'||sf==='thornSpike'||sf==='hallSpike'||sf==='hallInlay';
 // ---- the field (floor 2): a procedural world sampled at (x,y)+offset, after the Abyss of Dungeon Crawl: a Voronoi net of cells whose borders are the
 //      trails (so every trail joins another and nothing is sealed), each cell its own kind of ground, and rivers that run along the edges of a larger net.
 function thornHash(x,y,s){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177))>>>0;h=Math.imul(h^(h>>>13),1103515245)>>>0;return(h^(h>>>16))>>>0}
@@ -48,6 +48,7 @@ function thornFieldAt(wx,wy,seed){
  const xr=wx+(thornNoise(wx,wy,11,seed+21)-.5)*18,yr=wy+(thornNoise(wx+50,wy,11,seed+22)-.5)*18,B=thornWorley(xr,yr,seed+31,64);
  if(B.f2-B.f1<3.2&&thornHash(Math.min(B.id,B.id2),Math.max(B.id,B.id2),seed+33)%4===0)kind=kind===1?4:3;
  return{k:kind,c,pv:pave&&kind===1}}
+function thornVaultTransform(rows,rot,mir){let g=rows.map(r=>[...r]);if(mir)g=g.map(r=>r.reverse());for(let i=0;i<rot;i++){const h=g.length,w=g[0].length;g=Array.from({length:w},(_,x)=>Array.from({length:h},(_,y)=>g[h-1-y][x]))}return g}
 function thornRun(){const w=state.branchWorld105||(state.branchWorld105={version:1,pages:{}});return w.thornRun||(w.thornRun={n:0,bigs:0,miss:0,dir:'down',theme:'',seed:0})}
 function thornKey(key,dx,dy){const[x,y]=key.split(',').map(Number);return(x+dx)+','+(y+dy)}
 function thornShiftObj(o,dx,dy,keys){const r={...o};for(const f of keys)if(Number.isFinite(r[f]))r[f]+=f[0]==='y'||f==='cy'?dy:dx;return r}
@@ -97,7 +98,7 @@ function thornBushCut(x,y,act){
  commitPlayerAction57(act,1);return true}
 function thornSpikeHazard(){
  if(state?.branchContext105?.id!=='thorn'||state.dead||state.branchContext105.level===3)return;const ter=state.branchTerrain105;if(!ter?.thorn105)return;
- const up=(x,y)=>ter.surfaces[k(x,y)]==='thornSpike'&&thornSpikePhase(x,y)===2,p=state.player;
+ const up=(x,y)=>(ter.surfaces[k(x,y)]==='thornSpike'||ter.surfaces[k(x,y)]==='hallSpike')&&thornSpikePhase(x,y)===2,p=state.player;
  if(up(p.x,p.y)){const d=damageEntity(p,4);if(d>0)floatText(p.x,p.y,'-'+d,'#d86a7a',13);applyHostileStatus('bleed',2,1,{});impact(p.x,p.y,(THORN_SPIKE_COL[thornZoneAt(p.x,p.y,ter.thorn105)]||THORN_SPIKE_COL[0])[0],6);addLog('바닥에서 가시가 솟아 몸을 꿰뚫었다.');if(p.hp<=0)die('가시 함정')}
  for(const m of state.monsters.slice()){if(m.hp<=0||m.flying||m.combatFixture54||!up(m.x,m.y))continue;const d=damageEntity(m,5);if(d>0)floatText(m.x,m.y,'-'+d,'#d86a7a',11);if(m.hp<=0)killMonster(m)}}
 function thornBushHazard(){
@@ -210,7 +211,40 @@ function buildThornwood(level){
   else if(theme===3){const ro=small?6:7;for(let dy=-ro;dy<=ro;dy++)for(let dx=-ro;dx<=ro;dx++){const d=dx*dx+dy*dy;if(d<=ro*ro+ro*.8&&d>=9)add(cx+dx,cy+dy)}core={x:cx,y:cy,r:2.6};reward={x:cx,y:cy-5}}
   else{const hw=small?4:5;rect(cx-hw,cy-4,cx+hw,cy+4);rect(cx-2,cy-6,cx+2,cy-5);reward={x:cx,y:cy-5}}
   return{cells:[...set.values()],reward,core}};
+
+ // ---- vaults: hand-drawn buildings (thornvaults.js), set into the forest like the rune and exit vaults of the Abyss in Dungeon Crawl
+ const VAULT_GUARDS={0:[['쐐기벌레',3],['철갑충',1]],1:[['쐐기벌레',3],['철갑충',1]]};
+ const MOUND_OF={4:'불개미굴',2:'독개미굴'};
+ const buildVault=(cx,cy,theme,opts={})=>{
+  const cands=THORN_VAULTS.flatMap(v=>{const z=v.zones.find(q=>q[0]===theme);return z?Array(z[1]).fill(v):[]});if(!cands.length)return false;
+  const v=pick(cands),g=thornVaultTransform(v.rows,v.square?ri(0,3):ri(0,1)*2,rnd()<.5),h=g.length,w=g[0].length,x0=cx-(w>>1),y0=cy-(h>>1);
+  for(let y=y0-1;y<y0+h+1;y++)for(let x=x0-1;x<x0+w+1;x++){if(x<4||y<4||x>=W-4||y>=H-4||reserved.has(k(x,y)))return false;const t=m[y][x];if(t===TT.WALL)continue;if(t!==TT.FLOOR||ter.surfaces[k(x,y)]!=='thornMoss'||T.bridges[k(x,y)]||route.has(k(x,y)))return false}
+  for(let y=y0-1;y<y0+h+1;y++)for(let x=x0-1;x<x0+w+1;x++)if(m[y][x]!==TT.WALL){put(x,y,TT.WALL,'thicket');floor.delete(k(x,y))}
+  const sp={R:[],r:[],q:[],S:[],W:[],M:[],L:[]};let door=null;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const c=g[j][i],x=x0+i,y=y0+j,key=k(x,y);if(c===' ')continue;reserved.add(key);
+   if(c==='#')put(x,y,TT.WALL,'hallWall');
+   else if('.RrqSWML'.includes(c)){put(x,y,TT.FLOOR,'hallFloor');floor.add(key);if(sp[c])sp[c].push({x,y})}
+   else if(c==='o'){put(x,y,TT.FLOOR,'thornMoss');floor.add(key)}
+   else if(c==='='){put(x,y,TT.FLOOR,'rotPlank');T.bridges[key]=true;floor.add(key)}
+   else if(c==='~'){put(x,y,TT.WATER,'stream');water.add(key)}
+   else if(c==='+')put(x,y,TT.DOOR,'hallFloor');
+   else if(c==='w')put(x,y,TT.WINDOW,'hallWall');
+   else if(c==='i'){put(x,y,TT.FLOOR,'hallInlay');floor.add(key)}
+   else if(c==='A'){put(x,y,v.openGate?TT.FLOOR:TT.DOOR,v.openGate?'thornMoss':'hallFloor');if(v.openGate)floor.add(key);door={x,y}}
+   else if(c==='^'){put(x,y,TT.FLOOR,'hallSpike');floor.add(key)}
+   else if(c==='P'){put(x,y,TT.STONE_PILLAR,'hallFloor');T.props[key]='pillar'}
+   else if(c==='X'||c==='Y'){put(x,y,TT.HEDGE,'thornMoss');T.bushes[key]=c==='Y'?'red':'green'}}
+  if(!door)return false;
+  const ox=door.x===x0?-1:door.x===x0+w-1?1:0,oy=ox?0:door.y===y0?-1:1;apron({x:door.x,y:door.y,ox,oy},v.openGate?'thornMoss':'hallFloor');openings.push({x:door.x+ox*3,y:door.y+oy*3});
+  let reward=sp.R[0];if(sp.r.length){const pickR=sp.r.splice(ri(0,sp.r.length-1),1)[0];reward=reward||pickR;for(const q of sp.r){put(q.x,q.y,TT.STONE_PILLAR,'hallFloor');T.props[k(q.x,q.y)]='pillar';floor.delete(k(q.x,q.y))}}
+  if(!reward)return false;
+  const side=!!opts.side,id=side?'s'+(T.vaultSeq=(T.vaultSeq||0)+1):'b'+(run.bigs++),guards=VAULT_GUARDS[theme]||BIG_GUARDS[theme]||BIG_GUARDS[0];
+  T.bigs.push({id,x:x0-1,y:y0-1,w:w+2,h:h+2,cx,cy,theme,grand:false,door:{x:door.x,y:door.y},reward:{x:reward.x,y:reward.y},dirGiven:null,guards,side,vault:v.id,vaultName:v.name,spawns:sp.S,mounds:sp.M,wasps:sp.W,lamps:sp.L});
+  state.rooms.push({x:x0,y:y0,w,h,cx:reward.x,cy:reward.y});
+  for(const q of sp.q)loot.push(q);if(side){loot.push(reward);for(const q of sp.S.slice(0,2))loot.push(q)}
+  return true};
  const buildBig=(cx,cy,theme,grand,small=false)=>{
+  if(!small&&rnd()<.88&&buildVault(cx,cy,theme))return true;
   const{cells,reward,core}=hallCells(theme,cx,cy,grand,small),bb=bbox(cells);
   // the hall may stand on forest or on open ground (meadow, thicket, pillars), never on a trail, a bridge or water
   for(let y=bb.y0-3;y<=bb.y1+3;y++)for(let x=bb.x0-3;x<=bb.x1+3;x++){if(x<4||y<4||x>=W-4||y>=H-4||reserved.has(k(x,y)))return false;const t=m[y][x];if(t===TT.WALL)continue;if(t!==TT.FLOOR||ter.surfaces[k(x,y)]!=='thornMoss'||T.bridges[k(x,y)]||route.has(k(x,y)))return false}
@@ -336,7 +370,7 @@ function buildThornwood(level){
   raftsOut.push({x,min,max,linked});
   if(!linked){islandLoot.push({x:x-1,y:min-1},{x:x+1,y:min-1},{x,y:min-1})}else loot.push({x:x-1,y:min-1});
   state.rooms.push({x:x-3,y:min-1,w:7,h:len+2,cx:x,cy:min-1});return true};
- {const plan=[['hall',buildRoundHall,.55],['spiral',buildSpiral,.55],['raft',buildRaftCrossing,.55]],gaps=[];
+ {const plan=[['hall',buildRoundHall,.55],['spiral',buildSpiral,.55],['raft',buildRaftCrossing,.55],['vault',(x,y)=>buildVault(x,y,L2?regionZone:pick([0,1,4]),{side:true}),.85],['vault',(x,y)=>buildVault(x,y,L2?regionZone:pick([0,1,4]),{side:true}),.55]],gaps=[];
   for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++)gaps.push([gx(i)+CS/2,gy(j)+CS/2]);if(L2){gaps.length=0;for(let n=0;n<160;n++)gaps.push([ri(12,W-13),ri(12,H-13)])}
   for(let a=gaps.length-1;a>0;a--){const b=ri(0,a);[gaps[a],gaps[b]]=[gaps[b],gaps[a]]}
   for(const[,fn,p]of plan){if(LAIR||rnd()>=p)continue;for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(nearStream(x,y))continue;if(fn(x,y))break}}
@@ -365,7 +399,7 @@ function buildThornwood(level){
   let zs='';for(let i=0;i<zm.length;i+=8192)zs+=String.fromCharCode(...Array.from(zm.subarray(i,i+8192),v=>v+48));T.zoneMap=zs;
   // what each great hall holds right now: stairs or two vials, set by theme and direction of travel
   const POT=window.MANRU_POTIONS||[];
-  for(const b of T.bigs){if(b.dirGiven===run.dir)continue;b.dirGiven=run.dir;const r=b.reward;
+  for(const b of T.bigs){if(b.side||b.dirGiven===run.dir)continue;b.dirGiven=run.dir;const r=b.reward;
    state.branchPortals105=state.branchPortals105.filter(q=>q.bigId!==b.id);if(m[r.y][r.x]===TT.PORTAL)setTerrainTile58(m,r.x,r.y,TT.FLOOR);
    const stairs=run.dir==='down'&&b.theme===3?'down':run.dir==='up'&&b.theme===4?'bloodUp':null;
    if(stairs){setTerrainTile58(m,r.x,r.y,TT.PORTAL);ter.surfaces[k(r.x,r.y)]='hallFloor';state.branchPortals105.push(stairs==='down'?{id:'down',kind:'branch',x:r.x,y:r.y,to:'thorn:3',arrival:'up',label:`${def.name} 3층`,bigId:b.id}:{id:'bloodUp',kind:'branch',x:r.x,y:r.y,to:'thorn:1',arrival:'down',label:`${def.name} 1층으로`,bigId:b.id})}
@@ -387,7 +421,7 @@ function buildThornwood(level){
  const lampAt=(x,y,force)=>{const[kind,lamp]=lampKind();if(prop(x,y,kind,lamp,force)){placed.push({x,y,lamp:true});return true}return false};
  for(const q of L2?[]:[up,down])for(const d of[[2,-2],[2,2],[-2,-2],[-2,2],[3,-1],[3,1]]){if(lampAt(q.x+d[0],q.y+d[1],false))break}
  for(const c of T.cabins){if(c.old)continue;const out=c.door.y>c.cy?1:-1;for(const sx of[-1,1])lampAt(c.door.x+sx,c.door.y+out,true)}
- for(const b of T.bigs){if(b.old)continue;for(const dx of[-2,2])lampAt(b.reward.x+dx,b.reward.y,true);for(const dx of[-1,1])lampAt(b.door.x+dx,b.door.y-1,true)}
+ for(const b of T.bigs){if(b.old)continue;if(b.lamps?.length){for(const l of b.lamps)lampAt(l.x,l.y,true);continue}for(const dx of[-2,2])lampAt(b.reward.x+dx,b.reward.y,true);for(const dx of[-1,1])lampAt(b.door.x+dx,b.door.y-1,true)}
  if(T.start&&!PATCH){for(const[dx,dy]of[[-3,-2],[3,-2],[-3,2],[3,2],[-1,-2],[1,-2]])lampAt(CX+dx,CY+dy,true);T.deco[k(CX,CY-1)]='firepit'}
  for(const key of Object.keys(T.bridges)){const[x,y]=key.split(',').map(Number);if(rnd()<.35){const c=edge.find(e=>Math.abs(e.x-x)<=3&&Math.abs(e.y-y)<=4&&spaced(e,7));if(c)lampAt(c.x,c.y,false)}}
  let lamps=0;for(const p of edge){if(lamps>46)break;if(spaced(p,10)&&lampAt(p.x,p.y,false))lamps++}
@@ -474,8 +508,12 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
   const farOpen=open.filter(p=>!inFz(p.x,p.y)&&Math.hypot(p.x-CX,p.y-CY)>12);
   for(let n=0;n<30&&farOpen.length;n++){const p=farOpen.splice(ri(0,farOpen.length-1),1)[0],w=WT[zoneAt(p.x,p.y)]||WT[0],tot=w.reduce((a,v)=>a+v,0);let r=rnd()*tot,i=0;for(;i<w.length-1;i++){if((r-=w[i])<0)break}spawn(NAMES[i],p)}
   const wc=[...water].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(q=>!inFz(q.x,q.y));for(let n=0;n<3&&wc.length;n++)spawn('검은소금쟁이',wc.splice(ri(0,wc.length-1),1)[0]);for(let n=0;n<2&&wc.length;n++)spawn('식인 물고기',wc.splice(ri(0,wc.length-1),1)[0]);
-  for(const b of T.bigs){if(b.old||b.guarded)continue;b.guarded=true;const cs=open.filter(p=>p.x>b.x&&p.y>b.y&&p.x<b.x+b.w-1&&p.y<b.y+b.h-1&&Math.hypot(p.x-b.door.x,p.y-b.door.y)>4);for(const[name,count]of b.guards)for(let n=0;n<count*(b.grand?2:1)&&cs.length;n++)spawn(name,cs.splice(ri(0,cs.length-1),1)[0])}
+  for(const b of T.bigs){if(b.old||b.guarded||b.vault)continue;b.guarded=true;const cs=open.filter(p=>p.x>b.x&&p.y>b.y&&p.x<b.x+b.w-1&&p.y<b.y+b.h-1&&Math.hypot(p.x-b.door.x,p.y-b.door.y)>4);for(const[name,count]of b.guards)for(let n=0;n<count*(b.grand?2:1)&&cs.length;n++)spawn(name,cs.splice(ri(0,cs.length-1),1)[0])}
  }
+ // vault guests: guards stand on their marked spots, ant mounds and wasp trees where the drawing puts them (the strong ones only from floor 2)
+ for(const b of T.bigs){if(b.old||b.populated||!b.vault)continue;b.populated=true;const names=b.guards.flatMap(([n,c])=>Array(c).fill(n));
+  b.spawns.forEach((q,i)=>{if(names.length&&reach.has(k(q.x,q.y)))spawn(names[i%names.length],q)});
+  if(level>=2){for(const q of b.mounds)if(reach.has(k(q.x,q.y)))spawn(MOUND_OF[b.theme]||'개미굴',q);for(const q of b.wasps)if(reach.has(k(q.x,q.y)))spawn('말벌나무',q)}}
  if(L2&&!PATCH&&!([...state.player.inventory,state.player.relic].some(i=>i?.thornTheme105))){const def2=RELICS.find(r=>r.thornTheme105===(run.dir==='up'?'web':'blood')),it={...clone(def2),count:1,identified:true};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,{x:CX,y:CY-1},{requireReachable:false})}
  for(const sp of T.spirals)for(const f of[.3,.55,.8]){const c=sp.path[Math.floor(sp.path.length*f)];if(c&&m[c.y][c.x]===TT.FLOOR)spawn(f===.55?'독거미':'쐐기벌레',c)}
  state.generationInProgress57=false;

@@ -53,7 +53,7 @@ try {
       // thorn traps: standing on a plate through a full cycle costs blood
       th.build('thorn', 2); S = th.state(); { th.clear(); const sc = th.spikeCell(); r.seen.spikePlaced = !!sc; if (sc) { th.move(sc.x, sc.y); S.player.baseMaxHpPermanent = 1e6; S.player.hp = S.player.maxHp = 1e6; let hurt = false; for (let i = 0; i < 14 && !hurt; i++) { th.turn(); hurt = th.state().player.hp < 1e6 } r.seen.spikeHurts = hurt } }
       // the water strider lives on water: floor 2 has rivers
-      th.build('thorn', 2); S = th.state(); { let w = null; for (let y = 5; y < S.map.length - 5 && !w; y++) for (let x = 5; x < S.map[0].length - 5; x++) if (S.map[y][x] === th.TT.WATER) { w = { x, y }; break } const m = w && th.sp('검은소금쟁이', w.x, w.y); r.seen['spawn:검은소금쟁이'] = !!m; if (m) for (let i = 0; i < 6; i++) { th.turn(); th.state().player.hp = 1e6 } }
+      th.build('thorn', 2); S = th.state(); { let m = null, tries = 0; for (let y = 5; y < S.map.length - 5 && !m; y++) for (let x = 5; x < S.map[0].length - 5 && !m; x++) if (S.map[y][x] === th.TT.WATER && tries++ < 40) m = th.sp('검은소금쟁이', x, y); r.seen['spawn:검은소금쟁이'] = !!m; if (m) for (let i = 0; i < 6; i++) { th.turn(); th.state().player.hp = 1e6 } }
     } catch (e) { r.fail.push(String(e && e.stack || e).slice(0, 400)) }
     return r;
   });
