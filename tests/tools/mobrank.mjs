@@ -11,6 +11,7 @@ import { launch, openSession, startRun, dismissModals } from '../harness.mjs';
 
 const arg = (name, dflt) => { const a = process.argv.find(x => x.startsWith('--' + name + '=')); return a ? a.split('=')[1] : dflt };
 const FLOOR = Number(arg('floor', 24)), WORKERS = Number(arg('workers', 4)), LIMIT = Number(arg('limit', 0)), CAP = Number(arg('cap', 600));
+const REDO = arg('redo', '');
 const OUT = arg('out', path.join(process.cwd(), 'mobrank-result.json'));
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const bridge = `globalThis.mr=(()=>{
@@ -18,13 +19,17 @@ const bridge = `globalThis.mr=(()=>{
  const area=()=>{for(let y=4;y<25;y++)for(let x=4;x<45;x++)setTerrainTile58(state.map,x,y,TT.FLOOR)};
  const quiet=()=>{debugBattleRender57=()=>{};debugBattleMessage57=()=>{};debugBattlePause57=()=>{}};
  const prep=()=>{catalog=debugBattleCatalog57();pool=catalog.map((e,i)=>({i,name:e.def.name,group:e.group,boss:!!(e.def.boss||e.group==='보스'),mini:!!e.def.miniBoss,fixture:!!e.def.combatFixture54,story:!!e.def.storyPhase992,hp:e.def.hp}))};
+ const pondArea=()=>{for(let y=4;y<25;y++)for(let x=18;x<31;x++)setTerrainTile58(state.map,x,y,TT.WATER)};
  const reset=()=>{state.debugBattle57=true;state.monsters=[];state.tempFields=[];state.tempTerrain74=[];state.items=[];state.fields=[];area();OccupancyService.move(state.player,6,6);state.player.hp=state.player.maxHp=99999;const b=DEBUG_BATTLE57;b.open=true;b.winner=null;b.round=0;b.serial=0};
  const put=(entry,side,floor,anchor,serial)=>{const mon=debugBattleMonster57(entry,floor);Object.assign(mon,{debugSide57:side,debugId57:serial,debugFloor57:floor,alerted:true,hidden:false,mimicDormant105:false,spawnProvenance57:'debug-battle',rewardPolicy57:{xp:false,kills:false,drops:false}});setEntityFaction57(mon,side==='A'?'player':'hostile');
   let best=null;for(let y=5;y<24;y++)for(let x=5;x<44;x++){if(!PlacementService.canPlaceEntity(mon,x,y))continue;const d=Math.hypot(x-anchor.x,y-anchor.y);if(!best||d<best.d)best={x,y,d}}
   if(!best)return null;mon.x=best.x;mon.y=best.y;OccupancyService.addMonster(mon);return mon};
  return{
   init:()=>{prep();quiet();return pool},
-  duel:(i,j,floor,cap)=>{reset();const a=put(catalog[i],'A',floor,{x:14,y:14},1),b=put(catalog[j],'B',floor,{x:24,y:14},2);if(!a||!b)return{w:'X',rounds:0};
+  duel:(i,j,floor,cap)=>{reset();let a=put(catalog[i],'A',floor,{x:14,y:14},1),b=put(catalog[j],'B',floor,{x:24,y:14},2);
+   // 물속에서만 사는 몹이 끼면 아레나 가운데에 못을 만들고 다시 둔다(육지 몹은 못가에서 맞붙는다)
+   if(!a||!b){reset();pondArea();a=put(catalog[i],'A',floor,{x:14,y:14},1);b=put(catalog[j],'B',floor,{x:24,y:14},2)}
+   if(!a||!b)return{w:'X',rounds:0};
    const B=DEBUG_BATTLE57;let last=-1,idle=0,w='D';
    const hp=()=>state.monsters.reduce((s,m)=>s+Math.max(0,m.hp||0),0);
    for(let r=0;r<cap&&!B.winner;r++){debugBattleRound57();const h=hp();if(h===last){if(++idle>=60)break}else{idle=0;last=h}}
@@ -63,12 +68,13 @@ try {
   await probeCtx.close();
   const list = LIMIT ? pool.slice(0, LIMIT) : pool;
   console.log(`몹 ${list.length}종 · ${FLOOR}층 · 쌍 ${list.length * (list.length - 1)}판(자리 교대 포함)`);
-  const pairs = []; for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) { pairs.push([list[a].i, list[b].i]); pairs.push([list[b].i, list[a].i]) }
+  let keep = [];
+  const pairs = []; if (REDO) { const prev = JSON.parse(fs.readFileSync(REDO, 'utf8')); keep = prev.results.filter(r => r.w !== 'E' && r.w !== 'X'); for (const r of prev.results) if (r.w === 'E' || r.w === 'X') pairs.push([r.i, r.j]) } else for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) { pairs.push([list[a].i, list[b].i]); pairs.push([list[b].i, list[a].i]) }
   // 한 일꾼에 몰리지 않게 섞어 나눈다(긴 싸움이 한쪽에 쏠리지 않도록).
   const shards = Array.from({ length: WORKERS }, () => []); pairs.forEach((p, n) => shards[(n * 7919) % WORKERS].push(p));
   const t0 = Date.now(); const done = Array(WORKERS).fill(0);
   const tick = setInterval(() => { const n = done.reduce((a, b) => a + b, 0); console.log(`진행 ${n}/${pairs.length} (${Math.round(100 * n / pairs.length)}%) · ${Math.round((Date.now() - t0) / 1000)}초`) }, 60000);
-  const results = (await Promise.all(shards.map((p, id) => worker(id, p, n => { done[id] = n })))).flat();
+  const results = [...keep, ...(await Promise.all(shards.map((p, id) => worker(id, p, n => { done[id] = n })))).flat()];
   clearInterval(tick);
   const byIdx = new Map(list.map(m => [m.i, { ...m, w: 0, d: 0, l: 0, n: 0, rounds: 0 }]));
   const err = results.filter(r => r.w === 'E' || r.w === 'X').length;
