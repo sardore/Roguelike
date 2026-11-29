@@ -2585,7 +2585,7 @@ function bushReinforce(bush,max){
  const m=scaledMonster(ordinaryEnemyPick(defs),branchCombatFloor()),q=PlacementService.findMonster(m,{placementMode:'local',origin:bush,radius:3});if(!q)return false;
  m.x=q.x;m.y=q.y;m.spawnProvenance57='natural-reentry';m.branch105='thorn';m.alerted=false;m.summonKin105=owner;m.rewardPolicy57={xp:true,drops:false,kills:true};inheritCombatFaction57(m,bush);OccupancyService.addMonster(m);burst(m.x,m.y,'#8ab36b',8,.6);return true}
 function periodicSummon(m,d){
- const rule=m.periodicSummon105||m.bugBush105;if(!rule||m.summonKin105||!m.alerted&&d>10||d>10||state.turn<(m.nextPeriodicTurn105||0)||m.skillSeal105>0)return false;
+ const rule=m.periodicSummon105||m.bugBush105;if(!rule||!m.alerted&&d>10||d>10||state.turn<(m.nextPeriodicTurn105||0)||m.skillSeal105>0)return false;
  m.nextPeriodicTurn105=state.turn+rule.cooldown;
  if(m.bugBush105){if(!bushReinforce(m,rule.max))return false;addLog(`${m.name}에서 무언가 기어 나왔다.`);return true}
  if(!summonAround(m,rule.name,rule.count,rule.max))return false;
