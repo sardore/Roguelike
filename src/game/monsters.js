@@ -163,7 +163,7 @@ function attackMonsterInitialCoreR(mon,bonus=0,context={}){
  return monsterAttackResultR(mon,ctx,{hit:true,damage:dmg,attackerAlive:mon.hp>0});
 }
 const BOSS_REWARD_STAGES={pre:[{id:'boss54',run:bossExperience}],post:[]};
-function bossReward(mon){if(mon.bossPattern==='palaceKing105'||mon.mirrorKeeper105)return;if(mon.branchBoss105){if(state.branchTerrain105.frostReward105)return;for(const stage of BOSS_REWARD_STAGES.pre)stage.run(mon);return mountainBossReward(mon);}if(state.floor===10&&mon.boss&&!state.passiveRecoveryUnlocked57){state.passiveRecoveryUnlocked57=true;state.lastDamageAgencyTurn57=state.playerAgencyTurns57||0;addLog('화공의 기운이 흩어진다. 숨을 고르면 상처가 빠르게 아물기 시작한다.')}
+function bossReward(mon){if(mon.bossPattern==='palaceKing105'||mon.mirrorKeeper105)return;if(mon.bossPattern==='thornMantis105'){addLog('큰사마귀를 쓰러뜨렸다. 가시숲 깊은 곳이 잠잠해진다.');return}if(mon.branchBoss105){if(state.branchTerrain105.frostReward105)return;for(const stage of BOSS_REWARD_STAGES.pre)stage.run(mon);return mountainBossReward(mon);}if(state.floor===10&&mon.boss&&!state.passiveRecoveryUnlocked57){state.passiveRecoveryUnlocked57=true;state.lastDamageAgencyTurn57=state.playerAgencyTurns57||0;addLog('화공의 기운이 흩어진다. 숨을 고르면 상처가 빠르게 아물기 시작한다.')}
   for(const stage of BOSS_REWARD_STAGES.pre)stage.run(mon);
   state.bossDefeated=true;grantMartialManual(mon);addLog('구역 보스 격파.');
   if(state.floor===5){state.player.blinkLevel=2;addLog('점멸 습득: 2칸.')}if(state.floor===15){state.player.blinkLevel=3;addLog('점멸 강화: 3칸.')}if(state.floor===20){state.player.blinkLevel=4;addLog('점멸 강화: 4칸.')}
