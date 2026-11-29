@@ -1951,7 +1951,7 @@ function setEntityFaction57(entity,faction){
  for(const other of state?.monsters||[]){if(other===entity)continue;if(other.retaliationId53===(entity.allyId53||entity.combatantId54)&&!entitiesHostile57(other,entity))clearRetaliation(other);if(other.allyTargetId54===entity.combatantId54&&!entitiesHostile57(other,entity)){delete other.allyTargetId54;delete other.allyLastSeenPosition54;delete other.allySearchUntilTurn54}}
  return true;
 }
-function inheritCombatFaction57(child,parent){child.faction57=entityFaction(parent);child.friendly47=child.faction57==='player';if(parent?.summonOwner105)summonInherit(child,parent);if(parent?.coreWave54){child.coreWave54=parent.coreWave54;child.bossOwnerId57=parent.bossOwnerId57;child.rewardPolicy57={xp:false,drops:false,kills:false}}if(parent?.silkSourceMirror54){child.silkSourceMirror54=parent.silkSourceMirror54;child.bossOwnerId57=parent.bossOwnerId57;child.rewardPolicy57={xp:false,drops:false,kills:false}}return child}
+function inheritCombatFaction57(child,parent){child.faction57=entityFaction(parent);child.friendly47=child.faction57==='player';if(state?.debugBattle57&&state.monsters.includes(child))child.debugSide57=child.faction57==='player'?'A':'B';if(parent?.summonOwner105)summonInherit(child,parent);if(parent?.coreWave54){child.coreWave54=parent.coreWave54;child.bossOwnerId57=parent.bossOwnerId57;child.rewardPolicy57={xp:false,drops:false,kills:false}}if(parent?.silkSourceMirror54){child.silkSourceMirror54=parent.silkSourceMirror54;child.bossOwnerId57=parent.bossOwnerId57;child.rewardPolicy57={xp:false,drops:false,kills:false}}return child}
 function actorDetectedTarget57(actor,target,range=monsterSenseRadius(actor)){
  if(!combatTargetValid57(actor,target)||entityConcealed(target)||(target.treeMimic105&&target.mimicDormant105!==false)||(target.antMound105&&target.moundDormant105!==false))return false;
  if(target===state.player)return playerDetectedBy(actor);
@@ -2583,7 +2583,7 @@ function bushReinforce(bush,max){
  if(state.monsters.filter(x=>x.hp>0&&x.summonKin105===owner).length>=max)return false;
  const defs=branchReinforcementDefs().filter(d=>!d.fixed&&!d.boss&&!d.miniBoss&&!d.guardPost57&&!d.summonOnly57&&!d.aquatic);if(!defs.length)return false;
  const m=scaledMonster(ordinaryEnemyPick(defs),branchCombatFloor()),q=PlacementService.findMonster(m,{placementMode:'local',origin:bush,radius:3});if(!q)return false;
- m.x=q.x;m.y=q.y;m.spawnProvenance57='natural-reentry';m.branch105='thorn';m.alerted=false;m.summonKin105=owner;m.rewardPolicy57={xp:true,drops:false,kills:true};OccupancyService.addMonster(m);burst(m.x,m.y,'#8ab36b',8,.6);return true}
+ m.x=q.x;m.y=q.y;m.spawnProvenance57='natural-reentry';m.branch105='thorn';m.alerted=false;m.summonKin105=owner;m.rewardPolicy57={xp:true,drops:false,kills:true};inheritCombatFaction57(m,bush);OccupancyService.addMonster(m);burst(m.x,m.y,'#8ab36b',8,.6);return true}
 function periodicSummon(m,d){
  const rule=m.periodicSummon105||m.bugBush105;if(!rule||!m.alerted&&d>10||d>10||state.turn<(m.nextPeriodicTurn105||0)||m.skillSeal105>0)return false;
  m.nextPeriodicTurn105=state.turn+rule.cooldown;
@@ -2606,7 +2606,7 @@ function bugBushDamaged(mon){const rule=mon.bugBush105;if(!rule||mon.hp<=0||!sta
 function dropDeathEggs(mon){
  const rule=mon.deathEggs105;if(!rule)return;const ring=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)ring.push({x:mon.x+dx,y:mon.y+dy,d:Math.max(Math.abs(dx),Math.abs(dy))+globalThis.__MANRU_RANDOM57__()});ring.sort((a,b)=>a.d-b.d);let n=0;
  for(const c of ring){if(n>=rule.count)break;if(c.x<1||c.y<1||c.x>=COLS-1||c.y>=ROWS-1||(c.x===mon.x&&c.y===mon.y)||OccupancyService.isOccupied(c.x,c.y)||tileBlocks(state.map[c.y][c.x]))continue;
-  const egg=spawnNamed('벌레 알',{x:c.x,y:c.y},{placementMode:'exact',provenance:'death-egg'});if(egg){egg.fuse105=4;egg.hatch105=rule.hatch;egg.blast105=3;egg.branch105='thorn';burst(c.x,c.y,'#e8e0b0',8,.7);n++}}
+  const egg=spawnNamed('벌레 알',{x:c.x,y:c.y},{placementMode:'exact',provenance:'death-egg'});if(egg){inheritCombatFaction57(egg,mon);egg.fuse105=4;egg.hatch105=rule.hatch;egg.blast105=3;egg.branch105='thorn';burst(c.x,c.y,'#e8e0b0',8,.7);n++}}
  if(n)addLog(`${mon.name}의 알이 흩어졌다.`)}
 // 개미굴: 흙더미로 위장해 있다가, 적을 알아본 뒤 몇 턴이 지나면(또는 맞으면) 형체를 드러내고 개미떼를 쏟아낸다.
 function revealMound(m){
@@ -2646,7 +2646,7 @@ function layMantisEggs(mon){
  const live=state.monsters.filter(m=>m.hp>0&&m.combatFixture54==='mantisEgg').length;if(live>=rule.max)return false;
  const spots=[];for(let y=mon.y-3;y<=mon.y+3;y++)for(let x=mon.x-3;x<=mon.x+3;x++){if(x<1||y<1||x>=COLS-1||y>=ROWS-1||monCovers(mon,x,y)||OccupancyService.isOccupied(x,y))continue;if(PlacementService.monsterCanStand({name:'사마귀 알',fixed:true},x,y))spots.push({x,y})}
  if(spots.length<2)return false;let n=0;
- for(let i=0;i<rule.count&&spots.length;i++){const p=spots.splice(Math.floor(globalThis.__MANRU_RANDOM57__()*spots.length),1)[0],egg=spawnNamed('사마귀 알',p,{placementMode:'exact',provenance:'mantis-egg'});if(egg){egg.fuse105=rule.fuse;egg.hatch105=rule.hatch;egg.blast105=rule.blast;egg.branch105='thorn';projectileFX(mon.x,mon.y,p.x,p.y,'#e8e0b0',{kind:'shell',element:'grass',life:380});burst(p.x,p.y,'#fff6c8',10,.8,380);burst(p.x,p.y,'#e8e0b0',10,1,380);impact(p.x,p.y,'#e8e0b0',4,380);n++}}
+ for(let i=0;i<rule.count&&spots.length;i++){const p=spots.splice(Math.floor(globalThis.__MANRU_RANDOM57__()*spots.length),1)[0],egg=spawnNamed('사마귀 알',p,{placementMode:'exact',provenance:'mantis-egg'});if(egg){inheritCombatFaction57(egg,mon);egg.fuse105=rule.fuse;egg.hatch105=rule.hatch;egg.blast105=rule.blast;egg.branch105='thorn';projectileFX(mon.x,mon.y,p.x,p.y,'#e8e0b0',{kind:'shell',element:'grass',life:380});burst(p.x,p.y,'#fff6c8',10,.8,380);burst(p.x,p.y,'#e8e0b0',10,1,380);impact(p.x,p.y,'#e8e0b0',4,380);n++}}
  if(!n)return false;mon.nextEggTurn=state.turn+rule.cooldown;addLog(`${mon.name}가 알을 낳았다. 곧 터질 것이다.`);return true
 }
 function tickMantisEgg(egg){
@@ -2659,7 +2659,7 @@ function mantisEggBurst(egg,hatch,fromKill=false){
  elementAttackFx105('earth',cells,{x:egg.x,y:egg.y});burst(egg.x,egg.y,'#e8e0b0',22,1.1);impact(egg.x,egg.y,'#cfe8a0',6);alertNearby(egg.x,egg.y,8,'explosion');
  for(const t of [state.player,...state.monsters]){if(t===egg||t.hp<=0||t.combatFixture54==='mantisEgg'||t.name==='큰사마귀'||t.summonKin105&&egg.summonKin105===t.summonKin105||!factionsHostile57(entityFaction(egg),entityFaction(t))&&t!==state.player)continue;if(!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,'earth',egg.blast105??7,{effect,source:'알 폭발',color:'#cfe8a0'})}
  const at={x:egg.x,y:egg.y};if(!fromKill){egg.hp=0;egg.deathProcessed57=true;OccupancyService.removeMonster(egg)}
- if(hatch){const sp=spawnNamed(egg.hatch105||'독거미',at,{placementMode:'local',origin:at,radius:2,provenance:'mantis-hatch'});if(sp){sp.branch105='thorn';sp.alerted=true}}
+ if(hatch){const sp=spawnNamed(egg.hatch105||'독거미',at,{placementMode:'local',origin:at,radius:2,provenance:'mantis-hatch'});if(sp){inheritCombatFaction57(sp,egg);sp.branch105='thorn';sp.alerted=true}}
 }
 function enemySpecial47(m,target=state.player){
  if((target===state.player&&playerConcealedFrom(m))||!m?.legendMob47||!m.alerted||!combatTargetValid57(m,target)||m.stunned>0||m.skillSeal105>0)return false;const d=entityDistance57(m,target),phase=(m.x*5+m.y*3)%6,skill=m.legendSkill47;
@@ -2703,7 +2703,7 @@ function debugBattleRound57(){
   expireCombatFields();RuntimeTerrainOwner.tick();tickJarGasFields();updateRafts();palaceAdvance(1);
  }catch(error){debugBattlePause57();debugBattleMessage57('전투 오류: '+error.message);console.error(error);return}
  finally{OccupancyService.endShared()}
- const sides=['A','B'].map(side=>state.monsters.filter(m=>m.debugSide57===side&&!m.combatFixture54&&(m.hp>0||m.revivePhase57==='corpse')).length);
+ const sides=['A','B'].map(side=>state.monsters.filter(m=>m.debugSide57===side&&(!m.combatFixture54||m.combatFixture54==='mantisEgg')&&(m.hp>0||m.revivePhase57==='corpse')).length);
  if(!sides[0]||!sides[1]){b.winner=sides[0]?'A 진영 승리':sides[1]?'B 진영 승리':'무승부';debugBattlePause57();debugBattleMessage57(b.winner+' · 재대결로 같은 편성을 다시 배치할 수 있습니다.')}
  else if(b.round>=1500){b.winner='1500턴 제한';debugBattlePause57();debugBattleMessage57('1500턴 도달 · 교착 또는 장기전입니다. 편성을 바꿔 재대결하세요.')}
  else debugBattleMessage57(b.playing?'전투 진행 중':'일시정지 · 한 턴 진행 또는 계속 가능');
