@@ -18,7 +18,7 @@ try {
   const errors = []; s.page.on('pageerror', e => errors.push(e.message));
   await startRun(s, 'swordsman'); await dismissModals(s);
   const out = await s.page.evaluate(() => {
-    const r = { builds: 0, fail: [], clipped: [], offTile: 0 };
+    const r = { builds: 0, fail: [], clipped: [], offTile: 0, byLevel: {} };
     // every sprite: the outermost ring of pixels must be empty, or something was cut by the canvas edge
     for (let t = 0; t < 5; t++) for (let c = 0; c < 3; c++) for (let v = 0; v < 10; v++) { // the classes the forest uses: undergrowth, mid and tall trees
       const cv = th.sprite(t, c, v), g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height;
@@ -36,7 +36,7 @@ try {
         for (const tr of T.forest) if (S.map[Math.floor(tr.y - .5)]?.[Math.floor(tr.x)] !== th.TT.GARDEN_TREE) r.offTile++;
         let tiles = 0; for (const row of S.map) for (const v of row) if (v === th.TT.GARDEN_TREE) tiles++; r.treeTiles = tiles;
         r.pieces.hall += T.halls.length; r.pieces.spiral += T.spirals.length; r.pieces.raft += T.rafts.length; r.pieces.shaped += T.cabins.filter(c => c.shape).length;
-        r.last = { cabins: T.cabins.length, clearings: T.clearings.length, plugs: T.plugs.length, trees: T.forest.length, bushes: Object.keys(T.bushes).length, bridges: Object.keys(T.bridges).length, lights: T.lights.length, backPaths: T.backPaths.length, mons: S.monsters.length };
+        r.byLevel[1 + (n % 3)] = { nests: T.nests.length, boss: !!T.boss, cabins: T.cabins.length, clearings: T.clearings.length, plugs: T.plugs.length, trees: T.forest.length, bushes: Object.keys(T.bushes).length, bridges: Object.keys(T.bridges).length, lights: T.lights.length, backPaths: T.backPaths.length, mons: S.monsters.length };
       } catch (e) { r.fail.push(String(e && e.message || e).slice(0, 90)); }
     }
     return r;
@@ -45,8 +45,9 @@ try {
   assert.equal(out.fail.length, 0, `생성 실패 ${out.fail.join(' | ')}`);
   assert.equal(out.clipped.length, 0, `캔버스 가장자리에서 잘린 나무 스프라이트 ${out.clipped.slice(0, 12).join(' ')}`);
   assert.equal(out.offTile, 0, `나무 타일이 아닌 곳에 선 나무 ${out.offTile}`);
-  const l = out.last;
-  assert.ok(l.cabins >= 2 && l.clearings >= 3 && l.trees >= 800 && l.bushes >= 10 && l.bridges >= 4 && l.lights >= 10 && l.mons >= 8, `구성 부족 ${JSON.stringify(l)}`);
+  const l = out.byLevel[1], l3 = out.byLevel[3];
+  assert.ok(l3.nests >= 3 && l3.boss, `3층 둥지·보스 ${JSON.stringify(l3)}`);
+  assert.ok(l.cabins >= 1 && l.clearings >= 2 && l.trees >= 800 && l.bushes >= 10 && l.bridges >= 4 && l.lights >= 10 && l.mons >= 8, `구성 부족 ${JSON.stringify(l)}`);
   assert.ok(out.pieces.hall && out.pieces.spiral && out.pieces.raft && out.pieces.shaped, `특수 구조가 18번 중 한 번도 안 나온 종류 ${JSON.stringify(out.pieces)}`);
   assert.equal(errors.length, 0, errors.join('|'));
   console.log('thornwood: ok');

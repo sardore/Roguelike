@@ -533,8 +533,11 @@ function damageEntity(entity,amount,source=null,element=null,context={}){
  }
  if(combatTargetValid57(entity,source))entity.lastDamageOpponent57=source===state.player?'player':combatantId(source);entity.lastDamageElement105=element;entity.hp-=amount;if(entity.equipmentActor105&&entity.hp>0)updateEquipmentPhase105(entity);if(entity.bossPattern==='needle'){if(entity.hp>0)prepareBossArena(entity);if(context.delivery==='ranged'&&entity.hp>0)entity.needleGasShotReady54=true;if(entity.hp>0)needleEscape(entity,source);}if(entity.bossPattern==='keeper'&&entity.hp>0)tickKeeperLava54(entity,source);
  if(entity!==state?.player&&entity.hp>0&&combatTargetValid57(entity,source)){entity.retaliationId53=source===state.player?'player':(source.allyId53||combatantId(source));entity.retaliationUntilTurn54=state.turn+4;entity.retaliationLastPosition54={x:source.x,y:source.y};entity.alerted=true;}
- if(entity.name===SHACKLE_DOLL.name&&entity.hp>0)entity.shackleHit=state.turn;
+ if((entity.name===SHACKLE_DOLL.name||entity.shackleDoll105)&&entity.hp>0)entity.shackleHit=state.turn;
  if(entity.hiveTree105)mountainHiveDamaged(entity);
+ if(entity.thornBurst105&&entity.hp>0)thornBurstDamaged(entity,source);
+ if(entity.bugBush105&&entity.hp>0)bugBushDamaged(entity);
+ if(entity.antMound105&&entity.moundDormant105!==false&&entity.hp>0)revealMound(entity);
  if(!state.debugBattle57&&entity!==state?.player&&entity.hpThreshold57&&before>entity.maxHp*(entity.hpThreshold57.ratio??.5)&&entity.hp<=entity.maxHp*(entity.hpThreshold57.ratio??.5))globalThis.__MANRU_SPECIAL_FLOORS60__?.onMonsterHpThreshold?.(entity,entity.hpThreshold57);
  if(entity!==state?.player&&entity.hp>0&&source&&factionsHostile57(entityFaction(entity),entityFaction(source))){
   if(source===state.player)setMonsterAttackInvestigation(entity,state.player);
@@ -773,7 +776,7 @@ function applyCombatDebuffStats57(stats,actor=state?.player){
 }
 function applyJarGasEffects57(){
   if(!state||state.dead||state.victory)return;
-  for(const target of [state.player,...state.monsters]){if(target.hp<=0)continue;const concentration=status=>{const gas=jarGasConcentrationMap57(status,target);return Math.max(0,...entityFootprintCells57(target).map(q=>gas.get(jarGasCellKey57(q.x,q.y))||0));};const drunk=concentration('drunk'),pc=concentration('poison'),sick=concentration('illness');if(target===state.player&&charmGasFirstTurn(!!(drunk||pc||sick)))continue;if(drunk)applyCombatStatus(target,'drunk',4);if(sick){const src=jarGasState57().find(f=>f.status57==='illness'&&effectCanAffect57(f,target)&&entityFootprintCells57(target).some(q=>(f.cells||[]).some(c=>c.x===q.x&&c.y===q.y)));if(src)applyCombatStatus(target,'illness',27,.35,{source:src})}if(!pc||target!==state.player&&monsterPoisonImmune(target))continue;const source=jarGasState57().find(f=>(f.status57||'poison')==='poison'&&(!f.sourceFaction||effectCanAffect57(f,target))&&entityFootprintCells57(target).some(q=>(f.cells||[]).some(c=>c.x===q.x&&c.y===q.y&&c.c===pc)));applyCombatStatus(target,'poison',target===state.player?(pc>=3?4:pc===2?3:2):(pc>=3?5:pc===2?4:3),1,{source:source?.sourceFaction?source:null});}
+  for(const target of [state.player,...state.monsters]){if(target.hp<=0)continue;const concentration=status=>{const gas=jarGasConcentrationMap57(status,target);return Math.max(0,...entityFootprintCells57(target).map(q=>gas.get(jarGasCellKey57(q.x,q.y))||0));};const drunk=concentration('drunk'),pc=concentration('poison'),sick=concentration('illness');if(target===state.player&&charmGasFirstTurn(!!(drunk||pc||sick)))continue;if(drunk)applyCombatStatus(target,'drunk',4);if(concentration('blind'))applyCombatStatus(target,'blind',3);if(sick){const src=jarGasState57().find(f=>f.status57==='illness'&&effectCanAffect57(f,target)&&entityFootprintCells57(target).some(q=>(f.cells||[]).some(c=>c.x===q.x&&c.y===q.y)));if(src)applyCombatStatus(target,'illness',27,.35,{source:src})}if(!pc||target!==state.player&&monsterPoisonImmune(target))continue;const source=jarGasState57().find(f=>(f.status57||'poison')==='poison'&&(!f.sourceFaction||effectCanAffect57(f,target))&&entityFootprintCells57(target).some(q=>(f.cells||[]).some(c=>c.x===q.x&&c.y===q.y&&c.c===pc)));applyCombatStatus(target,'poison',target===state.player?(pc>=3?4:pc===2?3:2):(pc>=3?5:pc===2?4:3),1,{source:source?.sourceFaction?source:null});}
 }
 function combatTerrainTargetCheckR8(target,range=weaponRange()){
   if(!state||!target||!['jar','terrain'].includes(target.type)||!elementalWorldTarget105(target.x,target.y))return{ok:false,reason:'공격할 가구가 없다.'};if(!state.seen.has(k(target.x,target.y)))return{ok:false,reason:'확인하지 못한 가구다.'};return combatLineCheckR8(state.player.x,state.player.y,target.x,target.y,{range,units:!!(state.player.weapon?.ranged||state.player.weapon?.kind==='bow')})
@@ -840,6 +843,7 @@ function applyMonsterAttackStatus57(mon,target,context={}){
  }
  if(mon.sting&&context.delivery==='ranged')for(const[key,turns]of Object.entries(mon.sting))applyCombatStatus(target,key,turns,1,opts);
  if(mon.poison)applyCombatStatus(target,'poison',4,.32,opts);
+ if(mon.bloodDrain105&&context.damage>0&&mon.hp>0&&mon.hp<mon.maxHp){const heal=Math.min(mon.maxHp-mon.hp,Math.max(1,Math.round(context.damage*mon.bloodDrain105)));mon.hp+=heal;floatText(mon.x,mon.y,'+'+heal,'#d86a7a',9)}
  if(mon.bleed)applyCombatStatus(target,'bleed',4,.34,opts);
  if(mon.web)applyCombatStatus(target,'stun',1,.30,{...opts,stagger:true});
  if(mon.heavyHit57)applyCombatStatus(target,'weaken',3,.28,{...opts,stagger:true});

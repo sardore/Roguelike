@@ -237,6 +237,7 @@ const THORN_INFO=Object.freeze({
  bed:['곰팡이 핀 침상','푸른 곰팡이가 슨 이불이 덮인 낡은 침상.'],
  table:['삐뚤어진 탁자','양초 토막과 깨진 그릇이 놓인 탁자.'],
  cauldron:['끓는 솥','초록 액체가 끓는 쇠솥. 매캐한 김이 오른다.'],
+ mound:['흙더미','가시숲에 쌓인 흙더미다. 별다른 기척은 없다.'],
  stump:['썩은 그루터기','속이 물러 앉은 그루터기. 보랏빛 버섯이 돋아 있다.'],
  log:['쓰러진 고목','이끼와 가시가 덮인 채 누운 썩은 통나무.'],
  signpost:['낡은 이정표','가시덩굴에 묶인 이정표. 글씨는 지워져 읽을 수 없다.'],
@@ -305,6 +306,7 @@ function thornProp(q,kind,x,y){
   case'cart':{q.fillStyle='rgba(0,0,0,.28)';q.fillRect(3,27,26,2);thornBox(q,4,10,23,13,4,'#6a5238','#44341f','#2d2314');q.fillStyle='#14101a';for(const jx of[9,15,21])q.fillRect(jx,10,1,13);q.fillStyle='#14101a';q.fillRect(4,16,23,1);q.fillStyle='rgba(120,200,120,.22)';q.fillRect(5,12,8,2);
    q.fillStyle='#2e2418';q.fillRect(26,19,5,2);q.fillRect(28,17,2,6);q.strokeStyle='#14101a';q.lineWidth=2.4;q.beginPath();q.arc(10,25,5.2,0,Math.PI*2);q.stroke();q.strokeStyle='#4a3a28';q.lineWidth=1;q.beginPath();q.arc(10,25,5.2,0,Math.PI*2);q.stroke();q.strokeStyle='#14101a';for(let i=0;i<6;i++){q.beginPath();q.moveTo(10,25);q.lineTo(10+Math.cos(i*1.05)*5,25+Math.sin(i*1.05)*5);q.stroke()}
    q.fillStyle='#14101a';q.fillRect(21,24,4,5);q.fillStyle='#4a3a28';q.fillRect(21,24,4,1);thornBlob(q,20,9,5.5,3.4,'#8a7a62');thornBlob(q,23,8,3.4,2.4,'#a89a80');q.fillStyle='#5a4a38';q.fillRect(18,8,5,1);thornBlob(q,6,29,3,1.2,'#8a7a62');thornVine(q,4,27,27,16)}break;
+  case'mound':{q.fillStyle='rgba(0,0,0,.35)';q.beginPath();q.ellipse(16,27,13,3.4,0,0,6.28);q.fill();const g=q.createLinearGradient(0,12,0,28);g.addColorStop(0,'#8a6a48');g.addColorStop(1,'#4a3826');q.fillStyle=g;q.beginPath();q.moveTo(2,28);q.quadraticCurveTo(5,17,12,13);q.quadraticCurveTo(16,11,20,13);q.quadraticCurveTo(27,17,30,28);q.closePath();q.fill();q.fillStyle='rgba(255,230,190,.14)';q.beginPath();q.ellipse(13,17,6,2.4,-.3,0,6.28);q.fill();for(const[x,y]of[[9,24],[15,21],[22,25],[19,18],[12,27]]){q.fillStyle='rgba(0,0,0,.28)';q.beginPath();q.ellipse(x,y,1.6,1,0,0,6.28);q.fill()}for(const x of[5,10,23,27]){q.strokeStyle='#4a5a30';q.lineWidth=1;q.beginPath();q.moveTo(x,28);q.lineTo(x+(x<16?-1:1),24);q.stroke()}break}
   case'stump':{q.fillStyle='#1c1320';q.beginPath();q.moveTo(7,28);q.quadraticCurveTo(8,18,10,15);q.lineTo(22,15);q.quadraticCurveTo(24,18,25,28);q.closePath();q.fill();q.fillStyle='#2e2236';q.fillRect(11,17,2,11);thornBlob(q,16,15,7.5,3.4,'#4a3a52');thornBlob(q,16,15,5,2.2,'#5d4a66');q.strokeStyle='#3a2c42';q.beginPath();q.ellipse(16,15,3,1.2,0,0,Math.PI*2);q.stroke();
    for(const[mx,my,c]of[[10,14,'#7d57ad'],[22,16,'#5b3a82'],[19,13,'#9a72cc']]){q.fillStyle='#d8cfe0';q.fillRect(mx,my,1,3);thornBlob(q,mx+.5,my,2.4,1.5,c)}thornBlob(q,12,13,3,1.2,'#3f7a4a')}break;
   case'log':{q.fillStyle='#1c1320';q.beginPath();q.moveTo(2,22);q.lineTo(2,15);q.quadraticCurveTo(16,11,30,15);q.lineTo(30,22);q.quadraticCurveTo(16,27,2,22);q.closePath();q.fill();q.fillStyle='#35273d';q.fillRect(4,16,22,2);thornBlob(q,4,18.5,2.2,3.8,'#5d4a66');q.strokeStyle='#2e2236';q.beginPath();q.ellipse(4,18.5,1,2,0,0,Math.PI*2);q.stroke();
@@ -375,6 +377,15 @@ function thornHallFloor(q,x,y,zone){
  else if(zone===2){for(let i=0;i<3;i++)if(R(i,30)>.55){const mx=R(i,31)*26+3,my=R(i,32)*26+3;thornBlob(q,mx,my,2.6,1.6,'rgba(63,184,160,.35)');q.fillStyle='rgba(160,255,230,.8)';q.fillRect(mx,my-1,1,1)}}
  else if(zone===3){q.strokeStyle='rgba(235,235,250,.35)';q.lineWidth=.6;if(R(0,40)>.5){const cx=R(1,41)*20+6,cy=R(2,42)*20+6;for(let a=0;a<6;a++){q.beginPath();q.moveTo(cx,cy);q.lineTo(cx+Math.cos(a*1.05)*7,cy+Math.sin(a*1.05)*7);q.stroke()}q.beginPath();q.arc(cx,cy,3.5,0,6.28);q.stroke()}}
 }
+
+// ---- paved road blocks: tidy cut stone laid in stretches down the middle of a trail
+function thornPaving(q,x,y,zone){
+ const P=THORN_HALL[zone]||THORN_HALL[0],R=(i,n)=>hash2(x*37+i,y*41+n,847);
+ q.fillStyle=P.m;q.fillRect(0,0,32,32);
+ for(let r=0;r<4;r++){const ry=r*8,off=(r%2)*8;for(let c=-1;c<3;c++){const bx=c*16+off,lit=R(c+3,r)>.5,g=q.createLinearGradient(0,ry,0,ry+7);g.addColorStop(0,lit?P.a:P.b);g.addColorStop(1,P.b);q.fillStyle=g;q.fillRect(bx+.7,ry+.7,14.6,6.6);q.fillStyle=P.hi;q.fillRect(bx+.7,ry+.7,14.6,.8);q.fillStyle='rgba(0,0,0,.22)';q.fillRect(bx+.7,ry+5.4,14.6,1.6)}}
+ if(R(0,50)>.7){q.strokeStyle='rgba(0,0,0,.5)';q.lineWidth=.8;q.beginPath();const sx=R(1,51)*24+3,sy=R(2,52)*24+3;q.moveTo(sx,sy);q.lineTo(sx+3,sy+3);q.lineTo(sx+2,sy+7);q.stroke()}
+ if(R(0,60)>.8){q.fillStyle='rgba(70,110,70,.45)';q.fillRect(R(1,61)*26+2,R(2,62)*26+2,3,1)}
+}
 function drawThornCell(t,px,py,x,y,foreground=null){
  const ter=state.branchTerrain105,T=ter?.thorn105;if(!T)return false;
  if(THORN_RENDER_MAP!==state.map){THORN_RENDER_MAP=state.map;THORN_CANVAS.clear()}
@@ -388,7 +399,7 @@ function drawThornCell(t,px,py,x,y,foreground=null){
   if(t===TT.WATER)thornWaterBase(q,x,y,nb,zone);
   else if(t===TT.WALL||t===TT.GARDEN_TREE){if(s==='hallWall'&&t===TT.WALL)thornHallWall(q,x,y,(dx,dy)=>surf(dx,dy)==='hallWall'&&at(dx,dy)===TT.WALL,zone);else if(s==='rotWall'&&t===TT.WALL)thornCabinWall(q,x,y,(dx,dy)=>surf(dx,dy)==='rotWall'&&at(dx,dy)===TT.WALL);else thornForestFloor(q,x,y,zone)}
   else{
-   if(s==='hallFloor')thornHallFloor(q,x,y,zone);else if(s==='rotPlank')thornPlanks(q,x,y,isBridge);else thornGround(q,x,y,s,nb,zone,isBridge);
+   if(s==='thornPave')thornPaving(q,x,y,zone);else if(s==='hallFloor')thornHallFloor(q,x,y,zone);else if(s==='rotPlank')thornPlanks(q,x,y,isBridge);else thornGround(q,x,y,s,nb,zone,isBridge);
    if(isBridge){for(const[i,top]of[[3,true],[2,false]]){if(nb[i]!=='~')continue;const ry=top?0:25;q.fillStyle='rgba(0,0,0,.45)';q.fillRect(0,top?5:22,32,2);q.fillStyle='#120d0a';q.fillRect(0,ry,32,7);q.fillStyle='#4a3e30';q.fillRect(0,ry+(top?4:0),32,2);for(let p=0;p<4;p++){q.fillStyle='#241c14';q.fillRect(p*9+2,ry,4,7);q.fillStyle='#5a4c3a';q.fillRect(p*9+2,ry,1,7)}q.strokeStyle='#8a7656';q.lineWidth=1;q.beginPath();q.moveTo(0,ry+(top?5:2));q.quadraticCurveTo(16,ry+(top?7:4),32,ry+(top?5:2));q.stroke()}}
    if(deco)thornDeco(q,deco,x,y,nb);
    thornRedGlow(q,x,y,nb);

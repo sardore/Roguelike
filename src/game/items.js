@@ -1115,6 +1115,7 @@ const INVENTORY_RENDER={core:{id:'ux45-core',fn:renderInventoryCore},pre:[{id:'r
   const targetHud74=()=>document.getElementById('talismanTarget56');
   function monsterInfo986(mon){
     if(mon?.treeMimic105&&mon.mimicDormant105!==false)return mountainDeadTreeInfo();
+    if(mon?.antMound105&&mon.moundDormant105!==false)return antMoundInfo();
     const desc=monsterConcept(mon);
     const hints=[],stats=[`HP ${displayHealth(mon.hp)}/${displayHealth(mon.maxHp)}`,`ATK ${displayNumber53(mon.atk)}`,`DEF ${displayNumber53(mon.def)}`,`EVA ${displayNumber53(mon.eva||0)}`],meta=[];
     if(mon.combustion105){hints.push(`연소 기본 피해 ${COMBUSTION_RULES105.damage}, 불바닥 위에서는 기본 피해 3. 식물은 화염에 더 약하다. 물·냉기로 꺼지며 주변을 자동 점화하지 않는다.`)}
