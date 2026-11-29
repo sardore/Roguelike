@@ -2570,12 +2570,14 @@ function resolvePhoenixDash(mon,I){
 // 큰사마귀: 만루보주의 섬광 폭파를 폭탄 없이 스킬로 쓴다. 한 턴 예고(빛줄기가 닿을 칸 표시) 뒤 대각선 네 방향으로 같은 연출의 섬광이 터진다.
 
 // ---- 가시숲 몹의 공용 기믹: 소환(벌레덤불·말벌나무·모기), 개미굴, 알 낳는 벌레, 쐐기벌레, 철갑충의 괴력
+// the most summoned creatures that may live on one floor at once, whatever summoned them (keeps the turn light)
+const THORN_KIN_CAP=24;
 function summonAround(m,name,count,max){
  const owner=m.summonKinId105||(m.summonKinId105=branchWorldKey()+':kin:'+m.x+','+m.y+':'+m.name);
- const live=state.monsters.filter(x=>x.hp>0&&x.summonKin105===owner).length;if(live>=max)return 0;
+ let live=0,kin=0;for(const x of state.monsters){if(x.hp>0&&x.summonKin105){kin++;if(x.summonKin105===owner)live++}}if(live>=max||kin>=THORN_KIN_CAP)return 0;
  const ring=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx||dy)ring.push({x:m.x+dx,y:m.y+dy,d:Math.max(Math.abs(dx),Math.abs(dy))+globalThis.__MANRU_RANDOM57__()*.5});ring.sort((a,b)=>a.d-b.d);
- let n=0;for(const c of ring){if(n>=count||live+n>=max)break;if(c.x<1||c.y<1||c.x>=COLS-1||c.y>=ROWS-1||OccupancyService.isOccupied(c.x,c.y)||tileBlocks(state.map[c.y][c.x]))continue;
-  const mon=spawnNamed(name,{x:c.x,y:c.y},{placementMode:'exact',provenance:'thorn-summon'});if(!mon)continue;mon.summonKin105=owner;mon.alerted=true;mon.branch105='thorn';inheritCombatFaction57(mon,m);burst(c.x,c.y,mon.color||'#cfe8a0',8,.6);n++}
+ let n=0;for(const c of ring){if(n>=count||live+n>=max||kin+n>=THORN_KIN_CAP)break;if(c.x<1||c.y<1||c.x>=COLS-1||c.y>=ROWS-1||OccupancyService.isOccupied(c.x,c.y)||tileBlocks(state.map[c.y][c.x])||!VisibilityService.lineClear(m.x,m.y,c.x,c.y))continue;
+  const mon=spawnNamed(name,{x:c.x,y:c.y},{placementMode:'exact',provenance:'thorn-summon'});if(!mon)continue;if(!PlacementService.canPlaceEntity(mon,c.x,c.y)){OccupancyService.removeMonster(mon);continue}mon.summonKin105=owner;mon.alerted=true;mon.branch105='thorn';inheritCombatFaction57(mon,m);burst(c.x,c.y,mon.color||'#cfe8a0',8,.6);n++}
  return n}
 // 벌레덤불은 모자란 개체 수를 채우는 자리다: 자연 증원과 같은 방식으로 이 층의 몹 한 마리를 덤불 곁에 내보낸다.
 function bushReinforce(bush,max){
@@ -2611,11 +2613,11 @@ function dropDeathEggs(mon){
 // 개미굴: 흙더미로 위장해 있다가, 적을 알아본 뒤 몇 턴이 지나면(또는 맞으면) 형체를 드러내고 개미떼를 쏟아낸다.
 function revealMound(m){
  const rule=m.antMound105;if(!rule||m.moundDormant105===false)return;m.moundDormant105=false;m.alerted=true;m.nextMoundTurn105=state.turn+rule.every;
- burst(m.x,m.y,'#b89a6a',18,.9);impact(m.x,m.y,'#8a6a48',6);floatText(m.x,m.y,'개미굴!','#e8c890',11);summonAround(m,rule.ant,rule.count,rule.count+6);addLog(`흙더미가 갈라지며 ${m.name}이 드러났다. ${rule.ant}떼가 쏟아져 나온다.`)}
+ burst(m.x,m.y,'#b89a6a',18,.9);impact(m.x,m.y,'#8a6a48',6);floatText(m.x,m.y,'개미굴!','#e8c890',11);summonAround(m,rule.ant,rule.count,rule.count+2);addLog(`흙더미가 갈라지며 ${m.name}이 드러났다. ${rule.ant}떼가 쏟아져 나온다.`)}
 function moundTurn(m,target,d){
  const rule=m.antMound105;if(!rule)return false;
  if(m.moundDormant105!==false){if(m.moundSeen105==null){if(d<=7&&actorDetectedTarget57(m,target,7))m.moundSeen105=state.turn;return true}if(state.turn-m.moundSeen105>=rule.wait)revealMound(m);return true}
- if(d<=10&&state.turn>=(m.nextMoundTurn105||0)){m.nextMoundTurn105=state.turn+rule.every;if(summonAround(m,rule.ant,rule.again,rule.count+6)){addLog(`${m.name}에서 ${rule.ant}가 더 기어 나왔다.`);return true}}
+ if(d<=10&&state.turn>=(m.nextMoundTurn105||0)){m.nextMoundTurn105=state.turn+rule.every;if(summonAround(m,rule.ant,rule.again,rule.count+2)){addLog(`${m.name}에서 ${rule.ant}가 더 기어 나왔다.`);return true}}
  return false}
 function planMantisFlash(mon,target,rule){
  const dirs=flashRayDirs('diag'),probe={name:'섬광',hp:1,kind:'construct',fixed:true,footprint:'one'},free=[];
