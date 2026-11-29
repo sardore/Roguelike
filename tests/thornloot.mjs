@@ -50,7 +50,7 @@ try {
   assert.equal(out.fail.length, 0, out.fail.join('|'));
   assert.ok(out.cloakDef && out.bleedBlocked, '가시망토: 출혈 무효');
   assert.ok(out.fired > 0 && out.farUntouched && out.fx, '맞으면 가끔 3×3 가시가 솟고 멀리 있는 것은 안 맞는다 ' + out.fired);
-  for (const need of ['가시망토:1', '목령부적:3']) assert.ok(out.drop.includes(need), '큰사마귀 드랍 ' + need + ' / ' + out.drop.join(','));
+  for (const need of ['가시망토:1', '목강부적:2', '막걸리:2', '사마귀 낫:1']) assert.ok(out.drop.includes(need), '큰사마귀 드랍 ' + need + ' / ' + out.drop.join(','));
   assert.ok(out.drop.filter(n => /주먹밥|육포|국밥|엿/.test(n)).length >= 3, '음식 몇 가지');
   assert.ok(out.items1 <= out.items0, `바닥 드랍도 줄어든다 ${out.items0} -> ${out.items1}`);
   assert.ok(out.gen >= 4 && out.yieldMin < 0.7 && Math.abs(out.yieldMin - Math.pow(0.93, out.gen)) < 0.02, `새로 만든 숲의 적은 보상이 기하급수로 줄되 완만하다 ${out.yieldMin} (세대 ${out.gen})`);

@@ -2860,7 +2860,7 @@ const ACTOR_SPEC={
   '가루나방':{a:'moth',c:'#8a8472',h:'#d8d2bc',ac:'#c8a0d8'},
   '검은소금쟁이':{a:'strider',c:'#252c38',h:'#4a5666',ac:'#9ad0e8'},
   '벌레덤불':{a:'bugbush',c:'#3c4c2e',h:'#5c7040',ac:'#d8e890'},
-  '큰사마귀':{a:'mantis',c:'#3d7a2c',h:'#6fa243',ac:'#ff5a1f',resolution:1.7},
+  '큰사마귀':{a:'mantis',c:'#3d7a2c',h:'#6fa243',ac:'#ff5a1f',resolution:1.45},
   '객잔 쥐':{a:'rat',c:'#766858',h:'#ad9170',ac:'#cf5d5d'},
   '취객':{a:'drunk',c:'#765644',h:'#b18a63',ac:'#c8614f'},
   '객잔 경비병':{a:'inn_guard',c:'#5c4838',h:'#9f7652',ac:'#d2a45f'},
@@ -4311,6 +4311,17 @@ function drawGauntlet(q,m,hi){
 }
 function drawArtifactWeapon(q,it){
   const id=it.artifactId46,ink='#171119';
+  if(id==='mantis_scythe'){
+    // a long hooked blade of green chitin on a dark wrapped haft, fanged along its inner edge, with a pale edge-light
+    line(q,12,44,26,22,'#2b2014',4);line(q,13,42,25,23,'#6a5636',1);for(const[y1,y2]of[[40,38],[36,34],[32,30]])line(q,y1<38?13:15,y1,y1<38?17:19,y2,'#8a7a50',1);
+    poly(q,ink,[[22,24],[19,13],[24,5],[34,2],[43,6],[46,14],[43,12],[36,9],[29,10],[26,16],[27,24]]);
+    poly(q,'#2f6a2a',[[23,23],[21,14],[25,7],[34,4],[42,8],[43,11],[36,10],[29,11],[26,17],[26,23]]);
+    poly(q,'#6fae44',[[25,16],[27,10],[34,7],[41,9],[35,11],[30,12],[28,17]]);
+    for(const[x,y]of[[27,13],[30,12],[33,11],[36,11],[39,10]])poly(q,'#efe8cc',[[x,y],[x-1,y+4],[x+2,y+1]]);
+    line(q,25,20,25,10,'#d6e8a6',1);line(q,34,5,42,8,'#e9f5c8',1);
+    ell(q,'#2b2014',24,25,3.4,2);ell(q,'#8f7e52',24,25,2.4,1.3);
+    return;
+  }
   if(id==='ember_axe'){
     line(q,10,44,29,14,'#583024',4);
     line(q,11,42,28,15,'#bd8052',1);
@@ -6499,7 +6510,7 @@ function weaponAsset(item){
   const turn=(x,y,dx,dy,a)=>({x:x+dx*Math.cos(a)-dy*Math.sin(a),y:y+dx*Math.sin(a)+dy*Math.cos(a)});
   let grip,axis,size=it.kind==='spear'?26:ranged?18:it.kind==='blunt'?22:st.includes('dagger')||st==='assassin'?17:23;
   if(ranged){grip=id==='water_crossbow'?{x:23,y:35}:id==='lava_bow'?{x:39,y:24}:turn(24,24,-6.5,0,-.3);axis=id==='lava_bow'?Math.PI:id==='water_crossbow'?0:-.3;}
-  else if(id){const layouts={ember_axe:[17,34,30,12],thunder_spear:[16,36,40,4],curse_blade:[15,38,39,5],mirror_blade:[16,38,40,4],curse_spear:[15,36,42,4],chain_sickle:[16,34,30,9],ward_hammer:[19,34,25,19]},v=layouts[id]||[24,35,24,8];grip={x:v[0],y:v[1]};axis=Math.atan2(v[3]-v[1],v[2]-v[0]);}
+  else if(id){const layouts={ember_axe:[17,34,30,12],thunder_spear:[16,36,40,4],curse_blade:[15,38,39,5],mirror_blade:[16,38,40,4],curse_spear:[15,36,42,4],chain_sickle:[16,34,30,9],mantis_scythe:[14,36,36,6],ward_hammer:[19,34,25,19]},v=layouts[id]||[24,35,24,8];grip={x:v[0],y:v[1]};axis=Math.atan2(v[3]-v[1],v[2]-v[0]);}
   else if(it.kind==='spear'){grip=turn(23,25,0,8,.28);axis=-Math.PI/2+.28;}
   else if(it.kind==='blunt'){grip=turn(23,26,0,12,.25);axis=-Math.PI/2+.25;}
   else{grip=turn(st==='royal_sword'?22:23,st==='royal_sword'?30:29,0,8,.35);axis=-Math.PI/2+.35;}
