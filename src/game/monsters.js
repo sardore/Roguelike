@@ -1530,7 +1530,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(mon.ambush)add('ambush','매복','伏',mon.grassHide57?'풀숲에서만':'발견 전','모습을 감추고 기다리다 먼저 공격한다. 드러나기 전에는 보이지 않는다.'+(mon.thiefRetreat57?' 공격한 뒤 한 칸 물러난다.':''),'ghost','지속');
     if(mon.support)add('support','전열 지원','援','4칸 안 아군','시야가 트인 가까운 아군 하나에게 공격력 +2를 3턴 동안 불어넣는다.','constitution','지속');
     if(mon.drunk57)add('drunk','취중','醉','이동·공격','비틀거려 엉뚱한 칸으로 가거나 헛손질하기도 한다.','ghost','지속');
-    if(mon.attackElement105){const share=Number(mon.attackElementShare105),name=RESIST_NAMES57[mon.attackElement105]||mon.attackElement105;add('attack-element',name+' 공격','屬',share>0&&share<1?`피해의 ${Math.round(share*100)}%`:'피해 전부',share>0&&share<1?`기본 공격 피해의 ${Math.round(share*100)}%가 ${name} 속성이다. 나머지는 물리 피해. ${name} 저항은 그 몫만 줄인다.`:`기본 공격이 ${name} 속성 피해다. ${name} 저항으로 줄이거나 막을 수 있다.`,'brawl','지속');}
+    if(mon.attackElement105){const share=Number(mon.attackElementShare105),name=RESIST_NAMES57[mon.attackElement105]||mon.attackElement105;add('attack-element',name+' 공격','屬',share>0&&share<1?`피해의 ${Math.round(share*100)}%`:'피해 전부',share>0&&share<1?`기본 공격 피해의 ${Math.round(share*100)}%가 ${name} 속성이다. 나머지는 물리 피해다.`:`기본 공격이 ${name} 속성 피해다.`,'brawl','지속');}
     if(mon.bossPattern==='mirrorKeeper105'){
       const {orb,sanctuary}=MIRROR_KEEPER_SKILLS;
       add('mirror-orb','천명탄','彈',`사거리 ${orb.range}칸 · 예고 1턴 · 구체 HP ${orb.hp}`,`예고 경로를 한 턴에 한 칸씩 이동한다. 막히거나 경로 끝에 닿거나 부서지면 전격 ${orb.shock}과 빙결 ${orb.ice} 피해로 폭발한다. 주변 8칸에 ${orb.shardTurns}턴간 빛 파편이 남아 매 턴 피해 ${orb.shardDamage}와 확률로 마비·실명·기봉인을 준다.`);
