@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = 'globalThis.tp={state:()=>state,build:buildBranch,TT,recenter:thornRecenter,run:thornRun,potion:(it,x,y)=>thornPotionThrow(it,x,y),relicOf:t=>RELICS.find(r=>r.thornTheme105===t),move:(x,y)=>OccupancyService.move(state.player,x,y)};';
+const bridge = 'globalThis.tp={state:()=>state,build:buildBranch,TT,recenter:thornRecenter,run:thornRun,potion:(it,x,y)=>thornPotionThrow(it,x,y),relicOf:t=>RELICS.find(r=>r.thornTheme105===t),move:(x,y)=>OccupancyService.move(state.player,x,y),vis:()=>VisibilityService.compute()};';
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 try {
@@ -34,15 +34,17 @@ try {
         if (!need) { log.push('no-chain:' + rel); break }
         // anything worth going for within sight?
         const cands = []; const wantPotion = need[1] === 'item' ? need[0] : null;
-        if (wantPotion) for (const it of S.items) if (it.thornPotion105 === wantPotion && Math.max(Math.abs(it.x - p.x), Math.abs(it.y - p.y)) <= SEE) cands.push({ x: it.x, y: it.y, it });
-        if (need[1] !== 'item') for (const po of S.branchPortals105) if (po.id === need[1] && Math.max(Math.abs(po.x - p.x), Math.abs(po.y - p.y)) <= SEE) cands.push({ x: po.x, y: po.y, portal: po });
+        if (wantPotion) for (const it of S.items) if (it.thornPotion105 === wantPotion && S.seen.has(it.x + ',' + it.y)) cands.push({ x: it.x, y: it.y, it });
+        if (need[1] !== 'item') for (const po of S.branchPortals105) if (po.id === need[1] && S.seen.has(po.x + ',' + po.y)) cands.push({ x: po.x, y: po.y, portal: po });
         const { dist, prev, W } = bfs(S, p); let goal = null, gd = 1e9;
         for (const c of cands) { const d = dist[c.y * W + c.x]; if (d >= 0 && d < gd) { gd = d; goal = c } }
-        if (!goal) { // explore: the reachable cell farthest from the middle of the map, so the forest rebuilds around us as we go
-          const cx = S.map[0].length >> 1, cy = S.map.length >> 1; let best = -1, bd = -1; for (let y = 2; y < S.map.length - 2; y += 2) for (let x = 2; x < W - 2; x += 2) { const d = dist[y * W + x]; if (d < 0) continue; const far = Math.hypot(x - cx, y - cy) + (d < 40 ? d : 40) * .1; if (far > bd) { bd = far; best = y * W + x } } if (best < 0) { log.push('stuck'); break } goal = { x: best % W, y: (best / W) | 0, explore: true } }
+        if (!goal) { // explore like a person would: the nearest reachable spot with unseen ground around it
+          let best = -1, bd = 1e9; const H = S.map.length;
+          for (let y = 3; y < H - 3; y += 2) for (let x = 3; x < W - 3; x += 2) { const d = dist[y * W + x]; if (d < 0 || d >= bd) continue; let unseen = 0; for (const [dx, dy] of [[7, 0], [-7, 0], [0, 7], [0, -7], [5, 5], [-5, 5], [5, -5], [-5, -5]]) { if (!S.seen.has((x + dx) + ',' + (y + dy))) unseen++ } if (unseen >= 3) { bd = d; best = y * W + x } }
+          if (best < 0) { log.push('nothing-unseen'); break } goal = { x: best % W, y: (best / W) | 0, explore: true } }
         // follow the path up to ten steps (rebuilds happen as we go), then look again
         const path = []; for (let c = goal.y * W + goal.x; c >= 0 && c !== p.y * W + p.x; c = prev[c]) path.push(c); path.reverse();
-        for (const c of path.slice(0, goal.explore ? 12 : 10)) { const x = c % W, y = (c / W) | 0; tp.move(x, y); steps++; S.turn++; S.floorTurn++; tp.recenter(); if (tp.state() !== S) { S = tp.state() } if (steps >= MAX) break; if (tp.state().player.x !== x || tp.state().player.y !== y) break }
+        for (const c of path.slice(0, goal.explore ? 12 : 10)) { const x = c % W, y = (c / W) | 0; tp.move(x, y); tp.vis(); steps++; S.turn++; S.floorTurn++; tp.recenter(); if (tp.state() !== S) { S = tp.state() } if (steps >= MAX) break; if (tp.state().player.x !== x || tp.state().player.y !== y) break }
         S = tp.state(); const q = S.player;
         if (goal.portal && q.x === goal.portal.x && q.y === goal.portal.y) { visits++; log.push('stairs@' + steps); return { steps, visits, log, done: true } }
         if (goal.it) { const hit = S.items.find(i => i.thornPotion105 === wantPotion && i.x === q.x && i.y === q.y); if (hit) { S.items.splice(S.items.indexOf(hit), 1); tp.potion({ ...hit, count: 1 }, q.x, q.y); visits++; log.push(rel + '->' + S.player.relic?.thornTheme105 + '@' + steps) } }
