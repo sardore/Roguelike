@@ -10,6 +10,8 @@
 const THORN_W=121,THORN_H=129,THORN_SIZE=Object.freeze([THORN_W,THORN_H]);
 // floor 3 is a tall narrow band, smaller than floor 1: spider country below the split, burrows above it, the great chamber at the very top
 const THORN3_SPLIT=72,THORN3_HALF=23;
+// every rebuilt stretch of the endless floor is worth this fraction of the one before it (creatures' xp and drops, and what lies on the ground)
+const THORN_YIELD_DECAY=.85;
 const THORN_ROSTER=Object.freeze([['쐐기벌레',6],['벌레덤불',3],['독가스 덩굴',3],['독꽃',2],['독거미',3],['모기',2]]);
 // floor 3: spider country in the lower stretch, ants and centipedes in the burrow above; the earth-fist beasts are rare
 const THORN_ROSTER3_SPIDER=Object.freeze([['독거미',4],['거대 거미',3],['분홍거미',3],['어미거미',1],['가루나방',3],['독꽃',2],['모기',3],['철갑충',2]]);
@@ -612,13 +614,13 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  // ---- loot and the first floor's gentle population
  const portalNear=p=>Math.hypot(p.x-up.x,p.y-up.y)<8||Math.hypot(p.x-down.x,p.y-down.y)<5;
  // floor 2 is endless, so what lies on the ground in each rebuilt stretch dwindles the same way the creatures' rewards do (the halls' own potions and marks are not part of this)
- const lootF=L2&&(run.gen||0)>0?Math.pow(.6,run.gen):1,keepLoot=()=>lootF>=1||rnd()<lootF;
+ const lootF=L2&&(run.gen||0)>0?Math.pow(THORN_YIELD_DECAY,run.gen):1,keepLoot=()=>lootF>=1||rnd()<lootF;
  for(const p of loot){if(!reach.has(k(p.x,p.y))||m[p.y][p.x]!==TT.FLOOR||!keepLoot())continue;if(rnd()<.55)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
  for(const p of bonus){if(reach.has(k(p.x,p.y))&&m[p.y][p.x]===TT.FLOOR&&keepLoot())dropFloorLoot(p)}
  for(const p of islandLoot)if(m[p.y][p.x]===TT.FLOOR&&keepLoot()){if(rnd()<.7)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
  const open=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(p=>m[p.y][p.x]===TT.FLOOR&&!T.bridges[k(p.x,p.y)]&&reach.has(k(p.x,p.y))&&!portalNear(p));
  // floor 2 never runs out of creatures, so each rebuilt stretch of forest is worth exponentially less (xp and drops; the remains are not touched)
- const yieldF=L2&&(run.gen||0)>0?Math.pow(.6,run.gen):1;
+ const yieldF=L2&&(run.gen||0)>0?Math.pow(THORN_YIELD_DECAY,run.gen):1;
  const spawn=(name,p)=>{const mon=spawnNamed(name,p,{placementMode:'exact',provenance:'subbranch-random-v3'});if(mon){mon.branch105='thorn';if(yieldF<1){mon.thornYield105=yieldF;mon.xp=Math.round((mon.xp||0)*yieldF);mon.rewardPolicy57={xp:yieldF>=.04,drops:rnd()<yieldF,kills:true}}}return mon};
  if(!L2){
   if(level===3){ // each stretch draws its own creatures; none are set in the great chamber itself
