@@ -1612,7 +1612,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     const role=mon.role61;
     if(role==='artillery'||role==='fireArtillery')add('artillery',mon.crossfire?'십자 감시 폭격':role==='fireArtillery'?'화염 착탄':'폭발탄','砲',`${mon.crossfire?.range||mon.artilleryRange61||9}칸 · 3×3 · ${mon.crossfire?'진입 즉시':'예고 1턴'}`,mon.crossfire?`가로·세로 사선을 상시 감시한다. 벽·닫힌 문에 막히며 적대 개체가 들어오면 별도 착탄 예고 없이 즉시 공격력 +${mon.crossfire.bonus}의 폭격을 가한다. 발사 후 ${mon.crossfire.cooldown}턴 재장전. 이동·기본 공격은 하지 않는다.`:role==='fireArtillery'?'공격력 +2. 착탄 구역에 4턴 화염을 남긴다.':'착탄 구역에 공격력 +3의 폭발 공격.');
     if(mon.deathBlast)add('death-blast','화약 자폭','爆',`사망 시 · 반경 ${mon.deathBlast.radius}칸`,`적대 개체에게 공격력 +${mon.deathBlast.bonus}의 폭발 피해. 벽·닫힌 문에 막힌다.`,'constitution','조건');
-    if(role==='gas')add('gas',mon.gasStatus57==='drunk'?'취기 가스':'독가스','煙','6칸 · 예고 1턴 · 재사용 6턴','대상 주변 3×3에 3턴 동안 상태이상 가스를 남긴다.');
+    if(role==='gas')add('gas',mon.gasStatus57==='drunk'?'취기 가스':mon.gasStatus57==='blind'?'실명 가스':'독가스','煙','6칸 · 예고 1턴 · 재사용 6턴','대상 주변 3×3에 3턴 동안 상태이상 가스를 남긴다.');
     if(role==='poison')add('poison-mist','독 안개','毒','6칸 · 3×3 · 예고 1턴','범위 공격에 적중하면 중독 5턴. 일부 바닥은 덫으로 변한다.');
     if(role==='controller')add('seal','기 봉인 사선','封','9칸 안 · 예고 1턴',`8칸 사선에 공격력 +1. 적중하면 기봉인 ${floor>=21?4:3}턴.`);
     if(role==='webber'&&floor>=11)add('web','비단·거미줄 포획','網','6칸 · 3×3 · 예고 1턴',`적중하면 기절 1턴.${mon.silkTrapCount57?` 비단 덫 최대 ${mon.silkTrapCount57}개: 현재 HP 절반 피해, 인접 상호작용으로 해제.`:' 일부 바닥에 덫이 남는다.'}`);
@@ -1638,6 +1638,15 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(mon.hungerDrain)add('hunger-drain','허기 약탈','飢','공격 적중 시',`허기 ${mon.hungerDrain} 감소.`,'constitution','지속');
     if(mon.knockback)add('push','밀치기','推','공격 적중 시','대상을 1칸 밀친다.','brawl','지속');
     if(mon.infectionHitsRequired57)add('illness','중병 감염','病',`근접 피해 ${mon.infectionHitsRequired57}회`,'같은 쥐에게 누적 피해를 받으면 중병. 발병 유예 27턴, 재적중하면 유예 단축. 해독산·정화로 치료.','constitution','지속');
+    if(mon.waterOnly57)add('water-only','물 위 생활','水','이동','물 위에서만 움직인다. 물 밖으로는 나오지 못한다.','ghost','지속');
+    if(mon.bugBush105){const b=mon.bugBush105;add('bush-hit','벌레 쏟아내기','蟲','피해를 받을 때 · 한 번에 1마리','맞을 때마다 쐐기벌레나 모기를 한 마리 불러낸다.','constitution','지속');add('bush-reinforce','벌레 불러 모으기','蟲',`적을 알아본 뒤 10칸 안 · ${b.cooldown}턴마다 · 최대 ${b.max}마리`,'이 숲에 흔한 벌레를 한 마리씩 덤불 곁에 내보낸다. 덤불 하나가 이렇게 거느리는 벌레는 정해진 수까지다.','constitution','지속')}
+    if(mon.thornBurst105){const b=mon.thornBurst105;add('thorn-burst','가시 방어','棘',`피해를 받을 때 · 3×3 · 한 턴에 한 번`,`맞으면 주변 3×3에 풀속성 피해 ${b.damage}를 주고 출혈 ${b.bleed}턴을 남긴다.`,'constitution','지속')}
+    if(mon.bloodDrain105)add('blood-drain','피 빨기','血','공격 적중 시',`입힌 피해의 ${Math.round(mon.bloodDrain105*100)}%만큼 스스로 회복한다. 이미 다쳐 있을 때만 회복한다.`,'brawl','지속');
+    if(mon.callPack105){const c=mon.callPack105;add('call-pack','무리 부르기','群',`적을 알아본 뒤 8칸 안 · 재사용 ${c.cooldown}턴 · 최대 ${c.max}마리`,`${c.name}을 ${c.count}마리 불러 모은다. 불려 나온 ${c.name}은 다시 무리를 부르지 못한다.`,'constitution','지속')}
+    if(mon.deathEggs105){const d=mon.deathEggs105;add('death-eggs','알 흩뿌리기','卵',`사망 시 · ${d.count}개`,`쓰러지면 주변에 벌레 알을 ${d.count}개 흩뿌린다. 알은 4턴 뒤 터져 주변 3×3에 피해 3을 주고 ${d.hatch}를 깨운다. 알을 먼저 부수면 그 자리에서 터진다.`,'constitution','지속')}
+    if(mon.selfPower105){const q=mon.selfPower105;add('self-power','괴력','力',`적을 알아본 뒤 4칸 안 · ${q.turns}턴 · 재사용 ${q.cooldown}턴`,'스스로 괴력을 얻는다. 괴력: ATK +2 · DEF +7 · 매턴 최대 HP 2% 회복 · 행동력 ×1.5. 끝나면 같은 시간 실명·배탈에 빠진다.','strong')}
+    if(mon.antMound105){const a=mon.antMound105;add('ant-mound','개미떼 쏟아내기','蟻',`적을 알아보고 ${a.wait}턴 뒤 또는 맞을 때 · ${a.every}턴마다`,`흙더미로 위장해 있다가 형체를 드러내며 ${a.ant} ${a.count}마리를 쏟아낸다. 이후 10칸 안에서 ${a.every}턴마다 ${a.ant}를 ${a.again}마리씩 더 내보낸다. 한 굴이 거느리는 수는 최대 ${a.count+2}마리다.`,'constitution','지속')}
+    if(mon.combatFixture54==='mantisEgg'){const hatch=mon.hatch105||'독거미';add('egg-burst','터지는 알','卵',`${mon.fuse105??4}턴 뒤`,`시간이 다하면 터져 주변 3×3에 피해 ${mon.blast105??7}을 주고 ${hatch}를 깨운다. 먼저 부수면 그 자리에서 터진다.`,'constitution','지속')}
     if(mon.hiveTree105&&mon.hiveSpecies105){const cap=mon.hiveCap105||4,w=mon.periodicSummon105;add('hive-hit',mon.hiveSpecies105+' 분출','蜂',`피해를 받을 때 · 한 번에 1마리 · 최대 ${cap}마리`,`맞을 때마다 주변 빈칸에 ${mon.hiveSpecies105}을 한 마리 부른다. 이 나무에서 나온 ${mon.hiveSpecies105}이 이미 ${cap}마리면 더 나오지 않는다. 마지막 일격에도 발동할 수 있다.`,'constitution','지속');if(w)add('hive-wasps',w.name+' 풀어 놓기','蜂',`${w.cooldown}턴마다 · ${w.count}마리 · 최대 ${w.max}마리`,`플레이어가 보이지 않아도, 만난 적이 없어도 일정한 주기로 ${w.name}을 한 마리씩 풀어 놓는다. 풀려난 ${w.name}은 곧바로 플레이어를 찾아 날아온다.`,'constitution','지속')}
     else if(mon.hiveTree105)add('bees','벌떼 분출','蜂',`피해를 받을 때 · 최대 ${mon.summonOwner105==='player'?Math.min(4,summonChildLimit(mon.summonBookId105)):4}마리`,'주변 빈칸에 벌떼를 한 마리씩 부른다. 마지막 일격에도 발동할 수 있다.','constitution','지속');
     if(mon.treeMimic105)add('disarm','무장 해제','奪','인접 공격','피해와 함께 무기를 쳐낸다. 무기는 행낭으로, 자리가 없으면 주변 바닥으로 돌아간다.','brawl');
