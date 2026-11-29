@@ -23,10 +23,11 @@ terrainStandable(entity,tile){
   if(tile>=500&&tile<660&&tileBlocks(tile))return false;
   return entity?.flying?!FLYING_BLOCKING_TILES57.has(tile):entity?.aquatic&&!entity.amphibious57?AQUATIC_STAND_TILES57.has(tile):entity?.lava?(tile===TT.LAVA||!tileBlocks(tile)):!tileBlocks(tile)
 },
+wallMountedAt(x,y,tile){if(tile===TT.WALL)return true;const att=state.terrainAttachment58?.[k(x,y)];if(att==='wall'||att==='secret-wall')return true;return terrainLayerCatalog58().overlays.has(tile)&&FLYING_BLOCKING_TILES57.has(terrainBaseTile58(x,y))},
 canPlaceEntity(entity,x,y,opts={}){
   const ignored=opts.ignore||new Set([entity]);for(const cell of entityFootprintCells57(entity,x,y)){if(entity?.territory105&&!state.debugBattle57){const b=entity.territory105;if(cell.x<b.x||cell.y<b.y||cell.x>=b.x+b.w||cell.y>=b.y+b.h)return false;}
     if(cell.x<1||cell.y<1||cell.x>=COLS-1||cell.y>=ROWS-1)return false;if(entity!==state.player&&inTutorialEntry(cell.x,cell.y))return false;
-    const tile=opts.tiles?.get(k(cell.x,cell.y))??state.map[cell.y][cell.x];if(!PlacementService.terrainStandable(entity,tile))return false;
+    const tile=opts.tiles?.get(k(cell.x,cell.y))??state.map[cell.y][cell.x];if(!PlacementService.terrainStandable(entity,tile))return false;if(entity?.flying&&PlacementService.wallMountedAt(cell.x,cell.y,tile))return false;
     if(OccupancyService.blocksEntityCell(cell.x,cell.y,ignored))return false;
   }return true
 },
@@ -40,7 +41,7 @@ monsterCanStand(mon,x,y,spawnCtx57=null,opts={}){
   if(state.generationInProgress57&&state.floor===2&&state.floor2Choice63?.safeCells.includes(k(x,y)))return false;
   if(entityFootprintCells57(mon,x,y).some(p=>inTutorialEntry(p.x,p.y)))return false;
   if(!spawnCtx57)return PlacementService.canPlaceEntity(mon,x,y,opts);
-  for(const q of entityFootprintCells57(mon,x,y))if(q.x<1||q.y<1||q.x>=COLS-1||q.y>=ROWS-1||!PlacementService.terrainStandable(mon,state.map[q.y][q.x])||spawnCtx57.occupied.has(q.y*COLS+q.x)||(q.x===state.player.x&&q.y===state.player.y))return false;return true
+  for(const q of entityFootprintCells57(mon,x,y))if(q.x<1||q.y<1||q.x>=COLS-1||q.y>=ROWS-1||!PlacementService.terrainStandable(mon,state.map[q.y][q.x])||(mon.flying&&PlacementService.wallMountedAt(q.x,q.y,state.map[q.y][q.x]))||spawnCtx57.occupied.has(q.y*COLS+q.x)||(q.x===state.player.x&&q.y===state.player.y))return false;return true
 },
 randomFloor(minRoomIndex=0,opts={}){const start=Math.max(0,Math.floor(Number(minRoomIndex)||0)),rooms=start>0?(state.rooms||[]).slice(start).filter(r=>r&&Number.isFinite(r.x)&&Number.isFinite(r.y)&&r.w>0&&r.h>0):[],insideAllowed=(x,y)=>!rooms.length||rooms.some(r=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h),spots=[];for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(insideAllowed(x,y)&&!inTutorialEntry(x,y)&&ReachabilityService.terrainPassable(x,y)&&state.map[y][x]!==TT.STAIR&&!OccupancyService.isOccupied(x,y)&&!(x===state.player.x&&y===state.player.y))spots.push({x,y});if(spots.length)return choice(spots);if(start>0&&rooms.length){for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(!inTutorialEntry(x,y)&&ReachabilityService.terrainPassable(x,y)&&state.map[y][x]!==TT.STAIR&&!OccupancyService.isOccupied(x,y)&&!(x===state.player.x&&y===state.player.y))spots.push({x,y})}return spots.length?choice(spots):{x:state.player.x,y:state.player.y}},
 randomMonsterCell(mon){const spots=[];for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(PlacementService.monsterCanStand(mon,x,y)&&state.map[y][x]!==TT.STAIR)spots.push({x,y});return spots.length?choice(spots):null},

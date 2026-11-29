@@ -1154,7 +1154,7 @@ function shackleCounterTurn(mon,target){
  mon.shackleCounterTurn=state.turn;
  mon.shackleStyle=(previousStyle+1+Math.floor(globalThis.__MANRU_RANDOM57__()*(SHACKLE_COUNTER.styles-1)))%SHACKLE_COUNTER.styles;
  shackleFoldMotion.set(mon,{from,showFrom,previousStyle,start:performance.now(),map:state.map,x:mon.x,y:mon.y});
- return setMonsterIntent(mon,'shackleCounter',[],'사슬 사격 예고',{force61:true,targetId:id,range});
+ return setMonsterIntent(mon,'shackleCounter',[],(mon.shackleDoll105?'실 사격 예고':'사슬 사격 예고'),{force61:true,targetId:id,range});
 }
 function evaluateMonsterSpecials(mon,sees,d,target=state.player){
  if(mon.legion57&&legionTurn(mon,sees))return true;
@@ -1325,7 +1325,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
         const result=monsterAttacksTarget(m,0,{target:victim,skillId:SHACKLE_COUNTER.id,delivery:'ranged',projectile:true,reflectable:true,range,impactDelay:SHACKLE_COUNTER.flightMs});
         shot.mark=result.damage>0;
         if(shot.mark)for(const key of ['skillSeal','bleed'])applyCombatStatus(victim,key,(m.shackleStatus105||SHACKLE_COUNTER)[key],1,{source:m});
-        addLog(`${m.name}이 사슬을 쐈다.`);
+        addLog(`${m.name}이 ${m.shackleDoll105?'실을':'사슬을'} 쐈다.`);
       }
     }
     else if(I.type==='poison'){for(const target of targets){const r=monsterAttacksTarget(m,0,{target,delivery:'area',reflectable:false,range:10});if(r.hit)applyCombatStatus(target,'poison',5,1,{source:m})}for(const c of I.cells)if(state.map[c.y][c.x]===TT.FLOOR&&globalThis.__MANRU_RANDOM57__()<.20)RuntimeTerrainOwner.mutate(c.x,c.y,TT.SNARE,{source:'poison-intent61'})}
@@ -1520,8 +1520,8 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
   // Inspection reads the live actor's traits; it never configures or mutates combat.
   function monsterSkills(mon){
     const skills=[],floor=combatDepth(mon),add=(id,name,seal,meta,desc,style='roar',type='기술')=>skills.push({id,name,seal,meta,type,desc,style});
-    if((mon.name===SHACKLE_DOLL.name||mon.shackleDoll105))add('shackle-counter','접힌 족쇄','鎖','피격·시야 이탈 · 예고 1턴',
-      `대상의 시야 끝으로 접혀 이동해 자세를 낮춘다. 다음 턴에 사거리 안에서 사선이 트인 대상에게 사슬을 발사한다. 명중 시 기봉인 ${(mon.shackleStatus105||SHACKLE_COUNTER).skillSeal}턴, 출혈 ${(mon.shackleStatus105||SHACKLE_COUNTER).bleed}턴.`);
+    if((mon.name===SHACKLE_DOLL.name||mon.shackleDoll105))add('shackle-counter',mon.shackleDoll105?'허물 되돌아봄':'접힌 족쇄',mon.shackleDoll105?'絲':'鎖','피격·시야 이탈 · 예고 1턴',
+      `대상의 시야 끝으로 접혀 이동해 자세를 낮춘다. 다음 턴에 사거리 안에서 사선이 트인 대상에게 ${mon.shackleDoll105?'실을':'사슬을'} 발사한다. 명중 시 기봉인 ${(mon.shackleStatus105||SHACKLE_COUNTER).skillSeal}턴, 출혈 ${(mon.shackleStatus105||SHACKLE_COUNTER).bleed}턴.`);
     if((mon.name===SHACKLE_DOLL.name||mon.shackleDoll105))add('shackle-pace','느린 움직임','遲','기본 행동 속도 ×0.5','기본 이동과 공격은 두 턴에 한 번 가능하다.','ghost','지속');
     if(mon.shellSlime)add('shell-slime','껍질 탈주','殼',shellSlimeProtected(mon)?'껍질 안 · 행동 속도 ×0.5':'껍질 밖 · 사거리 2칸',`껍질 안에서 매 턴 최대 체력의 ${SHELL_SLIME.healFraction*100}%를 회복하고 방어력 +${SHELL_SLIME.armorBonus}. 밖에서는 사거리 ${SHELL_SLIME.needleRange}칸의 침을 쏜다. 적중해 피해를 주면 중병·배탈·실명·출혈·독을 각각 기본 확률 ${SHELL_SLIME.ailmentChance*100}%로 굴린다. 빈 껍질이 부서지면 다시 들어갈 수 없다.`,'constitution','지속');
     if(mon.seesStealth105)add('sees-stealth','투명 감지','視','상시','은신·투명 상태의 대상도 감지한다. 모습을 감춰도 따돌릴 수 없다.','ghost','지속');

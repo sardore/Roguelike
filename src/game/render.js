@@ -2853,7 +2853,7 @@ const ACTOR_SPEC={
   '개미':{a:'ant',c:'#2f2622',h:'#5a4a40',ac:'#8a6a50'},
   '불개미':{a:'ant',c:'#a8402c',h:'#d8683c',ac:'#ffc060'},
   '독개미':{a:'ant',c:'#4d6a2e',h:'#86a84a',ac:'#d8f070'},
-  '고치 인형':{"a":"branch","c":"#8d8a72","h":"#cfcdb2","ac":"#e8e2c0","design":"shackle_doll"},
+  '매미 허물':{"a":"branch","c":"#b58f52","h":"#e3c689","ac":"#efe9d4","design":"cicada_husk"},
   '푸른가시뱀':{a:'snake',c:'#2f5f90',h:'#6fa8d8',ac:'#c8ecff'},
   '말벌':{a:'wasp',c:'#d6b24a',h:'#f0d878',ac:'#a33'},
   '전기말벌':{a:'wasp',c:'#7fb8d8',h:'#c8ecff',ac:'#fff6a0'},
@@ -3542,6 +3542,42 @@ function drawBranchCreature(q,m,frame,sp){
   }
   break;
  }
+ case'cicada_husk':{
+  // A molted cicada skin left clinging upright: hollow amber shell split down the back, glassy empty eye bulbs, hooked forelegs, and a pale silk line it fires from the seam.
+  const style=(m.shackleStyle??0)%3,aim=m.intent61?.type==='shackleCounter';
+  const shell='#b58f52',shellD='#6e5230',shellL='#e3c689',hollow='#1c1510',silk='#efe9d4',vein='#8a6a3a';
+  const y=aim?3:b;
+  const leg=(x0,y0,x1,y1,x2,y2)=>{L(x0,y0,x1,y1,shellD,2.2);L(x1,y1,x2,y2,shellD,1.6);L(x0,y0,x1,y1,shell,1);L(x1,y1,x2,y2,shell,.8)};
+  if(style===0){
+   // upright on bark, legs spread wide
+   leg(12,19+y,6,16+y,4,24);leg(20,19+y,26,16+y,28,24);leg(13,24+y,8,27,6,32);leg(19,24+y,24,27,26,32);
+   P(shell,[[12,10+y],[16,8+y],[20,10+y],[22,20+y],[19,30],[16,32],[13,30],[10,20+y]]);
+   P(shellD,[[16,10+y],[17,20+y],[16,31],[15,20+y]],null);
+   for(const k of[-1,1])L(16+k*2,13+y,16+k*5,26,vein,.7);
+   E(12.4,10.4+y,2.6,2.8,shellL);E(19.6,10.4+y,2.6,2.8,shellL);E(12.4,10.8+y,1.4,1.7,hollow);E(19.6,10.8+y,1.4,1.7,hollow);
+   P(shellL,[[7,14+y],[11,12+y],[12,19+y],[8,21+y]]);P(shellL,[[25,14+y],[21,12+y],[20,19+y],[24,21+y]]);
+   L(8,15+y,10,19+y,vein,.6);L(24,15+y,22,19+y,vein,.6);
+  }else if(style===1){
+   // hanging head-down from a thread, forelegs hooked in front
+   L(16,0,16,9+y,silk,.9);
+   P(shell,[[12,10+y],[20,10+y],[22,20+y],[19,29],[16,31],[13,29],[10,20+y]]);
+   P(shellD,[[16,11+y],[17,21+y],[16,30],[15,21+y]],null);
+   E(12.6,25,2.4,2.6,shellL);E(19.4,25,2.4,2.6,shellL);E(12.6,25.4,1.3,1.6,hollow);E(19.4,25.4,1.3,1.6,hollow);
+   leg(11,13+y,5,18+y,8,24);leg(21,13+y,27,18+y,24,24);leg(12,16+y,7,12+y,5,7);leg(20,16+y,25,12+y,27,7);
+   P(shellL,[[11,10+y],[8,6+y],[13,9+y]],null);P(shellL,[[21,10+y],[24,6+y],[19,9+y]],null);
+  }else{
+   // crouched, shoulders hunched, wing cases folded over the back
+   leg(11,22+y,5,24,3,30);leg(21,22+y,27,24,29,30);leg(13,26+y,10,30,8,33);leg(19,26+y,22,30,24,33);
+   P(shell,[[9,24+y],[12,14+y],[16,12+y],[20,14+y],[23,24+y],[19,30],[13,30]]);
+   P(shellL,[[11,16+y],[16,13+y],[16,27],[12,26]],null);P(shellD,[[16,13+y],[21,16+y],[20,26],[16,27]],null);
+   L(16,13+y,16,27,hollow,.8);
+   E(12,19+y,2.2,2.4,shellL);E(20,19+y,2.2,2.4,shellL);E(12,19.4+y,1.2,1.4,hollow);E(20,19.4+y,1.2,1.4,hollow);
+   P(shell,[[7,18+y],[11,14+y],[12,21+y]]);P(shell,[[25,18+y],[21,14+y],[20,21+y]]);
+  }
+  // the seam stays open: a thread of silk gathers there when it aims
+  if(aim){L(16,8+y,16,3,silk,1);L(16,3,10,0,silk,.7);L(16,3,22,0,silk,.7);R(15,6+y,2,2,silk)}
+  break;
+ }
  case'hook_prisoner':{
   // Emaciated prisoner with exposed bones, a striped rag and one exaggerated hooked arm.
   P('#493631',[[10,14+b],[18,13+b],[21,22+b],[17,27],[9,27],[7,20+b]]);P(c,[[11,15+b],[18,15+b],[18,24],[10,24]],null);
@@ -3595,7 +3631,7 @@ function monsterCanvas(m,frame=0){
  if(m?.palaceActor105||monsterSpeciesName(m)==='용궁 정원사'){const key='palace:'+(m.palaceActor105||'gardener')+':'+!!(m.palaceLotus105&&palaceWet(m))+':'+heldWeaponKey1001(m.weapon)+':'+frame;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas(m,m.palaceActor105==='king'?PALACE_KING_SPRITE.resolution:1);drawPalaceActor(q,m,frame);ACTOR_CACHE.set(key,c);return c;}
  if(m?.citadelActor105&&(m.citadelActor105==='lancer'||!ACTOR_SPEC[monsterSpeciesName(m)])){const key='citadel:'+m.name+':'+frame;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas();drawCitadelActor(q,m,frame);ACTOR_CACHE.set(key,c);return c;}
  if(m?.branchBoss105||m?.treeMimic105||m?.hiveTree105||m?.beeSwarm105){const dormant=m.treeMimic105&&m.mimicDormant105!==false,disguise=dormant?[state?.branchContext105?.id||'stockade',m.x,m.y,branchHeight(m.x,m.y)].join(':'):'awake',key='mountain:'+m.name+':'+dormant+':'+disguise+':'+frame;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas(null,m.branchBoss105?2:1);if(!m.branchBoss105)q.translate(0,4);drawMountainActor(q,m,frame);ACTOR_CACHE.set(key,c);return c;}
- const source=m?.combatFixture54==='slime-shell'?{a:'slime_shell_empty'}:shellSlimeProtected(m)?{a:'slime_shell'}:m?.shellSlime?{a:'slime_shell_exposed'}:m?.martialActor105?ACTOR_SPEC['문하생']:m?.combatFixture54==='core'?{a:'thought_core',c:'#382840',h:m.color,ac:'#fff1ce'}:m?.combatFixture54==='silk'?{a:'silk_mirror'}:ACTOR_SPEC[m?.name]||ACTOR_SPEC[m?.spriteSpecies105]||ACTOR_SPEC[monsterSpeciesName(m)]||genericSpec(m),sp=m?.shopPortrait58===2?{...ACTOR_SPEC['구미호'],c:'#305879',h:'#8bc6e0',ac:'#dbf3fa'}:source,a=sp.a,revivePhase=m?.revivePhase57||'normal',key=`r9|${m?.name||a}|${a}|${m?.shopPortrait58??''}|${m?.silkMirrorColor54||''}|${revivePhase}|${m?.antMound105?m.moundDormant105!==false:''}|${m?.name==='전기말벌'?'e':''}|${sp.design==='shackle_doll'?[m.shackleStyle??0,m.intent61?.type==='shackleCounter'].join(':'):''}|${m.martialActor105?[m.dojoRank105,m.dojoStyle105,JSON.stringify(m.dojoLook105||{}),m.weapon?.name||'fist',m.armor?.name||'',m.cloak?.name||''].join(':'):''}|${frame}`;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas(m,sp.resolution||1),b=frame?1:0;q.clearRect(0,0,32,36);
+ const source=m?.combatFixture54==='slime-shell'?{a:'slime_shell_empty'}:shellSlimeProtected(m)?{a:'slime_shell'}:m?.shellSlime?{a:'slime_shell_exposed'}:m?.martialActor105?ACTOR_SPEC['문하생']:m?.combatFixture54==='core'?{a:'thought_core',c:'#382840',h:m.color,ac:'#fff1ce'}:m?.combatFixture54==='silk'?{a:'silk_mirror'}:ACTOR_SPEC[m?.name]||ACTOR_SPEC[m?.spriteSpecies105]||ACTOR_SPEC[monsterSpeciesName(m)]||genericSpec(m),sp=m?.shopPortrait58===2?{...ACTOR_SPEC['구미호'],c:'#305879',h:'#8bc6e0',ac:'#dbf3fa'}:source,a=sp.a,revivePhase=m?.revivePhase57||'normal',key=`r9|${m?.name||a}|${a}|${m?.shopPortrait58??''}|${m?.silkMirrorColor54||''}|${revivePhase}|${m?.antMound105?m.moundDormant105!==false:''}|${m?.name==='전기말벌'?'e':''}|${(sp.design==='shackle_doll'||sp.design==='cicada_husk')?[m.shackleStyle??0,m.intent61?.type==='shackleCounter'].join(':'):''}|${m.martialActor105?[m.dojoRank105,m.dojoStyle105,JSON.stringify(m.dojoLook105||{}),m.weapon?.name||'fist',m.armor?.name||'',m.cloak?.name||''].join(':'):''}|${frame}`;if(ACTOR_CACHE.has(key))return ACTOR_CACHE.get(key);const[c,q]=actorSpriteCanvas(m,sp.resolution||1),b=frame?1:0;q.clearRect(0,0,32,36);
  const hi=sp.h, base=sp.c, ac=sp.ac;
  switch(a){ case'branch':{drawBranchCreature(q,m,frame,sp);break;}case'dojo':{drawDojoActor(q,m,frame);break;
  }case'thought_core':{

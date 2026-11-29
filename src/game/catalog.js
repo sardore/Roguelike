@@ -40,7 +40,7 @@ const MONSTERS=[
   {min:99,max:99,name:'개미',nativeBranch105:{id:'thorn',level:2},hp:6,atk:3,def:0,eva:5,xp:2,color:'#3a2f2a',shape:'swarm',kind:'beast',fast:true,summonOnly57:true,concept57:'굴에서 쏟아져 나온 일개미다.'},
   {min:99,max:99,name:'불개미',nativeBranch105:{id:'thorn',level:2},hp:7,atk:4,def:0,eva:5,xp:2,color:'#b4432e',shape:'swarm',kind:'beast',fast:true,attackElement105:'fire',summonOnly57:true,concept57:'불씨 같은 독침을 가진 붉은 개미다.'},
   {min:99,max:99,name:'독개미',nativeBranch105:{id:'thorn',level:2},hp:7,atk:3,def:0,eva:5,xp:2,color:'#5d7a35',shape:'swarm',kind:'beast',fast:true,poison:true,summonOnly57:true,concept57:'독을 뿜는 푸른 개미다.'},
-  {min:99,max:99,name:'고치 인형',nativeBranch105:{id:'thorn',level:2},shackleDoll105:true,shackleStatus105:{skillSeal:3,bleed:2},hp:42,atk:10,def:6,eva:1,xp:14,color:'#a8a58a',shape:'armor',kind:'construct',role61:'shell',actionLag57:{period:2,skipTurns:1},concept57:'실과 끊어진 족쇄로 엮은 고치 속 인형이다. 사라진 자리 대신 시야 끝에서 실을 겨눈다.'},
+  {min:99,max:99,name:'매미 허물',nativeBranch105:{id:'thorn',level:2},shackleDoll105:true,shackleStatus105:{skillSeal:3,bleed:2},hp:42,atk:10,def:6,eva:1,xp:14,color:'#a8a58a',shape:'armor',kind:'construct',role61:'shell',actionLag57:{period:2,skipTurns:1},concept57:'가시 숲 나무에 매달린 매미의 허물이다. 속은 비었지만 등 갈라진 틈에서 실을 뽑아, 시야 끝에서 되돌아보는 이를 겨눈다.'},
   {min:99,max:99,name:'푸른가시뱀',nativeBranch105:{id:'thorn',level:2},hp:20,atk:6,def:2,eva:6,xp:9,color:'#3d6fa0',shape:'beast',kind:'beast',attackElement105:'water',fast:true,concept57:'푸른 가시가 돋은 뱀이다. 물기운 서린 독니로 문다.'},
   {min:99,max:99,name:'말벌나무',nativeBranch105:{id:'thorn',level:2},hp:30,atk:8,def:2,eva:0,xp:14,color:'#8a7a4a',shape:'tree',kind:'plant',fixed:true,reach:1,hiveTree105:true,hiveSpecies105:'전기말벌',hiveCap105:3,periodicSummon105:{name:'말벌',count:2,cooldown:45,max:4},concept57:'말벌집을 품은 나무다. 아주 긴 주기로 말벌을 풀고, 맞으면 전기말벌이 튀어나온다. 사거리가 1이라 다가가지 않으면 맞지 않는다.'},
   {min:99,max:99,name:'말벌',nativeBranch105:{id:'thorn',level:2},hp:7,atk:5,def:0,eva:9,xp:3,color:'#d6b24a',shape:'swarm',kind:'beast',flying:true,fast:true,summonOnly57:true,concept57:'말벌집에서 나온 말벌이다.'},
@@ -177,9 +177,9 @@ const CLOAKS=[
 ];
 const RELICS=[
   {type:'relic',name:'장독 속 무언가',rarity:'relic',def:1,vision:-1,jarOnly57:true,jarOnMartial57:true,desc:'장독 바닥에서 건져 올린 오래된 반지. DEF +1, VIS -1. 무술을 사용할 때마다 주변의 안전하고 넓은 빈 바닥에 장독 하나를 설치한다. 놓을 자리가 없으면 설치하지 않는다.'},
-  {type:'relic',name:'핏빛 가시 표식',rarity:'relic',vaultOnly:true,thornTheme105:'blood',atk:1,vision:1,desc:'가시숲이 내어 준 표식. ATK +1, VIS +1. 끼고 있는 동안 가시숲 2층에 핏빛 숲이 더 자주 나타난다. 진액을 바르면 다른 표식으로 바뀐다.'},
-  {type:'relic',name:'균사 가시 표식',rarity:'relic',vaultOnly:true,thornTheme105:'fungus',will:2,vision:1,desc:'균사가 감긴 표식. WILL +2, VIS +1. 끼고 있는 동안 가시숲 2층에 균사 숲이 더 자주 나타난다. 진액을 바르면 다른 표식으로 바뀐다.'},
-  {type:'relic',name:'거미 가시 표식',rarity:'relic',vaultOnly:true,thornTheme105:'web',eva:3,vision:1,desc:'거미줄로 엮은 표식. EVA +3, VIS +1. 끼고 있는 동안 가시숲 2층에 거미줄 숲이 더 자주 나타난다. 진액을 바르면 다른 표식으로 바뀐다.'},
+  {type:'relic',name:'핏빛 가시 표식',rarity:'relic',vaultOnly:true,art:{grade:'grand',shape:'fx_bloodthorn',mat:'ruby',gem:'ruby',cord:'crimson',glyph:'血',premium:true},thornTheme105:'blood',atk:1,vision:1,desc:'가시숲이 내어 준 표식. ATK +1, VIS +1. 끼고 있는 동안 가시숲 2층에 핏빛 숲이 더 자주 나타난다. 진액을 바르면 다른 표식으로 바뀐다.'},
+  {type:'relic',name:'균사 가시 표식',rarity:'relic',vaultOnly:true,art:{grade:'grand',shape:'fx_myceliumthorn',mat:'jade',gem:'emerald',cord:'forest',glyph:'菌',premium:true},thornTheme105:'fungus',will:2,vision:1,desc:'균사가 감긴 표식. WILL +2, VIS +1. 끼고 있는 동안 가시숲 2층에 균사 숲이 더 자주 나타난다. 진액을 바르면 다른 표식으로 바뀐다.'},
+  {type:'relic',name:'거미 가시 표식',rarity:'relic',vaultOnly:true,art:{grade:'grand',shape:'fx_webthorn',mat:'silver',gem:'amethyst',cord:'indigo',glyph:'絲',premium:true},thornTheme105:'web',eva:3,vision:1,desc:'거미줄로 엮은 표식. EVA +3, VIS +1. 끼고 있는 동안 가시숲 2층에 거미줄 숲이 더 자주 나타난다. 진액을 바르면 다른 표식으로 바뀐다.'},
   {type:'relic',name:'붉은 등롱 심지',rarity:'relic',vision:1,focus:2,desc:'시야 +1, 기력 +2'},
   {type:'relic',name:'먹빛 벼루 조각',rarity:'relic',will:2,focus:2,desc:'WILL +2, 기력 +2. 적의 상태이상에 더 잘 저항합니다.'},
   {type:'relic',name:'깨진 천면경',rarity:'relic',eva:3,desc:'EVA +3'},

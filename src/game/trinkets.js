@@ -706,6 +706,36 @@ function drawFixedCharm(id,H){
     q.save();q.translate(24,28);q.rotate(-.35);fp([[-4.6,-14],[4.6,-14],[4.6,14],[-4.6,14]],dark);fp([[-3.6,-13],[3.6,-13],[3.6,13],[-3.6,13]],lg(-4,-13,4,13,['#fff8dc','#f2e2a8']));
     for(const y of[-9,-3,3,9])thin(-2,y,2,y+.6,'#c8362f',1.1);thin(0,-12,0,12,'#c8362f',.9);q.restore();
     stroke(cordHex,1.8,()=>{q.moveTo(16,22);q.quadraticCurveTo(24,25,32,22)});tassel(33,24,8,'#c8362f');break;
+  case'fx_bloodthorn':{
+    // a ring of crossed briars gripping a heart-drop of blood, a thorn at every turn
+    for(let i=0;i<18;i++){const a=i*Math.PI*2/18+.15,r0=14,r1=19.5+(i%3===0?3:0),x=24+Math.cos(a)*r0,y=25+Math.sin(a)*r0,px=-Math.sin(a)*1.9,py=Math.cos(a)*1.9;fp([[x+px,y+py],[24+Math.cos(a)*r1,25+Math.sin(a)*r1],[x-px,y-py]],dark);fp([[x+px*.55,y+py*.55],[24+Math.cos(a)*(r1-1.3),25+Math.sin(a)*(r1-1.3)],[x-px*.55,y-py*.55]],i%2?'#8f2a2c':'#5a1a22')}
+    stroke(dark,5.4,()=>q.arc(24,25,13.4,0,Math.PI*2));stroke('#4a2a2a',3.4,()=>q.arc(24,25,13.4,0,Math.PI*2));stroke('#a45a48',1,()=>q.arc(24,25,13.4,Math.PI*1.1,Math.PI*1.55));
+    stroke('#6a2a30',1.6,()=>{q.moveTo(11,22);q.quadraticCurveTo(24,32,37,22)});
+    fp([[24,15],[31,26],[28,34],[24,37],[20,34],[17,26]],dark);fp([[24,16.6],[29.6,26],[27,33],[24,35.4],[21,33],[18.4,26]],lg(18,15,31,37,['#ff7a72','#c8262c','#6a0e18']));
+    thin(21.4,22,22.6,29,'rgba(255,225,215,.75)',1.1);orb(24,28,1.6,'rgba(255,230,220,.35)');
+    for(const[x,y]of[[24,42],[24,45]])orb(x,y,x===24&&y===42?1.7:1.2,'#c8262c');thin(24,46,24,47.6,cordHex,2);break}
+  case'fx_myceliumthorn':{
+    // a glowing toadstool cap pierced by a long thorn, mycelium threads curling off the stem
+    thin(24,2,24,9,dark,2.4);
+    fp([[7,27],[10,16],[24,9],[38,16],[41,27],[24,31]],dark);
+    fp([[9,26],[12,17],[24,11],[36,17],[39,26],[24,29.4]],lg(9,10,39,30,['#8ff2d8','#2fae96','#165a58']));
+    for(const[x,y,r]of[[16,18,2.3],[26,14,1.9],[32,21,2.2],[22,23,1.7],[13,24,1.3],[36,25.4,1.2]]){orb(x,y,r+.7,dark);orb(x,y,r,'#d8fff0')}
+    for(let i=-4;i<=4;i++)thin(24+i*3.1,29.4,24+i*2.6,33.8,'#165a58',1);
+    fp([[19,31],[29,31],[27,41],[21,41]],dark);fp([[20.4,31.6],[27.6,31.6],[26,40],[22,40]],lg(20,31,28,41,['#f0fff4','#a8d8c4']));
+    fp([[22.2,41],[25.8,41],[24,48]],dark);fp([[23,41.2],[25,41.2],[24,46.4]],'#9a8aa8');
+    for(const[a,b,c,d]of[[19,36,10,38],[29,36,38,38],[21,40,14,44],[27,40,34,43]]){stroke('#8ff2d8',.9,()=>{q.moveTo(a,b);q.quadraticCurveTo((a+c)/2,b+4,c,d)});orb(c,d,1,'#d8fff0')}
+    break}
+  case'fx_webthorn':{
+    // a taut orb-web in a briar hoop with a silk-wrapped thorn hanging from its centre
+    stroke(dark,4.6,()=>q.arc(24,22,17.4,0,Math.PI*2));stroke('#5a4a68',2.8,()=>q.arc(24,22,17.4,0,Math.PI*2));stroke('#8e7ea6',.9,()=>q.arc(24,22,17.4,Math.PI*1.1,Math.PI*1.6));
+    for(let i=0;i<14;i++){const a=i*Math.PI*2/14+.1;if(i%2===0)fp([[24+Math.cos(a)*17.4-Math.sin(a)*1.4,22+Math.sin(a)*17.4+Math.cos(a)*1.4],[24+Math.cos(a)*21.4,22+Math.sin(a)*21.4],[24+Math.cos(a)*17.4+Math.sin(a)*1.4,22+Math.sin(a)*17.4-Math.cos(a)*1.4]],'#3a2f48')}
+    for(let i=0;i<10;i++){const a=i*Math.PI*2/10;thin(24,22,24+Math.cos(a)*16.6,22+Math.sin(a)*16.6,'#e8e0f8',.8)}
+    for(const r of[4,8,12.4]){q.beginPath();for(let i=0;i<=10;i++){const a=i*Math.PI*2/10,rr=r*(i%2?.9:1);const x=24+Math.cos(a)*rr,y=22+Math.sin(a)*rr;i?q.lineTo(x,y):q.moveTo(x,y)}q.closePath();q.strokeStyle='rgba(240,234,255,.85)';q.lineWidth=.8;q.stroke()}
+    for(const[x,y]of[[15,12],[34,16],[30,31],[16,30]])orb(x,y,1.1,'#fff');
+    fp([[21.4,22],[26.6,22],[24,40]],dark);fp([[22.6,22.6],[25.4,22.6],[24,37.6]],lg(22,22,26,38,['#d8d0e8','#8a7aa0']));
+    for(let y=25;y<36;y+=3)thin(22.4,y,25.6,y+1.4,'#efe9f8',.9);
+    orb(24,22,3.2,dark);orb(24,22,2.3,'#b090e8');itemArtDot(q,23.2,21.2,'#fff');
+    thin(24,39,24,46,'#e8e0f8',.9);orb(24,46.4,1.4,'#e8e0f8');break}
   case'fx_thornball':
     thin(24,2,24,12,'#2a2030',2.4);orb(24,13,2.6,'#2a2030');
     for(let i=0;i<14;i++){const a=i*Math.PI*2/14+.2,x=24+Math.cos(a)*9,y=26+Math.sin(a)*9;fp([[x-Math.sin(a)*1.8,y+Math.cos(a)*1.8],[24+Math.cos(a)*15,26+Math.sin(a)*15],[x+Math.sin(a)*1.8,y-Math.cos(a)*1.8]],i%2?'#6a4a38':'#4a3226')}
