@@ -116,12 +116,12 @@ const THORN_REMAIN_OF=Object.freeze({'쐐기벌레':'쐐기 허물','벌레덤�
 const THORN_BREW_LIMIT=4,THORN_REMAIN_CAP=5,THORN_REMAIN_BASE=.26,THORN_REMAIN_DECAY=.62;
 // what each remain pulls toward when brewed: its own kinds of vial are common, the three marks' vials (blood, fungus, web) are very rare
 const THORN_REMAIN_BREW=Object.freeze({
- '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,blood:.12,fungus:.12,web:.12},
- '포자 줄기':{rot:8,thorn:3,honey:1.5,fungus:.3,blood:.1,web:.1},
- '나방 가루':{shell:6,honey:4,thorn:2,web:.3,blood:.1,fungus:.1},
- '말벌 침':{honey:10,thorn:3,shell:2,blood:.3,fungus:.1,web:.1},
- '개미 턱':{rot:6,shell:5,thorn:3,fungus:.15,blood:.1,web:.1},
- '허물 조각':{shell:10,rot:2,honey:2,web:.25,blood:.1,fungus:.1}});
+ '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,blood:0.06,fungus:0.06,web:0.06},
+ '포자 줄기':{rot:8,thorn:3,honey:1.5,fungus:0.15,blood:0.05,web:0.05},
+ '나방 가루':{shell:6,honey:4,thorn:2,web:0.15,blood:0.05,fungus:0.05},
+ '말벌 침':{honey:10,thorn:3,shell:2,blood:0.15,fungus:0.05,web:0.05},
+ '개미 턱':{rot:6,shell:5,thorn:3,fungus:0.075,blood:0.05,web:0.05},
+ '허물 조각':{shell:10,rot:2,honey:2,web:0.125,blood:0.05,fungus:0.05}});
 function thornCauldronAt(x,y){const T=state?.branchContext105?.id==='thorn'?state.branchTerrain105?.thorn105:null;return T?.cauldrons?.[k(x,y)]||null}
 // each remain that has already come out makes the next of its kind less likely, and no more than a few of a kind come out in a whole run
 function thornRemainDrop(mon){

@@ -40,7 +40,7 @@ try {
       const K = tc.K(), kinds = window.MANRU_POTIONS.filter(p => p.thornPotion105).map(p => p.potionKind); r.nKinds = kinds.length;
       const ids = kinds.map(k => K.potionMap[k]); r.distinct = new Set(ids).size; r.allThorn = ids.every(i => String(i).startsWith('thorn'));
       r.designs = kinds.map(k => tc.app({ type: 'potion', potionKind: k }).design).filter(Boolean).length;
-      const unk = { ...tc.potDef('thorn_rot'), count: 1 }; r.unknownBefore = !tc.known(unk);
+      r.unknownBefore = kinds.some(k => !tc.known({ ...tc.potDef(k), count: 1 }));
       r.canvasOk = ['ring', 'cap', 'web', 'moss', 'comb', 'husk', 'drop'].every(d => tc.bottle(d, '#888', '#ccc').width === 32);
       // remains drop from the forest's own creatures
       let drops = 0; for (let i = 0; i < 80 && drops < 1; i++) { const m = tc.sp('모기', S.player.x + 1, S.player.y); if (!m) continue; const n0 = S.items.filter(q => q.thornRemain105).length; tc.kill(m); drops += S.items.filter(q => q.thornRemain105).length - n0 } r.drops = drops;
