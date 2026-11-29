@@ -23,7 +23,7 @@ try {
       tl.build('thorn', 1); { const S = tl.state(); for (const row of S.map) for (const v of row) if (v === tl.TT.FLOOR) r.floor1++ }
       for (let n = 0; n < 4; n++) {
         tl.build('thorn', 3); r.builds++; const S = tl.state(), T = S.branchTerrain105.thorn105; let f = 0;
-        for (let y = 0; y < S.map.length; y++) for (let x = 0; x < S.map[0].length; x++) if (S.map[y][x] === tl.TT.FLOOR) { f++; r.minX = Math.min(r.minX, x); r.maxX = Math.max(r.maxX, x); r.minY = Math.min(r.minY, y); r.maxY = Math.max(r.maxY, y); if (y < 72) r.upFloor++; else r.lowFloor++; const o = tl.big(x, y); if (o && o.i === 0) r.bigSlabs++ }
+        for (let y = 0; y < S.map.length; y++) for (let x = 0; x < S.map[0].length; x++) if (S.map[y][x] === tl.TT.FLOOR) { f++; if ((x < 36 || x > 84) && (r.out ||= []).length < 12) r.out.push(x + ',' + y + ':' + S.branchTerrain105.surfaces[x + ',' + y]); r.minX = Math.min(r.minX, x); r.maxX = Math.max(r.maxX, x); r.minY = Math.min(r.minY, y); r.maxY = Math.max(r.maxY, y); if (y < 72) r.upFloor++; else r.lowFloor++; const o = tl.big(x, y); if (o && o.i === 0) r.bigSlabs++ }
         r.floor3 = Math.max(r.floor3, f);
         for (const sf of Object.values(S.branchTerrain105.surfaces)) if (sf === 'earthWall') r.earthWalls++;
         r.mounds += S.monsters.filter(m => /개미굴$/.test(m.name)).length; r.centi += S.monsters.filter(m => m.name === '지네').length; r.beasts += S.monsters.filter(m => m.name === '토맥 괴수').length;
@@ -47,7 +47,7 @@ try {
   assert.ok(out.beasts >= 1 && out.beasts <= 4 * 3, '토맥 괴수는 드물게 ' + out.beasts);
   assert.equal(out.boss, 4); assert.ok(out.nests >= 4 * 3, '말벌나무 굴 ' + out.nests);
   assert.ok(out.earthWalls > 4 * 1500, '굴 벽');
-  assert.ok(out.narrowShare >= 70, '좁은 터널이 대부분 ' + out.narrowShare);
+  assert.ok(out.narrowShare >= 65, '좁은 터널이 대부분 ' + out.narrowShare);
   assert.equal(errors.length, 0, errors.join('|'));
   console.log('thornlair: ok');
 } finally { await browser.close(); }

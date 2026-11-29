@@ -353,7 +353,7 @@ function buildThornwood(level){
   while(stack.length){const cur=stack[stack.length-1],[ci,cj]=cur.split(',').map(Number),nbs=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[ci+dx,cj+dy]).filter(([i,j])=>i>=0&&j>=0&&i<GC&&j<GR&&!seen.has(i+','+j));
    if(!nbs.length){stack.pop();continue}const[ni,nj]=pick(nbs),nk=ni+','+nj;seen.add(nk);link(cur,nk);stack.push(nk)}
   for(let j=0;j<GR;j++)for(let i=0;i<GC;i++){const key=i+','+j;if(i+1<GC&&!open.has(key+'|'+(i+1)+','+j)&&rnd()<.16)link(key,(i+1)+','+j);if(j+1<GR&&!open.has(key+'|'+i+','+(j+1))&&rnd()<.16)link(key,i+','+(j+1))}
-  for(let j=0;j<GR;j++)for(let i=0;i<GC;i++)if(rnd()<.3){const r=ri(1,2),n=node(i,j);disc(n.x,n.y,r,'thornMoss',false);rooms.push({x:n.x,y:n.y,r})}
+  for(let j=0;j<GR;j++)for(let i=0;i<GC;i++)if(rnd()<.2){const r=ri(1,2),n=node(i,j);disc(n.x,n.y,r,'thornMoss',false);rooms.push({x:n.x,y:n.y,r})}
   // the mouth between the two stretches, and the way up out of the maze into the great chamber
   const mouth={x:cx0,y:SPL+2};line4(way[way.length-1],mouth,1,'thornTrail',true);line4(mouth,node(Math.floor(GC/2),GR-1),0,'thornTrail',true);rooms.push({x:mouth.x,y:mouth.y,r:2});
   const top=node(Math.floor(GC/2),0);
@@ -457,7 +457,7 @@ function buildThornwood(level){
   for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++)gaps.push([gx(i)+CS/2,gy(j)+CS/2]);if(L2){gaps.length=0;for(let n=0;n<160;n++)gaps.push([ri(12,W-13),ri(12,H-13)])}
   for(let a=gaps.length-1;a>0;a--){const b=ri(0,a);[gaps[a],gaps[b]]=[gaps[b],gaps[a]]}
   for(const[,fn,p]of plan){if(LAIR||rnd()>=p)continue;for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(nearStream(x,y))continue;if(fn(x,y))break}}
-  for(let n=ri(0,2);n>0;n--)for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(!nearStream(x,y)&&buildShapedCabin(x,y))break}}
+  for(let n=LAIR?0:ri(0,2);n>0;n--)for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(!nearStream(x,y)&&buildShapedCabin(x,y))break}}
  // cabins and clearings sit in the walls between corridors, each tied to the maze by a short winding side trail
  if(L2){for(let t=0;t<300&&(T.cabins.length<7||T.clearings.length<9);t++){const x=ri(10,W-11),y=ri(10,H-11),r=rnd();if(r<.25&&T.cabins.length<7)buildCabin(x,y);else if(r<.55&&T.clearings.length<9)buildClearing(x,y)}}
  else if(!LAIR)for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){const x=gx(i)+CS/2+ri(-1,1),y=gy(j)+CS/2+ri(-1,1);if(nearStream(x,y))continue;const r=rnd();if(r<.16)buildCabin(x,y);else if(r<.5)buildClearing(x,y)}
