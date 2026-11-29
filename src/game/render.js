@@ -2860,7 +2860,7 @@ const ACTOR_SPEC={
   '가루나방':{a:'moth',c:'#8a8472',h:'#d8d2bc',ac:'#c8a0d8'},
   '검은소금쟁이':{a:'strider',c:'#252c38',h:'#4a5666',ac:'#9ad0e8'},
   '벌레덤불':{a:'bugbush',c:'#3c4c2e',h:'#5c7040',ac:'#d8e890'},
-  '큰사마귀':{a:'mantis',c:'#4f8a3a',h:'#8fc460',ac:'#f0f0a0'},
+  '큰사마귀':{a:'mantis',c:'#4f8a3a',h:'#8fc460',ac:'#f0f0a0',resolution:1.7},
   '객잔 쥐':{a:'rat',c:'#766858',h:'#ad9170',ac:'#cf5d5d'},
   '취객':{a:'drunk',c:'#765644',h:'#b18a63',ac:'#c8614f'},
   '객잔 경비병':{a:'inn_guard',c:'#5c4838',h:'#9f7652',ac:'#d2a45f'},
