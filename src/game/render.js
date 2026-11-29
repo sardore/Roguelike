@@ -3737,27 +3737,26 @@ break;}
   case'moth':{shadow1012(q,16,33,18);for(const sx of[-1,1]){pR9(q,hi,[[16,17+b],[16+sx*14,6+b],[16+sx*15,18+b],[16+sx*8,24+b]]);pR9(q,base,[[16,18+b],[16+sx*12,12+b],[16+sx*12,20+b],[16+sx*6,23+b]],null);eR9(q,16+sx*9,15+b,2.2,2.2,ac,null)}eR9(q,16,19+b,2.6,6,base);eR9(q,16,12+b,2.4,2.4,hi);lR9(q,15,11+b,12,5,ac,1);lR9(q,17,11+b,20,5,ac,1);break}
   case'strider':{shadow1012(q,16,33,24);eR9(q,16,20+b,4,3,base);eR9(q,16,16+b,2.5,2.5,hi);for(const sx of[-1,1]){lR9(q,16+sx*3,19+b,16+sx*12,14+b,base,1.2);lR9(q,16+sx*12,14+b,16+sx*15,22,base,1);lR9(q,16+sx*3,21+b,16+sx*13,26+b,base,1.2);lR9(q,16+sx*13,26+b,16+sx*14,31,base,1);eR9(q,16+sx*15,31,3,1,'rgba(160,210,230,.45)',null)}eyePairR9(q,15,17,15+b,ac);break}
   case'bugbush':{shadow1012(q,16,33,24);for(const[x,y,r]of[[9,24,7],[22,24,7],[16,19,8],[12,14,6],[21,15,6]])eR9(q,x,y,r,r*.85,base);for(const[x,y,r]of[[11,20,4],[20,18,4],[16,12,3]])eR9(q,x,y,r,r*.8,hi,null);for(const[x,y]of[[10,22],[20,18],[14,27],[23,25],[16,14],[8,28]]){eR9(q,x,y+b,1.5,1.2,ac,null);lR9(q,x-2,y-1+b,x+2,y-1+b,'#222',.7)}break}
-  case'mantis':{shadow1012(q,16,33,27);const dk='#0e1a0a',deep='#244a1a',bone='#e6dfc0',eye='#ff5a1f';
-   // dark folded wing-cases lying along the back, ribbed like old leather
-   q.globalAlpha=.8;pR9(q,deep,[[16,14+b],[6,17+b],[1.5,29],[10,32.5],[16,27]],null);pR9(q,deep,[[16,14+b],[26,17+b],[30.5,29],[22,32.5],[16,27]],null);q.globalAlpha=1;
-   for(const sx of[-1,1])for(let i=0;i<5;i++)lR9(q,16+sx*(1+i*.4),16+b+i*.6,16+sx*(8.6+i*.9),26.4+i*.9,dk,.55);
-   // spiked, banded abdomen
-   pR9(q,base,[[12.4,20],[19.6,20],[20.8,27],[16,33],[11.2,27]]);for(const y of[23,25.4,27.8,30.2]){lR9(q,12.2+(y-23)*.1,y,19.8-(y-23)*.1,y,dk,.8);pR9(q,bone,[[16,y-.2],[14.9,y+1.4],[17.1,y+1.4]],null)}
-   // jointed, barbed walking legs
-   for(const sx of[-1,1]){lR9(q,16+sx*2.6,22,16+sx*10.4,24.6,dk,2.2);lR9(q,16+sx*10.4,24.6,16+sx*13,32.4,dk,1.6);pR9(q,bone,[[16+sx*10.4,23.2],[16+sx*12.4,22],[16+sx*11.6,24.8]],null);lR9(q,16+sx*2.6,25,16+sx*8.4,29.6,dk,2);lR9(q,16+sx*8.4,29.6,16+sx*10.4,33,dk,1.4)}
-   // armoured thorax with a bony ridge
-   pR9(q,base,[[13.2,9.6+b],[18.8,9.6+b],[19.6,22],[12.4,22]]);lR9(q,16,10.6+b,16,21.4,deep,1.6);for(let y=12;y<21;y+=2.4)pR9(q,bone,[[16,y+b],[14.9,y+1.5+b],[17.1,y+1.5+b]],null);
-   // the raptorial forelegs: barbed upper arm, then a long blade with a row of fangs folded back on it
+  case'mantis':{shadow1012(q,16,33,26);const dk='#0f1c0b',deep='#264d1c',bone='#efe8cc',eye='#ffa628';
+   const X=(sx,x)=>sx<0?x:32-x,P2=(sx,col,pts,st)=>pR9(q,col,pts.map(([x,y])=>[X(sx,x),y]),st);
+   // two broad leaf-shaped wings behind the body
+   for(const sx of[-1,1]){P2(sx,deep,[[13.4,14+b],[7,17+b],[4.6,29],[11.6,31.6],[14,23]]);lR9(q,X(sx,13),16+b,X(sx,7.6),28.4,dk,.7)}
+   // slender abdomen
+   pR9(q,base,[[13,21],[19,21],[19.8,27],[16,32.6],[12.2,27]]);for(const y of[24,27])lR9(q,13.2,y,18.8,y,dk,.8);
+   // two pairs of thick legs
+   for(const sx of[-1,1]){lR9(q,X(sx,13.6),23.4,X(sx,7),26,dk,2.4);lR9(q,X(sx,7),26,X(sx,5),32.6,dk,2);lR9(q,X(sx,13.8),26.4,X(sx,9),30.2,dk,2.2);lR9(q,X(sx,9),30.2,X(sx,8),33,dk,1.8)}
+   // long upright thorax
+   pR9(q,base,[[13.4,11.6+b],[18.6,11.6+b],[19.2,22],[12.8,22]]);lR9(q,16,12.6+b,16,21.4,hi,2);
+   // the raised scythes: a heavy upper arm, then a clean crescent blade with four fangs on its inner edge
    for(const sx of[-1,1]){
-    pR9(q,base,[[16+sx*2.4,13+b],[16+sx*5,9.6+b],[16+sx*13.6,3.6+b],[16+sx*14.6,7.6+b],[16+sx*6.4,15.6+b]]);
-    for(const[u,v]of[[.3,0],[.55,0],[.8,0]])pR9(q,bone,[[16+sx*(5+u*8.6),9.6-u*6+b],[16+sx*(5+u*8.6)+sx*.3,6.6-u*6+b],[16+sx*(5+u*8.6)+sx*1.8,9.8-u*6+b]],null);
-    pR9(q,deep,[[16+sx*13.6,3.6+b],[16+sx*16.6,9+b],[16+sx*14.8,18.6+b],[16+sx*9.4,25],[16+sx*10.6,17+b],[16+sx*12.2,10+b]]);
-    for(let u=0;u<7;u++){const x=16+sx*(12.2-u*.45),y=10.4+b+u*2.2;pR9(q,bone,[[x,y],[x-sx*2.9,y+1.3],[x-sx*.3,y+2.6]],null)}
-    lR9(q,16+sx*15.4,5.4+b,16+sx*15.9,15.6+b,'#c8d89a',.8)}
-   // a narrow, angular head: heavy brow, burning slit eyes, long jaws, whip-like feelers
-   pR9(q,deep,[[9.6,1.8+b],[22.4,1.8+b],[20.4,9.6+b],[16,15.6+b],[11.6,9.6+b]]);pR9(q,base,[[11,3.4+b],[21,3.4+b],[19,9.6+b],[16,14+b],[13,9.6+b]],null);
-   for(const sx of[-1,1]){pR9(q,dk,[[16+sx*1.4,3+b],[16+sx*7.2,4+b],[16+sx*5.4,9.4+b],[16+sx*2.4,7.6+b]]);pR9(q,eye,[[16+sx*3,5+b],[16+sx*6.4,5.2+b],[16+sx*5.2,8+b]],null);lR9(q,16+sx*4.7,5.2+b,16+sx*4.7,7.8+b,dk,.8);
-    pR9(q,bone,[[16+sx*1.3,12.4+b],[16+sx*3.6,15.4+b],[16+sx*2.2,16.6+b],[16+sx*.6,14.4+b]],null);lR9(q,16+sx*2.6,2.2+b,16+sx*8,-2+b,dk,.7)}
+    P2(sx,base,[[13.4,13.6+b],[11.6,9.6+b],[4.2,3.4+b],[3.2,7+b],[10.8,14.6+b]]);
+    P2(sx,hi,[[4.2,3.4+b],[1.4,11+b],[4.6,19.6],[9.4,24],[8.4,16.4+b],[6.4,10.4+b]]);
+    for(const[x,y]of[[6.9,12.2],[7.5,15.4],[8.2,18.6],[8.9,21.6]])P2(sx,bone,[[x,y-1.4],[x+2.8,y+.6],[x,y+1.6]],null);
+    lR9(q,X(sx,2.8),8+b,X(sx,4.2),17.6,'#d6e8a6',.9)}
+   // a neat angular head: two amber eyes, short jaws, long feelers
+   pR9(q,base,[[10,1.2+b],[22,1.2+b],[20.4,9.4+b],[16,13.6+b],[11.6,9.4+b]]);
+   for(const sx of[-1,1]){P2(sx,eye,[[11.2,3.2+b],[15.6,4.2+b],[14.2,8.4+b]]);P2(sx,'#fff3b0',[[13,4.6+b],[14.8,5+b],[14.1,6.8+b]],null);lR9(q,X(sx,14.6),4.4+b,X(sx,14.6),8+b,dk,.8);lR9(q,X(sx,13),2.2+b,X(sx,8.6),-1.6+b,dk,.8)}
+   pR9(q,bone,[[14.6,11+b],[17.4,11+b],[16,14+b]],null);
    break}
   case'gas_vine':{shadow1012(q,16,33,23);const dk='#12200c',bone='#cfd69a',gas='rgba(150,215,70,';
    // thorned, knotted stalk gripping the ground, topped by a hunched pod with a jagged toothed maw
