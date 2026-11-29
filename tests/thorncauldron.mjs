@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = 'globalThis.tc={state:()=>state,build:buildBranch,TT,open:openCooking,V57,cookSel:cookSelected,known:isPotionKnownByPlayer,K:ensureKnowledge56,app:app56,proto:itemPrototype,give:giveItem,kill:killMonster,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),unlit:terrainUnlit105,spikeHaz:thornSpikeHazard,big:thornBigSpikeOrigin,phase:thornSpikePhase,throwFx:thornPotionThrow,brew:thornBrew,drink,advance:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:'t'}),run:thornRun,potDef:k=>window.MANRU_POTIONS.find(p=>p.potionKind===k),bottle:thornBottleCanvas};';
+const bridge = 'globalThis.tc={state:()=>state,build:buildBranch,TT,open:openCooking,V57,cookSel:cookSelected,known:isPotionKnownByPlayer,K:ensureKnowledge56,app:app56,proto:itemPrototype,give:giveItem,kill:killMonster,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),unlit:terrainUnlit105,spikeHaz:thornSpikeHazard,big:thornBigSpikeOrigin,phase:thornSpikePhase,throwFx:thornPotionThrow,brew:thornBrew,drink,advance:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"t"}),run:thornRun,potDef:k=>window.MANRU_POTIONS.find(p=>p.potionKind===k),bottle:thornBottleCanvas};';
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 try {
