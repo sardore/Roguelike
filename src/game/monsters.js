@@ -1458,7 +1458,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(m.phoenixDash105&&startPhoenixDash(m,target,d))return true;
     if(m.mantisFlash105&&!m.intent61&&startMantisFlash(m,target,d))return true;
     if(m.eggLayer105&&!m.intent61&&layMantisEggs(m))return true;
-    if((m.periodicSummon105||m.bugBush105)&&periodicSummon(m,d))return true;
+    if((m.periodicSummon105&&!m.hiveTree105||m.bugBush105)&&periodicSummon(m,d))return true;
     if(m.callPack105&&callPack(m,d))return true;
     if(m.selfPower105&&selfPower(m,d))return true;
     if(m.role61==='coffin'&&d<=COFFIN_WALL.range&&monsterAttackLineR(m,COFFIN_WALL.range,{target}).ok&&startCoffinWall(m,target))return true;
@@ -1638,7 +1638,8 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(mon.hungerDrain)add('hunger-drain','허기 약탈','飢','공격 적중 시',`허기 ${mon.hungerDrain} 감소.`,'constitution','지속');
     if(mon.knockback)add('push','밀치기','推','공격 적중 시','대상을 1칸 밀친다.','brawl','지속');
     if(mon.infectionHitsRequired57)add('illness','중병 감염','病',`근접 피해 ${mon.infectionHitsRequired57}회`,'같은 쥐에게 누적 피해를 받으면 중병. 발병 유예 27턴, 재적중하면 유예 단축. 해독산·정화로 치료.','constitution','지속');
-    if(mon.hiveTree105)add('bees','벌떼 분출','蜂',`피해를 받을 때 · 최대 ${mon.summonOwner105==='player'?Math.min(4,summonChildLimit(mon.summonBookId105)):4}마리`,'주변 빈칸에 벌떼를 한 마리씩 부른다. 마지막 일격에도 발동할 수 있다.','constitution','지속');
+    if(mon.hiveTree105&&mon.hiveSpecies105){const cap=mon.hiveCap105||4,w=mon.periodicSummon105;add('hive-hit',mon.hiveSpecies105+' 분출','蜂',`피해를 받을 때 · 한 번에 1마리 · 최대 ${cap}마리`,`맞을 때마다 주변 빈칸에 ${mon.hiveSpecies105}을 한 마리 부른다. 이 나무에서 나온 ${mon.hiveSpecies105}이 이미 ${cap}마리면 더 나오지 않는다. 마지막 일격에도 발동할 수 있다.`,'constitution','지속');if(w)add('hive-wasps',w.name+' 풀어 놓기','蜂',`${w.cooldown}턴마다 · ${w.count}마리 · 최대 ${w.max}마리`,`플레이어가 보이지 않아도, 만난 적이 없어도 일정한 주기로 ${w.name}을 한 마리씩 풀어 놓는다. 풀려난 ${w.name}은 곧바로 플레이어를 찾아 날아온다.`,'constitution','지속')}
+    else if(mon.hiveTree105)add('bees','벌떼 분출','蜂',`피해를 받을 때 · 최대 ${mon.summonOwner105==='player'?Math.min(4,summonChildLimit(mon.summonBookId105)):4}마리`,'주변 빈칸에 벌떼를 한 마리씩 부른다. 마지막 일격에도 발동할 수 있다.','constitution','지속');
     if(mon.treeMimic105)add('disarm','무장 해제','奪','인접 공격','피해와 함께 무기를 쳐낸다. 무기는 행낭으로, 자리가 없으면 주변 바닥으로 돌아간다.','brawl');
     if(mon.split)add('split','사후 분열','分','사망 시 · 2마리',mon.split==='acid'?'작은 산성 슬라임으로 한 번만 분열한다.':'작은 먹물 둘로 분열한다.','constitution','지속');
     if(mon.exitPressureSpeed57){const r=mon.exitPressureSpeed57;add('exit-speed','출구 추격','追',`행동 속도 ${Math.round(r.min*100)}~${Math.round(r.max*100)}%`,'플레이어가 24층 출구에 가까워질수록 행동 속도가 올라간다.','ghost','지속');}
@@ -2596,6 +2597,14 @@ function periodicSummon(m,d){
  if(m.bugBush105){if(!bushReinforce(m,rule.max))return false;addLog(`${m.name}에서 무언가 기어 나왔다.`);return true}
  if(!summonAround(m,rule.name,rule.count,rule.max))return false;
  addLog(`${m.name}에서 ${rule.name}이(가) 쏟아져 나왔다.`);return true}
+// 말벌나무는 플레이어가 보든 말든, 만난 적이 없든 있든 말벌을 한 마리씩 풀어 놓는다(큰사마귀와 싸울 때 말벌이 몰려오도록)
+function hiveTreeTick(){
+ for(const m of state.monsters.slice()){
+  const r=m.periodicSummon105;if(!m.hiveTree105||!r||m.hp<=0||m.skillSeal105>0)continue;
+  if(m.nextPeriodicTurn105==null)m.nextPeriodicTurn105=state.turn+Math.ceil(r.cooldown*(.4+.6*globalThis.__MANRU_RANDOM57__()));
+  if(state.turn<m.nextPeriodicTurn105)continue;
+  m.nextPeriodicTurn105=state.turn+r.cooldown;
+  if(summonAround(m,r.name,r.count,r.max)&&state.visible?.has(k(m.x,m.y)))addLog(`${m.name}에서 ${r.name}이(가) 날아올랐다.`)}}
 function callPack(m,d){
  const rule=m.callPack105;if(!rule||m.summonKin105||!(m.alerted||state.debugBattle57)||d>8||state.turn<(m.nextPackTurn105||0)||m.skillSeal105>0)return false;
  m.nextPackTurn105=state.turn+rule.cooldown;if(!summonAround(m,rule.name,rule.count,rule.max))return false;
@@ -3147,7 +3156,7 @@ function silkThreadAt54(x,y){
         }
       }
     }
-    turnResult.stageOrder.push('core:mine');mineTick();if(state.floorTurn%8===0)retryPendingBranchEntrance105();thornBushHazard();thornSpikeHazard();thornRecenter();
+    turnResult.stageOrder.push('core:mine');mineTick();if(state.floorTurn%8===0)retryPendingBranchEntrance105();thornBushHazard();thornSpikeHazard();hiveTreeTick();thornRecenter();
     turnResult.stageOrder.push('core:fov-render-request');VisibilityService.compute();updateAll();
   }
   function itemCellInRoom62(r){const a=[];for(let y=r.y+1;y<r.y+r.h-1;y++)for(let x=r.x+1;x<r.x+r.w-1;x++)if(state.map[y]?.[x]===TT.FLOOR&&!OccupancyService.isOccupied(x,y)&&!state.items.some(i=>i.x===x&&i.y===y)&&(x!==state.player.x||y!==state.player.y))a.push({x,y});return a.length?choice(a):null}

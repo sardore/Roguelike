@@ -1001,6 +1001,8 @@ function mountainMimicTurn(mon,target=selectCombatOpponent(mon)){
 }
 function mountainHiveDamaged(mon){
  if(!mon.hiveTree105||!state.monsters.includes(mon))return;
+ // the thorn forest's hive tree lets out one electric wasp per turn, however many blows land in it
+ if(mon.hiveSpecies105){if(mon.hiveHitTurn105===state.turn)return;mon.hiveHitTurn105=state.turn}
  // Identity is local to a saved branch page; no transient counter or extra global state.
  const owner=mon.hiveOwner105||(mon.hiveOwner105=branchWorldKey()+':hive:'+mon.x+','+mon.y);
  if(state.monsters.filter(m=>m.hp>0&&m.hiveOwner105===owner).length>=(mon.hiveCap105||4))return;
