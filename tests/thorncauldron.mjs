@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = 'globalThis.tc={state:()=>state,build:buildBranch,TT,open:openCooking,V57,cookSel:cookSelected,known:isPotionKnownByPlayer,K:ensureKnowledge56,app:app56,proto:itemPrototype,give:giveItem,kill:killMonster,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),unlit:terrainUnlit105,spikeHaz:thornSpikeHazard,big:thornBigSpikeOrigin,phase:thornSpikePhase,throwFx:thornPotionThrow,potDef:k=>window.MANRU_POTIONS.find(p=>p.potionKind===k),bottle:thornBottleCanvas};';
+const bridge = 'globalThis.tc={state:()=>state,build:buildBranch,TT,open:openCooking,V57,cookSel:cookSelected,known:isPotionKnownByPlayer,K:ensureKnowledge56,app:app56,proto:itemPrototype,give:giveItem,kill:killMonster,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),unlit:terrainUnlit105,spikeHaz:thornSpikeHazard,big:thornBigSpikeOrigin,phase:thornSpikePhase,throwFx:thornPotionThrow,brew:thornBrew,run:thornRun,potDef:k=>window.MANRU_POTIONS.find(p=>p.potionKind===k),bottle:thornBottleCanvas};';
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 try {
@@ -30,7 +30,7 @@ try {
       const [cx, cy] = key.split(',').map(Number);
       { const spot = [[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dy]) => ({ x: cx+dx, y: cy+dy })).find(q => S.map[q.y][q.x] === TT.FLOOR); if (spot) { S.player.x = spot.x; S.player.y = spot.y } }
       S.player.inventory = S.player.inventory.filter(i => i.type !== 'ingredient');
-      for (const nm of ['모기 날개', '쐐기 허물', '썩은 껍질', '말벌 침']) tc.give({ ...tc.proto(nm), count: 2 });
+      for (const nm of ['쐐기 허물', '포자 줄기', '말벌 침', '개미 턱']) tc.give({ ...tc.proto(nm), count: 2 });
       r.opened = tc.open(cx, cy) !== false && tc.V57.cookOpen; r.source = tc.V57.cookSource;
       const inv = S.player.inventory; tc.V57.selected.clear(); inv.forEach((it, i) => { if (it.thornRemain105 && tc.V57.selected.size < 3) tc.V57.selected.add(i) });
       const before = inv.filter(i => i.type === 'potion').length; r.brewed = tc.cookSel(); r.used = T.cauldrons[key].used;
@@ -44,6 +44,12 @@ try {
       r.canvasOk = ['ring', 'cap', 'web', 'moss', 'comb', 'husk', 'drop'].every(d => tc.bottle(d, '#888', '#ccc').width === 32);
       // remains drop from the forest's own creatures
       let drops = 0; for (let i = 0; i < 80 && drops < 1; i++) { const m = tc.sp('모기', S.player.x + 1, S.player.y); if (!m) continue; const n0 = S.items.filter(q => q.thornRemain105).length; tc.kill(m); drops += S.items.filter(q => q.thornRemain105).length - n0 } r.drops = drops;
+      // the same kind never comes out more than the cap allows over a whole run, and each one makes the next rarer
+      tc.run().remains = {}; let dropped = 0; for (let i = 0; i < 160; i++) { const m = tc.sp('모기', S.player.x + 1, S.player.y); if (!m) continue; const n0 = S.items.filter(q => q.name === '말벌 침').reduce((a, q) => a + (q.count || 1), 0); tc.kill(m); dropped += S.items.filter(q => q.name === '말벌 침').reduce((a, q) => a + (q.count || 1), 0) - n0 }
+      r.capDropped = dropped; r.capCount = tc.run().remains['말벌 침'] || 0;
+      // brewing: the three marks' vials are very rare
+      let marks = 0, forestV = 0; const sel = ['쐐기 허물', '말벌 침'].map(n => ({ item: { ...tc.proto(n), count: 1 } }));
+      for (let i = 0; i < 600; i++) { const p = tc.brew(sel); if (/thorn_(blood|fungus|web)/.test(p.potionKind)) marks++; if (/^thorn_/.test(p.potionKind)) forestV++ } r.marks = marks; r.forestV = forestV;
       // great spike slabs exist, and fire harder
       tc.build('thorn', 1); S = tc.state(); let slabs = 0, found = null;
       for (let y = 1; y < S.map.length - 1; y++) for (let x = 1; x < S.map[0].length - 1; x++) { const o = tc.big(x, y); if (o && o.i === 0) { slabs++; found = found || { x, y } } }
@@ -61,6 +67,9 @@ try {
   assert.ok(out.unknownBefore, '전용 물약도 미감정에서 시작'); assert.ok(out.canvasOk);
   assert.ok(out.drops >= 1, '유해 드랍');
   assert.ok(out.slabs >= 1, '큰 가시 함정');
+  assert.ok(out.capDropped <= 5 && out.capCount <= 5, '같은 유해는 한 판에 최대 5개 ' + out.capDropped + '/' + out.capCount);
+  assert.ok(out.marks < out.forestV * 0.05, '핏빛·균사·거미 진액은 매우 드물다 ' + out.marks + '/' + out.forestV);
+  assert.ok(out.forestV > 300, '진액이 나오는 경우가 많다 ' + out.forestV);
   assert.ok(out.smallSpikes > 30, '작은 가시 함정 빈도 ' + out.smallSpikes);
   assert.equal(errors.length, 0, errors.join('|'));
   console.log('thorncauldron: ok');

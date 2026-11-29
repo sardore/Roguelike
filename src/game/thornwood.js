@@ -99,8 +99,10 @@ function thornBushCut(x,y,act){
 function thornSpikeHazard(){
  if(state?.branchContext105?.id!=='thorn'||state.dead||state.branchContext105.level===3)return;const ter=state.branchTerrain105;if(!ter?.thorn105)return;
  const up=(x,y)=>{const sf=ter.surfaces[k(x,y)];if(sf==='thornSpike'||sf==='hallSpike')return thornSpikePhase(x,y)===2;const o=thornBigSpikeOrigin(x,y);return !!o&&thornSpikePhase(o.x,o.y)===2},big=(x,y)=>!!thornBigSpikeOrigin(x,y),p=state.player;
- if(up(p.x,p.y)){const b=big(p.x,p.y),d=damageEntity(p,b?9:4);if(d>0)floatText(p.x,p.y,'-'+d,'#d86a7a',13);applyHostileStatus('bleed',b?4:2,1,{});impact(p.x,p.y,(THORN_SPIKE_COL[thornZoneAt(p.x,p.y,ter.thorn105)]||THORN_SPIKE_COL[0])[0],6);addLog(big(p.x,p.y)?'바닥에서 커다란 가시가 솟아 몸을 깊이 꿰뚫었다.':'바닥에서 가시가 솟아 몸을 꿰뚫었다.');if(p.hp<=0)die('가시 함정')}
- for(const m of state.monsters.slice()){if(m.hp<=0||m.flying||m.combatFixture54||!up(m.x,m.y))continue;const d=damageEntity(m,big(m.x,m.y)?12:5);if(d>0)floatText(m.x,m.y,'-'+d,'#d86a7a',11);if(m.hp<=0)killMonster(m)}}
+ // the same blow for everyone standing on a raised plate: damage and bleeding alike
+ const hit=e=>{const b=big(e.x,e.y),d=damageEntity(e,b?9:4);if(d>0)floatText(e.x,e.y,'-'+d,'#d86a7a',e===p?13:11);if(e.hp>0){if(e===p)applyHostileStatus('bleed',b?4:2,1,{});else applyCombatStatus(e,'bleed',b?4:2,1,{})}return b};
+ if(up(p.x,p.y)){const b=hit(p);impact(p.x,p.y,(THORN_SPIKE_COL[thornZoneAt(p.x,p.y,ter.thorn105)]||THORN_SPIKE_COL[0])[0],6);addLog(b?'바닥에서 커다란 가시가 솟아 몸을 깊이 꿰뚫었다.':'바닥에서 가시가 솟아 몸을 꿰뚫었다.');if(p.hp<=0)die('가시 함정')}
+ for(const m of state.monsters.slice()){if(m.hp<=0||m.flying||m.combatFixture54||!up(m.x,m.y))continue;hit(m);if(m.hp<=0)killMonster(m)}}
 function thornBushHazard(){
  if(state?.branchContext105?.id!=='thorn'||state.dead)return;const T=state.branchTerrain105.thorn105,p=state.player;if(!T)return;
  for(const[dx,dy]of DIRS8){const x=p.x+dx,y=p.y+dy;if(T.bushes[k(x,y)]!=='red'||state.map[y]?.[x]!==TT.HEDGE)continue;
@@ -110,21 +112,30 @@ function thornRosterDefs(){
  return names.map(n=>MONSTERS.find(d=>d.name===n)).filter(Boolean)}
 
 // ---- the cauldrons of the forest: a real hearth-pot (lit, or put out until fire is brought back), brewed once from the remains of the forest's own creatures
-const THORN_REMAIN_OF=Object.freeze({'모기':'모기 날개','큰사마귀':'사마귀 낫조각','독가스 덩굴':'포자 줄기','환각 포자초':'포자 줄기','실명 안개초':'포자 줄기','푸른가시뱀':'푸른 비늘','가루나방':'나방 가루','알벌레':'고치 실뭉치','쐐기벌레':'쐐기 허물','벌레덤불':'덤불 마디','병갑충':'썩은 껍질','개미':'개미 턱','독개미':'개미 턱','불개미':'개미 턱','말벌':'말벌 침','전기말벌':'말벌 침','매미 허물':'허물 조각','철갑충':'철갑 껍데기'});
-const THORN_BREW_LIMIT=4;
+const THORN_REMAIN_OF=Object.freeze({'쐐기벌레':'쐐기 허물','벌레덤불':'쐐기 허물','알벌레':'쐐기 허물','독가스 덩굴':'포자 줄기','환각 포자초':'포자 줄기','실명 안개초':'포자 줄기','가루나방':'나방 가루','모기':'말벌 침','말벌':'말벌 침','전기말벌':'말벌 침','개미':'개미 턱','독개미':'개미 턱','불개미':'개미 턱','병갑충':'개미 턱','철갑충':'개미 턱','푸른가시뱀':'허물 조각','매미 허물':'허물 조각','큰사마귀':'허물 조각'});
+const THORN_BREW_LIMIT=4,THORN_REMAIN_CAP=5,THORN_REMAIN_BASE=.26,THORN_REMAIN_DECAY=.62;
+// what each remain pulls toward when brewed: its own kinds of vial are common, the three marks' vials (blood, fungus, web) are very rare
+const THORN_REMAIN_BREW=Object.freeze({
+ '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,blood:.12,fungus:.12,web:.12},
+ '포자 줄기':{rot:8,thorn:3,honey:1.5,fungus:.3,blood:.1,web:.1},
+ '나방 가루':{shell:6,honey:4,thorn:2,web:.3,blood:.1,fungus:.1},
+ '말벌 침':{honey:10,thorn:3,shell:2,blood:.3,fungus:.1,web:.1},
+ '개미 턱':{rot:6,shell:5,thorn:3,fungus:.15,blood:.1,web:.1},
+ '허물 조각':{shell:10,rot:2,honey:2,web:.25,blood:.1,fungus:.1}});
 function thornCauldronAt(x,y){const T=state?.branchContext105?.id==='thorn'?state.branchTerrain105?.thorn105:null;return T?.cauldrons?.[k(x,y)]||null}
+// each remain that has already come out makes the next of its kind less likely, and no more than a few of a kind come out in a whole run
 function thornRemainDrop(mon){
- const name=THORN_REMAIN_OF[mon.name];if(!name||mon.combatFixture54)return;
- if(state.branchContext105?.id!=='thorn')return;
- if(mon.name!=='큰사마귀'&&globalThis.__MANRU_RANDOM57__()>=.24)return;
- const proto=itemPrototype(name);if(!proto)return;const n=mon.name==='큰사마귀'?3:1;
+ const name=THORN_REMAIN_OF[mon.name];if(!name||mon.combatFixture54||state.branchContext105?.id!=='thorn')return;
+ const got=thornRun().remains||(thornRun().remains={}),have=got[name]||0;if(have>=THORN_REMAIN_CAP)return;
+ const boss=mon.name==='큰사마귀';if(!boss&&globalThis.__MANRU_RANDOM57__()>=THORN_REMAIN_BASE*Math.pow(THORN_REMAIN_DECAY,have))return;
+ const proto=itemPrototype(name);if(!proto)return;const n=boss?Math.min(2,THORN_REMAIN_CAP-have):1;got[name]=have+n;
  PlacementService.placeItem({...clone(proto),count:n},{x:mon.x,y:mon.y},{requireReachable:false});floatText(mon.x,mon.y,name,'#d8c89a',9)}
-// what the pot gives: the remains pull toward their own potion; most of what comes out is a vial of the forest, the rest an ordinary one
+// what the pot gives: most of what comes out is a vial of the forest, the rest an ordinary one
 const THORN_POTION_OF=Object.freeze({blood:'thorn_blood',fungus:'thorn_fungus',web:'thorn_web',thorn:'thorn_thorn',rot:'thorn_rot',honey:'thorn_honey',shell:'thorn_shell'});
 function thornBrew(sel){
- const weights={};for(const v of sel){const t=v.item.thornRemain105;if(t)weights[t]=(weights[t]||0)+1}
+ const weights={};for(const v of sel){const d=THORN_REMAIN_BREW[v.item.name];if(d)for(const[t,w]of Object.entries(d))weights[t]=(weights[t]||0)+w}
  const themes=Object.keys(weights),rnd=globalThis.__MANRU_RANDOM57__;let potion=null;
- if(themes.length&&rnd()<.72){let r=rnd()*themes.reduce((a,t)=>a+weights[t]+.6,0);let pick=themes[0];for(const t of themes){if((r-=weights[t]+.6)<0){pick=t;break}}potion=THORN_POTION_OF[pick]}
+ if(themes.length&&rnd()<.72){let r=rnd()*themes.reduce((a,t)=>a+weights[t],0);let pick=themes[0];for(const t of themes){if((r-=weights[t])<0){pick=t;break}}potion=THORN_POTION_OF[pick]}
  else{const pool=['heal_small','heal_small','heal_medium','cleanse','focus','makgeolli','smoke'];potion=pool[Math.floor(rnd()*pool.length)]}
  const def=(window.MANRU_POTIONS||[]).find(q=>q.potionKind===potion)||(window.MANRU_POTIONS||[]).find(q=>q.potionKind==='heal_small');
  return{...clone(def),count:1}}

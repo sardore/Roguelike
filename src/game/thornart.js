@@ -489,45 +489,34 @@ function drawThornForest(b){
  X.globalAlpha=1;X.restore();
 }
 
-// ---- the forest's own vials: seven bottle shapes, each with its own ornament (see THORN_APPEARANCES in items.js)
+// ---- the forest's own vials: the ordinary potion bottle (same neck, body and gloss), but the liquid inside is murky and carries a pattern of its own
 const THORN_BOTTLES=new Map();
+function thornMurk(hex,amount){if(hex.length===4)hex='#'+hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3];const n=v=>parseInt(hex.slice(v,v+2),16),m=[0x5b,0x4c,0x3a],c=[n(1),n(3),n(5)].map((v,i)=>Math.round(v*(1-amount)+m[i]*amount));return'rgb('+c.join(',')+')'}
 function thornBottleCanvas(design,color,glass){
  const key=design+color;if(THORN_BOTTLES.has(key))return THORN_BOTTLES.get(key);
- const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d'),ink='#17110e';
- const poly=(pts,fill,stroke=ink)=>{q.beginPath();pts.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();if(fill){q.fillStyle=fill;q.fill()}if(stroke){q.strokeStyle=stroke;q.lineWidth=1.2;q.lineJoin='round';q.stroke()}};
- const ell=(x,y,rx,ry,fill,stroke=null)=>{q.beginPath();q.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(fill){q.fillStyle=fill;q.fill()}if(stroke){q.strokeStyle=stroke;q.lineWidth=1.2;q.stroke()}};
- const line=(a,b,cc,d,col,w=1)=>{q.strokeStyle=col;q.lineWidth=w;q.lineCap='round';q.beginPath();q.moveTo(a,b);q.lineTo(cc,d);q.stroke()};
- const flask=(cx,cy,rx,ry,neckW,neckTop)=>{ // glass body with the liquid inside it and a gloss
-  poly([[cx-neckW,neckTop],[cx+neckW,neckTop],[cx+neckW,cy-ry+1],[cx-neckW,cy-ry+1]],glass);
-  ell(cx,cy,rx+1,ry+1,ink);ell(cx,cy,rx,ry,glass);ell(cx,cy+1.2,rx-1.6,ry-2,color);
-  q.fillStyle='rgba(255,255,255,.5)';q.fillRect(cx-rx+2.2,cy-ry+3.5,1.4,ry-2);
-  poly([[cx-neckW,neckTop],[cx+neckW,neckTop],[cx+neckW,cy-ry+2],[cx-neckW,cy-ry+2]],null)};
- ell(16,29.6,8,1.6,'rgba(0,0,0,.28)');
- if(design==='ring'){flask(16,21,8,7.4,2.6,9);poly([[13,9],[19,9],[18.4,5],[13.6,5]],'#3a2a20');
-  for(let i=0;i<6;i++){const a=i*Math.PI/3,x=16+Math.cos(a)*4.6,y=13+Math.sin(a)*1.9;poly([[x-1.1,y+Math.sin(a)*.0+.8],[x+Math.cos(a)*2.6,y+Math.sin(a)*2.2+(i<3?1.2:-1.2)],[x+1.1,y-.8]],'#2a1838','#0c0610')}
-  q.strokeStyle='#2a1838';q.lineWidth=1.8;q.beginPath();q.ellipse(16,13,4.6,1.9,0,0,Math.PI*2);q.stroke()}
- else if(design==='cap'){flask(16,20.5,6.4,8.4,2.4,10);ell(16,8.2,6.8,4.2,'#2a8a78',ink);ell(16,7.4,5.8,3,'#38b8a0');for(const[x,y,r]of[[12.6,7,1.1],[16.4,5.6,1.3],[19.4,8,1]])ell(x,y,r,r,'#eafff6');
-  q.fillStyle='#e6f2e8';q.fillRect(14.6,10.5,2.8,2)}
- else if(design==='web'){flask(16,22,9,6.6,2.8,11);ell(16,9.6,3,3,'#f4f0ff',ink);
-  for(let i=0;i<6;i++){const a=i*Math.PI/3+.2;line(16,22,16+Math.cos(a)*8.4,22+Math.sin(a)*5.8,'rgba(255,255,255,.85)',.7)}
-  for(const f of[.4,.7,1]){q.strokeStyle='rgba(255,255,255,.8)';q.lineWidth=.7;q.beginPath();for(let i=0;i<=6;i++){const a=i*Math.PI/3+.2,x=16+Math.cos(a)*8.4*f,y=22+Math.sin(a)*5.8*f;i?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}
-  line(13.6,11,12,15,'rgba(255,255,255,.8)',.7);line(18.4,11,20,15,'rgba(255,255,255,.8)',.7)}
- else if(design==='moss'){flask(16,21,7.8,7.4,2.6,9);poly([[13,9],[19,9],[18.6,5.6],[13.4,5.6]],'#4a3a22');
-  q.strokeStyle='#241a10';q.lineWidth=.9;q.beginPath();q.moveTo(11.5,17);q.lineTo(14,20);q.lineTo(12.4,23.4);q.lineTo(15.2,26);q.stroke();q.beginPath();q.moveTo(20.4,15.5);q.lineTo(18.4,19);q.lineTo(20.8,22);q.stroke();
-  ell(12.6,14.6,3,1.8,'#5a8a3a');ell(19.6,13.4,2.4,1.5,'#6a9a44');ell(16,10.4,2.6,1.2,'#5a8a3a');
-  ell(22.6,27.6,1,1.5,color);ell(22.6,29,.7,.7,color)}
- else if(design==='comb'){flask(16,21,8,7.4,2.6,9);poly([[13,9],[19,9],[18.6,5.6],[13.4,5.6]],'#6a4a22');ell(19,6.4,1.5,2,'#e0a838');
-  q.strokeStyle='rgba(120,70,10,.65)';q.lineWidth=.9;for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11.6+cc*4.4+(r%2)*2.2,y=17+r*4;q.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;const px=x+Math.cos(a)*2,py=y+Math.sin(a)*2;i?q.lineTo(px,py):q.moveTo(px,py)}q.closePath();q.stroke()}}
- else if(design==='husk'){flask(16,21,7.4,7.8,2.6,9);ell(16,8.4,3,2.6,'#cbb98f',ink);ell(14.8,8,.9,.9,'#17110e');ell(17.4,8,.9,.9,'#17110e');
-  for(const y of[16,19.4,22.8,26]){q.strokeStyle='rgba(120,100,60,.6)';q.lineWidth=.8;q.beginPath();q.moveTo(9.4,y);q.quadraticCurveTo(16,y+1.8,22.6,y);q.stroke()}
-  line(16,14,16,27.6,'rgba(120,100,60,.55)',.8)}
- else{ // drop
-  poly([[16,3],[21.6,15],[23.4,20.5],[20.4,26.2],[16,28],[11.6,26.2],[8.6,20.5],[10.4,15]],ink);poly([[16,4.6],[20.6,15.4],[22,20.4],[19.6,25.2],[16,26.6],[12.4,25.2],[10,20.4],[11.4,15.4]],glass,null);
-  poly([[16,9],[19.8,16.4],[21,20.6],[18.8,24.4],[16,25.4],[13.2,24.4],[11,20.6],[12.2,16.4]],color,null);q.fillStyle='rgba(255,255,255,.5)';q.fillRect(12.4,13,1.4,6);
-  ell(16,2.2,1.3,1.5,color,ink);ell(24.4,26.6,1.2,1.6,color)}
+ const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d'),murk=thornMurk(color,.58),deep=thornMurk(color,.8),pale='rgba(255,246,222,.55)';
+ const poly=(pts,fill,stroke,w=1)=>{q.beginPath();pts.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();if(fill){q.fillStyle=fill;q.fill()}if(stroke){q.strokeStyle=stroke;q.lineWidth=w;q.lineJoin='round';q.stroke()}};
+ const body=[[9.2,8],[22.8,8],[24.3,14],[23.1,29],[8.9,29],[7.7,14]];
+ q.fillStyle='rgba(0,0,0,.35)';q.fillRect(9,29,14,2);
+ // neck, then the glass and the murky liquid, clipped to the ordinary bottle outline
+ q.fillStyle='#bba782';q.fillRect(11,3,10,7);q.fillStyle='#573923';q.fillRect(12.4,3,7.2,6.6);
+ q.save();poly(body,glass,null);q.clip();
+ const g=q.createLinearGradient(0,8,0,29);g.addColorStop(0,'rgba(255,255,255,.17)');g.addColorStop(.2,'rgba(255,255,255,.17)');g.addColorStop(.21,murk);g.addColorStop(1,deep);q.fillStyle=g;q.fillRect(0,8,32,22);
+ q.fillStyle='rgba(40,30,20,.34)';q.fillRect(0,12.6,32,18);
+ // the pattern lives inside the liquid
+ q.strokeStyle=pale;q.fillStyle=pale;q.lineWidth=.9;q.lineCap='round';
+ if(design==='ring'){for(let i=0;i<5;i++){const x=10+i*3,y=i%2?15:12;poly([[x-1.6,y+6],[x,y],[x+1.6,y+6]],'rgba(20,10,30,.55)','rgba(255,246,222,.55)',.7)}q.beginPath();q.moveTo(9.5,24);q.quadraticCurveTo(16,21,22.5,24);q.stroke()}
+ else if(design==='cap'){q.beginPath();q.ellipse(16,18,6,3.6,0,Math.PI,0);q.closePath();q.fillStyle='rgba(235,255,246,.5)';q.fill();q.fillRect(15,18,2,6);for(const[x,y]of[[13.4,16.6],[16.6,15.2],[18.6,17.4]]){q.fillStyle='rgba(60,90,80,.7)';q.beginPath();q.arc(x,y,.9,0,6.3);q.fill()}}
+ else if(design==='web'){for(let i=0;i<6;i++){const a=i*Math.PI/3+.2;q.beginPath();q.moveTo(16,21);q.lineTo(16+Math.cos(a)*7.4,21+Math.sin(a)*7.4);q.stroke()}for(const f of[.45,.8]){q.beginPath();for(let i=0;i<=6;i++){const a=i*Math.PI/3+.2,x=16+Math.cos(a)*7.4*f,y=21+Math.sin(a)*7.4*f;i?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}}
+ else if(design==='moss'){q.strokeStyle='rgba(30,22,12,.75)';q.beginPath();q.moveTo(11,15);q.lineTo(14,19);q.lineTo(12.4,23);q.lineTo(15.4,27);q.stroke();q.beginPath();q.moveTo(21,14);q.lineTo(18.6,18.6);q.lineTo(20.8,22);q.stroke();for(const[x,y,r]of[[12,25,1.8],[19,25.6,2.2],[16,17,1.3]]){q.fillStyle='rgba(120,170,70,.6)';q.beginPath();q.arc(x,y,r,0,6.3);q.fill()}}
+ else if(design==='comb'){q.strokeStyle='rgba(255,230,160,.6)';for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11+cc*4.8+(r%2)*2.4,y=16+r*4.6;q.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6,px=x+Math.cos(a)*2.1,py=y+Math.sin(a)*2.1;i?q.lineTo(px,py):q.moveTo(px,py)}q.closePath();q.stroke()}}
+ else if(design==='husk'){for(const y of[16,19.4,22.8,26.2]){q.beginPath();q.moveTo(9,y);q.quadraticCurveTo(16,y+2,23,y);q.stroke()}q.beginPath();q.moveTo(16,14);q.lineTo(16,28);q.stroke()}
+ else{poly([[16,14],[19.4,20.4],[16,25.4],[12.6,20.4]],'rgba(150,30,40,.6)','rgba(255,246,222,.55)',.8);for(const[x,y]of[[11,27],[21.5,26],[20,16]]){q.beginPath();q.arc(x,y,.9,0,6.3);q.fill()}}
+ q.restore();
+ // glass rim and gloss, exactly as the ordinary bottle has them
+ poly(body,null,glass,1.6);q.fillStyle='rgba(255,245,219,.30)';q.fillRect(11.2,17,2.6,8.4);
  THORN_BOTTLES.set(key,c);return c;
 }
-
 // one quarter of a great spike slab: big holes in the ground, and when it fires four thick curved blades through the whole slab
 function thornBigSpikeDraw(q,x,y,zone){
  const o=thornBigSpikeOrigin(x,y),ph=thornSpikePhase(o.x,o.y),C=THORN_SPIKE_COL[zone]||THORN_SPIKE_COL[0];
