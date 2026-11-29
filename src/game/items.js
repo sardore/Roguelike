@@ -752,7 +752,8 @@ const esc53=v=>displayText53(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&l
     K.potionMap=K.potionMap||{};K.potionKnown=K.potionKnown||{};K.potionSeen=K.potionSeen||{};K.roomHints=K.roomHints||{};K.talismanHistory=K.talismanHistory||[];K.clueSeen=K.clueSeen||{};
     K.talismanMap=K.talismanMap||{};K.talismanKnown=K.talismanKnown||{};K.talismanSeen=K.talismanSeen||{};K.talismanKnown.identify=true;
     const forest=POTION_LIST.filter(p=>p.thornPotion105);for(const p of forest)if(!THORN_APP_IDS.has(K.potionMap[p.potionKind]))delete K.potionMap[p.potionKind];
-    const usedT0=new Set(Object.values(K.potionMap)),freeF=shuffle(THORN_APPEARANCES.filter(a=>!usedT0.has(a.id)).map(a=>a.id));
+    // the forest vials are shuffled from the run's own seed, never from the shared random stream, so adding or removing a forest potion cannot shift any other roll of a seeded run
+    const usedT0=new Set(Object.values(K.potionMap)),freeF=THORN_APPEARANCES.filter(a=>!usedT0.has(a.id)).map(a=>a.id);{let h=2166136261;for(const ch of String(state.runId984||state.runId||state.seed||'run'))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;const next=()=>{h=Math.imul(h^(h>>>15),2246822519)>>>0;h=Math.imul(h^(h>>>13),3266489917)>>>0;h=(h^(h>>>16))>>>0;return h/4294967296};for(let i=freeF.length-1;i>0;i--){const j=Math.floor(next()*(i+1));[freeF[i],freeF[j]]=[freeF[j],freeF[i]]}}
     for(const p of forest)if(!K.potionMap[p.potionKind])K.potionMap[p.potionKind]=freeF.shift();
     const used=new Set(Object.values(K.potionMap)),free=shuffle(APPEARANCES.filter(a=>!used.has(a.id)).map(a=>a.id));
     for(const p of POTION_LIST)if(!p.thornPotion105&&!K.potionMap[p.potionKind])K.potionMap[p.potionKind]=free.shift()||APPEARANCES[Object.keys(K.potionMap).length%APPEARANCES.length].id;
