@@ -38,7 +38,6 @@ function entityDistanceAt(entity,x,y,target){if(!entity||!target||![x,y,target.x
 function ordinaryEnemyWeight(def){if(state.branchContext105||state.artifactDungeon46)return 1;if(Number.isFinite(def.spawnWeightByFloor?.[state.floor]))return Math.max(0,def.spawnWeightByFloor[state.floor]);if(Number.isFinite(def.spawnWeight))return Math.max(0,def.spawnWeight);return state.floor===1&&def.name==='시종'?.65:def.name==='객잔 경비병'?.6:1}
 function ordinaryEnemyPick(defs){let roll=globalThis.__MANRU_RANDOM57__()*defs.reduce((n,d)=>n+ordinaryEnemyWeight(d),0);for(const d of defs){roll-=ordinaryEnemyWeight(d);if(roll<0)return d;}return defs.at(-1)}
 function scaledMonster(def,combatFloor=branchCombatFloor(),opts={}){
-  if(def.scaleFloor105)combatFloor=def.scaleFloor105; // some kinds are specced as though met on a given floor, wherever they turn up
   // Fixed-stat species retain V18 stats, including summons; preview only skips loot creation.
   const within=(combatFloor-1)%5,depth=combatFloor>=6?Math.floor((combatFloor-6)/5)+1:0,scale=(1+within*.045)*(depth?1.25+depth*.075:1),atkScale=(1+within*.025)*(depth?1.15+depth*.05:1),defBonus=depth?Math.ceil(depth*.75):0,fixed=!!(def.fixedStats57||(def.boss&&(opts.debugBattle??state?.debugBattle57)));
   const hp=fixed||def.fixedHp?def.hp:Math.round(def.hp*scale);
