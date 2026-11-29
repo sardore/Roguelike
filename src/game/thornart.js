@@ -548,3 +548,16 @@ function thornEarthWall(q,x,y,cw){
  if(!cw(-1,0)){q.fillStyle='#0c0704';q.fillRect(0,0,3,32)}
  if(!cw(1,0)){q.fillStyle='#0c0704';q.fillRect(29,0,3,32)}
 }
+
+// the thorn cloak's burst: for a moment great blades stand up across the 3x3 round the wearer
+function drawThornBursts(){
+ const list=FX.thornBursts;if(!state||!list?.length)return;
+ const now=performance.now(),cam=globalThis.__MANRU_CAMERA_PROJECTION12__.current(),z=TILE*cam.zoom,LIFE=720;
+ X.save();X.imageSmoothingEnabled=false;
+ for(const b of list){const age=now-b.start;if(age<0||age>LIFE)continue;const t=age/LIFE,rise=Math.min(1,t/.18),fade=t>.62?1-(t-.62)/.38:1;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const cx=cam.x+(b.x+dx)*z+z/2,cy=cam.y+(b.y+dy)*z+z/2;
+   X.save();X.translate(cx,cy+z*.34);X.scale(z/32,z/32);X.globalAlpha=Math.max(0,fade);
+   X.fillStyle='rgba(2,1,4,.6)';X.beginPath();X.ellipse(0,0,7,3,0,0,6.283);X.fill();
+   const h=(15+((b.x+dx)*7+(b.y+dy)*13)%5)*rise;for(const[sx,hh,w]of[[-3.4,.7,1.8],[3.4,.62,1.7],[0,1,2.6]])thornSpike(X,sx,1,sx+(sx?sx*.25:0),-h*hh,w,sx?'#8f6fc0':'#ecdcff');
+   X.fillStyle='rgba(255,255,255,.35)';X.fillRect(-.5,-h*.7,1,h*.5);X.restore()}}
+ X.restore();FX.thornBursts=list.filter(b=>now-b.start<LIFE)}

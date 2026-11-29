@@ -56,7 +56,7 @@ function thornFieldAt(wx,wy,seed){
 function thornVaultTransform(rows,rot,mir){let g=rows.map(r=>[...r]);if(mir)g=g.map(r=>r.reverse());for(let i=0;i<rot;i++){const h=g.length,w=g[0].length;g=Array.from({length:w},(_,x)=>Array.from({length:h},(_,y)=>g[h-1-y][x]))}return g}
 // what the great halls hold depends on the way travelled and on whether the player still has a mark at all
 function thornRewardKey(){const p=state.player;return thornRun().dir+':'+([...(p.inventory||[]),p.relic].some(i=>i?.thornTheme105)?1:0)}
-function thornRun(){const w=state.branchWorld105||(state.branchWorld105={version:1,pages:{}});return w.thornRun||(w.thornRun={n:0,bigs:0,miss:0,dir:'down',theme:'',seed:0})}
+function thornRun(){const w=state.branchWorld105||(state.branchWorld105={version:1,pages:{}});return w.thornRun||(w.thornRun={n:0,bigs:0,miss:0,gen:0,dir:'down',theme:'',seed:0})}
 function thornKey(key,dx,dy){const[x,y]=key.split(',').map(Number);return(x+dx)+','+(y+dy)}
 function thornShiftObj(o,dx,dy,keys){const r={...o};for(const f of keys)if(Number.isFinite(r[f]))r[f]+=f[0]==='y'||f==='cy'?dy:dx;return r}
 function thornCapturePatch(){
@@ -130,6 +130,22 @@ const THORN_REMAIN_BREW=Object.freeze({
  '말벌 침':{honey:10,thorn:3,shell:2,glow:1.5,mud:.6,blood:.15,fungus:.05,web:.05},
  '개미 턱':{rot:6,shell:5,thorn:3,mud:3,glow:.5,fungus:.08,blood:.05,web:.05},
  '허물 조각':{shell:10,rot:2,honey:2,glow:2,mud:.8,web:.12,blood:.05,fungus:.05}});
+// the thorn cloak: now and then, when its wearer is struck, great thorns stand up across the 3x3 round them and stab everything there but the wearer
+function thornCloakHit(source){
+ const p=state.player,rule=p.cloak?.thornCloak105;if(!rule||state.thornCloakTurn105===state.turn)return;
+ if(globalThis.__MANRU_RANDOM57__()>=rule.chance)return;state.thornCloakTurn105=state.turn;
+ (FX.thornBursts||(FX.thornBursts=[])).push({x:p.x,y:p.y,start:performance.now()});FX.shakePower=Math.max(FX.shakePower||0,4);FX.shakeUntil=performance.now()+180;
+ burst(p.x,p.y,'#a58ad8',22,1.1);floatText(p.x,p.y,'가시!','#e6d8ff',12);addLog('망토의 가시가 한꺼번에 솟아올랐다.');
+ const cells=new Set();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)cells.add(k(p.x+dx,p.y+dy));
+ for(const m of state.monsters.slice()){if(m.hp<=0||!entityFootprintCells57(m).some(c=>cells.has(k(c.x,c.y))))continue;
+  const d=damageEntity(m,rule.damage,p,'earth');if(d>0)floatText(m.x,m.y,'-'+d,'#d8c8ff',12);if(m.hp>0)applyCombatStatus(m,'bleed',rule.bleed,1,{source:p});else killMonster(m)}}
+// the great mantis leaves a few foods, wood-spirit talismans and its thorned husk-cloak
+function thornBossDrop(mon){
+ if(mon.name!=='큰사마귀'||state.branchContext105?.id!=='thorn'||mon.combatFixture54||state.debugBattle57)return;
+ const spot={x:mon.x,y:mon.y},give=(name,count)=>{const proto=itemPrototype(name);if(proto)PlacementService.placeItem({...clone(proto),count},spot,{requireReachable:false,preferEmpty:false})};
+ give('주먹밥',2);give('말린 육포',2);give('식어버린 국밥',1);give('엽전 엿',2);give('목령부적',3);
+ const cloak=CLOAKS.find(c=>c.name==='가시망토');if(cloak){const it={...clone(cloak),count:1,identified:true};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,spot,{requireReachable:false,preferEmpty:false})}
+ addLog('큰사마귀가 쓰러지며 가시 돋친 외피와 먹을 것을 남겼다.')}
 function thornCauldronAt(x,y){const T=state?.branchContext105?.id==='thorn'?state.branchTerrain105?.thorn105:null;return T?.cauldrons?.[k(x,y)]||null}
 // each remain that has already come out makes the next of its kind less likely, and no more than a few of a kind come out in a whole run
 function thornRemainDrop(mon){
@@ -205,7 +221,7 @@ function buildThornwood(level){
 
  const PATCH=L2?globalThis.__THORN_PATCH105__:null,CX=W>>1,CY=H>>1,run=L2?thornRun():null;
  let fz=null;const openings=[],inFz=(x,y)=>!!fz&&x>=fz.x0&&x<=fz.x1&&y>=fz.y0&&y<=fz.y1;
- if(L2){if(!run.seed)run.seed=ri(1,99999);T.ox=PATCH?PATCH.ox-PATCH.shift.dx:0;T.oy=PATCH?PATCH.oy-PATCH.shift.dy:0;T.zoneSeed=run.seed;const rt=state.player.relic?.thornTheme105||'';if(run.theme!==rt){run.theme=rt;run.n=0}else run.n++}
+ if(L2){if(!run.seed)run.seed=ri(1,99999);T.ox=PATCH?PATCH.ox-PATCH.shift.dx:0;T.oy=PATCH?PATCH.oy-PATCH.shift.dy:0;T.zoneSeed=run.seed;const rt=state.player.relic?.thornTheme105||'';if(run.theme!==rt){run.theme=rt;run.n=0}else run.n++;if(PATCH)run.gen=(run.gen||0)+1}
  // which theme this stretch of forest leans to: the worn mark pulls its own theme in, more strongly every time the forest is rebuilt
  const regionZone=(()=>{if(!L2)return 0;if(!PATCH)return run.dir==='up'?3:4;const z=THORN_ZONE_OF_THEME[run.theme]??4;if(run.n>=5)return z;const w=[[0,5],[z,Math.min(14,3+2*run.n)]];let r=rnd()*(5+w[1][1]);for(const[zz,ww]of w){if((r-=ww)<0)return zz}return 0})();
  const ovl=terrainLayerCatalog58().overlays;
@@ -331,9 +347,9 @@ function buildThornwood(level){
   return true};
  if(L2){let placedAny=false;
   // several great halls per stretch of forest: on a fresh forest three (two of the worn mark's own theme), after a rebuild two, and the mark's theme is nearly certain
-  const rounds=!PATCH?3:2;
-  for(let rep=0;rep<rounds;rep++){const want=!PATCH||rnd()<Math.min(.97,.7+.25*run.miss);if(!want)continue;
-   const grand=run.bigs%3===2,own=!PATCH?(rep<2):rnd()<.8,th=!PATCH?(own?(run.dir==='up'?3:4):0):run.theme?(own?THORN_ZONE_OF_THEME[run.theme]:0):(own?4:0),gaps=[];
+  const upWay=run.dir==='up',rounds=upWay?(!PATCH?6:4):(!PATCH?3:2); // coming back up from floor 3 the halls come much faster
+  for(let rep=0;rep<rounds;rep++){const want=!PATCH||upWay||rnd()<Math.min(.97,.7+.25*run.miss);if(!want)continue;
+   const grand=run.bigs%3===2,own=!PATCH?(rep<(upWay?4:2)):rnd()<(upWay?.92:.8),th=!PATCH?(own?(run.dir==='up'?3:4):0):run.theme?(own?THORN_ZONE_OF_THEME[run.theme]:0):(own?4:0),gaps=[];
    for(let n=0;n<700;n++)gaps.push([ri(14,W-15),ri(14,H-15)]);
    let placed=false;for(let i=0;i<gaps.length&&!placed;i++)placed=buildBig(gaps[i][0],gaps[i][1],th,grand&&i<250,i>=350);if(placed)placedAny=true}
   run.miss=placedAny?0:run.miss+1}
@@ -598,7 +614,9 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  for(const p of bonus){if(reach.has(k(p.x,p.y))&&m[p.y][p.x]===TT.FLOOR)dropFloorLoot(p)}
  for(const p of islandLoot)if(m[p.y][p.x]===TT.FLOOR){if(rnd()<.7)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
  const open=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(p=>m[p.y][p.x]===TT.FLOOR&&!T.bridges[k(p.x,p.y)]&&reach.has(k(p.x,p.y))&&!portalNear(p));
- const spawn=(name,p)=>{const mon=spawnNamed(name,p,{placementMode:'exact',provenance:'subbranch-random-v3'});if(mon)mon.branch105='thorn';return mon};
+ // floor 2 never runs out of creatures, so each rebuilt stretch of forest is worth exponentially less (xp and drops; the remains are not touched)
+ const yieldF=L2&&(run.gen||0)>0?Math.pow(.6,run.gen):1;
+ const spawn=(name,p)=>{const mon=spawnNamed(name,p,{placementMode:'exact',provenance:'subbranch-random-v3'});if(mon){mon.branch105='thorn';if(yieldF<1){mon.thornYield105=yieldF;mon.xp=Math.round((mon.xp||0)*yieldF);mon.rewardPolicy57={xp:yieldF>=.04,drops:rnd()<yieldF,kills:true}}}return mon};
  if(!L2){
   if(level===3){ // each stretch draws its own creatures; none are set in the great chamber itself
    const SPL=THORN3_SPLIT,away=open.filter(q=>Math.hypot(q.x-down.x,q.y-down.y)>14),lower=away.filter(q=>q.y>=SPL+2),upper=away.filter(q=>q.y<SPL);

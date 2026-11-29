@@ -162,6 +162,7 @@ const ARMORS=[
   {type:'armor',name:'총사령관 황금갑',tier:5,rarity:'sealed',def:12,eva:-2,will:1,resist:{holy:1,fire:1},desc:'정부 최고위 무관에게만 하사되는 황금 비늘 갑옷이다. 본래 방어력이 가장 높아 강화부적의 효과도 크다.'}
 ];
 const CLOAKS=[
+  {type:'cloak',name:'가시망토',tier:4,rarity:'sealed',vaultOnly:true,bleedImmune:true,thornCloak105:{chance:.3,damage:9,bleed:4},desc:'큰사마귀의 가시 돋친 외피로 지은 망토. 출혈에 걸리지 않는다. 맞을 때 가끔 자기 주변 3×3에 굵은 가시가 한꺼번에 솟아올라, 입은 사람을 뺀 모든 것을 찌르고 피를 흘리게 한다.'},
   {type:'cloak',name:'질긴 가죽망토',tier:1,rarity:'common',staggerResist:.30,desc:'피격 시 30% 확률로 밀치기·속박·둔화를 버텨 자세가 흐트러지지 않습니다.'},
   {type:'cloak',name:'바람막이망토',tier:1,rarity:'common',focusRegen:1.35,desc:'기본 기력 자연회복에 약 35%의 추가 회복을 누적합니다.'},
   {type:'cloak',name:'여행자망토',tier:1,rarity:'common',eatSpeed:1.35,desc:'음식 사용 행동비용을 약 26% 줄여 전투 중 보급이 훨씬 안전해집니다.'},
