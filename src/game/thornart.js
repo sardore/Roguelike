@@ -561,3 +561,22 @@ function drawThornBursts(){
    const h=(15+((b.x+dx)*7+(b.y+dy)*13)%5)*rise;for(const[sx,hh,w]of[[-3.4,.7,1.8],[3.4,.62,1.7],[0,1,2.6]])thornSpike(X,sx,1,sx+(sx?sx*.25:0),-h*hh,w,sx?'#8f6fc0':'#ecdcff');
    X.fillStyle='rgba(255,255,255,.35)';X.fillRect(-.5,-h*.7,1,h*.5);X.restore()}}
  X.restore();FX.thornBursts=list.filter(b=>now-b.start<LIFE)}
+
+// bramble clumps and moss stains the forest leaves round its door on the main floor (drawn once per variant)
+const THORN_EDGE_CACHE=new Map();
+function drawThornEdgeDecor(e,dx,dy){
+ const key=(e.v|0)+(e.moss?'m':'');let c=THORN_EDGE_CACHE.get(key);
+ if(!c){
+  c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d'),R=(i,n)=>hash2(e.v*17+i,e.v*13+n,977);
+  if(e.moss){q.fillStyle='rgba(32,52,34,.55)';q.beginPath();q.ellipse(16+R(1,2)*6-3,19+R(3,4)*6-3,11,7,R(5,6),0,Math.PI*2);q.fill();q.fillStyle='rgba(63,122,74,.35)';q.beginPath();q.ellipse(14+R(7,8)*6,17+R(9,1)*5,6,3.5,R(2,3),0,Math.PI*2);q.fill()}
+  const cx=12+R(4,5)*9,cy=24+R(6,7)*3;
+  for(let i=0;i<4;i++){const a=-Math.PI/2+(i-1.5)*.55+(R(i,9)-.5)*.4,len=9+R(i,3)*8,x1=cx+Math.cos(a)*len,y1=cy+Math.sin(a)*len;
+   q.strokeStyle='#1e1228';q.lineWidth=2.4;q.beginPath();q.moveTo(cx,cy);q.quadraticCurveTo((cx+x1)/2+(R(i,5)-.5)*6,(cy+y1)/2,x1,y1);q.stroke();
+   q.strokeStyle='#4a2f6e';q.lineWidth=1.2;q.beginPath();q.moveTo(cx,cy);q.quadraticCurveTo((cx+x1)/2+(R(i,5)-.5)*6,(cy+y1)/2,x1,y1);q.stroke();
+   for(let t=1;t<=3;t++){const f=t/4,px=cx+(x1-cx)*f,py=cy+(y1-cy)*f,side=t%2?1:-1;thornSpike(q,px,py,px+side*3.2,py-2.4,.9,'#cbb9e0')}
+   thornSpike(q,x1,y1,x1+Math.cos(a)*3,y1+Math.sin(a)*3,.9,'#e4d6f4')}
+  q.fillStyle='#2f5a3a';for(let i=0;i<3;i++){q.beginPath();q.ellipse(cx-4+i*4,cy+1+R(i,2)*2,2.6,1.4,R(i,4)-.5,0,Math.PI*2);q.fill()}
+  THORN_EDGE_CACHE.set(key,c);
+ }
+ X.drawImage(c,dx,dy);
+}
