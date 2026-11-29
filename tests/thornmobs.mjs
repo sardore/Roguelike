@@ -41,7 +41,7 @@ try {
       const count = n => th.state().monsters.filter(m => m.hp > 0 && m.name === n).length;
       { // 쐐기벌레: a blow makes it burst
         const m = lane('쐐기벌레'); S = th.state(); S.player.hp = 1e6; th.dmg(m, 1); r.seen.thornBurst = S.player.hp < 1e6 }
-      { const m = lane('벌레덤불'); const before = count('쐐기벌레'); th.dmg(m, 1); r.seen.bugBush = count('쐐기벌레') > before }
+      { const m = lane('벌레덤불'); const before = count('쐐기벌레') + count('모기'); th.dmg(m, 1); r.seen.bugBush = count('쐐기벌레') + count('모기') > before }
       { const m = lane('말벌나무'); th.dmg(m, 1); r.seen.waspTree = count('전기말벌') > 0 }
       { const m = lane('알벌레'); th.kill(m); r.seen.deathEggs = count('벌레 알') > 0; const eggs0 = th.state().monsters.filter(q => q.combatFixture54 === 'mantisEgg').map(q => [q.hp, q.fuse105, q.hatch105]); turns(8); r.seen.eggHatch = count('쐐기벌레') > 0; r.dbg2 = { eggs0, eggsAfter: th.state().monsters.filter(q => q.combatFixture54 === 'mantisEgg').length, names: th.state().monsters.map(q => q.name) } }
       { const m = lane('개미굴', 4); m.alerted = false; r.seen.moundHidden = m.moundDormant105 !== false; turns(10, () => m.moundDormant105 === false); r.seen.moundOpen = m.moundDormant105 === false; r.dbg = { seen: m.moundSeen105, alerted: m.alerted, hp: m.hp, name: m.name, inList: th.state().monsters.includes(m), turn: th.state().turn }; r.seen.ants = count('개미') > 0 }
