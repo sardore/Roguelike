@@ -27,7 +27,7 @@ function thornZoneAt(x,y,T){
 }
 // ---- floor 2: an endless-looking forest. Far from the middle the world is silently rebuilt around the player: the patch of forest in view
 //      is copied to the centre of a freshly generated map, so nothing visible changes while everything beyond it does.
-const THORN_ZONE_OF_THEME={blood:4,fungus:2,web:3};
+const THORN_ZONE_OF_THEME={blood:4,fungus:2,web:3,thorn:0,rot:1},THORN_THEME_OF_ZONE={4:'blood',2:'fungus',3:'web',0:'thorn',1:'rot'};
 const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall'||sf==='thornPave'||sf==='thornSpike'||sf==='hallSpike'||sf==='hallInlay'||sf==='earthWall'||String(sf).startsWith('bigSpike');
 // ---- the field (floor 2): a procedural world sampled at (x,y)+offset, after the Abyss of Dungeon Crawl: a Voronoi net of cells whose borders are the
 //      trails (so every trail joins another and nothing is sealed), each cell its own kind of ground, and rivers that run along the edges of a larger net.
@@ -54,6 +54,8 @@ function thornFieldAt(wx,wy,seed){
  if(B.f2-B.f1<3.2&&thornHash(Math.min(B.id,B.id2),Math.max(B.id,B.id2),seed+33)%4===0)kind=kind===1?4:3;
  return{k:kind,c,pv:pave&&kind===1}}
 function thornVaultTransform(rows,rot,mir){let g=rows.map(r=>[...r]);if(mir)g=g.map(r=>r.reverse());for(let i=0;i<rot;i++){const h=g.length,w=g[0].length;g=Array.from({length:w},(_,x)=>Array.from({length:h},(_,y)=>g[h-1-y][x]))}return g}
+// what the great halls hold depends on the way travelled and on whether the player still has a mark at all
+function thornRewardKey(){const p=state.player;return thornRun().dir+':'+([...(p.inventory||[]),p.relic].some(i=>i?.thornTheme105)?1:0)}
 function thornRun(){const w=state.branchWorld105||(state.branchWorld105={version:1,pages:{}});return w.thornRun||(w.thornRun={n:0,bigs:0,miss:0,dir:'down',theme:'',seed:0})}
 function thornKey(key,dx,dy){const[x,y]=key.split(',').map(Number);return(x+dx)+','+(y+dy)}
 function thornShiftObj(o,dx,dy,keys){const r={...o};for(const f of keys)if(Number.isFinite(r[f]))r[f]+=f[0]==='y'||f==='cy'?dy:dx;return r}
@@ -76,14 +78,14 @@ function thornCapturePatch(){
 }
 function thornRestorePatch(patch){
  const{dx,dy}=patch.shift;for(const mon of patch.monsters){mon.x+=dx;mon.y+=dy;if(Number.isFinite(mon.homeX))mon.homeX+=dx;if(Number.isFinite(mon.homeY))mon.homeY+=dy;OccupancyService.addMonster(mon)}
- for(const it of patch.items){it.x+=dx;it.y+=dy;if(it.thornRewardFor105&&!(state.branchTerrain105.thorn105.bigs.some(b=>b.id===it.thornRewardFor105&&b.dirGiven===thornRun().dir)))continue;state.items.push(it)}
+ for(const it of patch.items){it.x+=dx;it.y+=dy;if(it.thornRewardFor105&&it.thornRewardKey105!==thornRewardKey())continue;state.items.push(it)}
  for(const key of patch.seen)state.seen.add(thornKey(key,dx,dy));
 }
 function thornRecenter(force=false){
  const b=state?.branchContext105;if(!b||b.id!=='thorn'||b.level!==2||state.dead||state.victory||state.generationInProgress57)return false;
  const T=state.branchTerrain105?.thorn105,p=state.player;if(!T)return false;
  const far=Math.max(Math.abs(p.x-(THORN_W>>1)),Math.abs(p.y-(THORN_H>>1)))>=34;
- if(!force&&(!far||state.floorTurn-(T.lastRecenter||-99)<12))return false;
+ const keyChanged=!!T.rewardKey&&T.rewardKey!==thornRewardKey();if(!force&&((!far&&!keyChanged)||state.floorTurn-(T.lastRecenter||-99)<12))return false;
  const patch=thornCapturePatch(),transaction=captureGenerationSnapshot();
  try{globalThis.__THORN_PATCH105__=patch;buildBranch('thorn',2);thornRestorePatch(patch);
   state.branchTerrain105.thorn105.lastRecenter=state.floorTurn;
@@ -480,14 +482,21 @@ function buildThornwood(level){
   else for(let y=fz.y0;y<=fz.y1;y++)for(let x=fz.x0;x<=fz.x1;x++)zm[y*W+x]=T.start.theme;
   for(const b of T.bigs)if(!b.old)for(let y=b.y-2;y<b.y+b.h+2;y++)for(let x=b.x-2;x<b.x+b.w+2;x++)if(y>0&&x>0&&y<H&&x<W)zm[y*W+x]=b.theme;
   let zs='';for(let i=0;i<zm.length;i+=8192)zs+=String.fromCharCode(...Array.from(zm.subarray(i,i+8192),v=>v+48));T.zoneMap=zs;
-  // what each great hall holds right now: stairs or two vials, set by theme and direction of travel
-  const POT=window.MANRU_POTIONS||[];
-  for(const b of T.bigs){if(b.side||b.dirGiven===run.dir)continue;b.dirGiven=run.dir;const r=b.reward;
+  // what each great hall holds right now: stairs or two vials, set by theme and direction of travel; with no mark left at all, the mark of the hall's own theme instead
+  const POT=window.MANRU_POTIONS||[],rewardKey=PATCH?thornRewardKey():run.dir+':1',hasMark=rewardKey.endsWith(':1'); // a fresh forest hands over its first mark at the start, so its halls count as held
+  T.rewardKey=rewardKey;
+  for(const b of T.bigs){if(b.side||b.dirGiven===rewardKey)continue;b.dirGiven=rewardKey;const r=b.reward;
+   for(let i=state.items.length-1;i>=0;i--)if(state.items[i].thornRewardFor105===b.id)state.items.splice(i,1);
    state.branchPortals105=state.branchPortals105.filter(q=>q.bigId!==b.id);if(m[r.y][r.x]===TT.PORTAL)setTerrainTile58(m,r.x,r.y,TT.FLOOR);
-   const stairs=run.dir==='down'&&b.theme===3?'down':run.dir==='up'&&b.theme===4?'bloodUp':null;
+   const stairs=run.dir==='down'&&b.theme===3?'down':run.dir==='up'&&b.theme===4?'bloodUp':null,tag={thornRewardFor105:b.id,thornRewardKey105:rewardKey};
    if(stairs){setTerrainTile58(m,r.x,r.y,TT.PORTAL);ter.surfaces[k(r.x,r.y)]='hallFloor';state.branchPortals105.push(stairs==='down'?{id:'down',kind:'branch',x:r.x,y:r.y,to:'thorn:3',arrival:'up',label:`${def.name} 3층`,bigId:b.id}:{id:'bloodUp',kind:'branch',x:r.x,y:r.y,to:'thorn:1',arrival:'down',label:`${def.name} 1층으로`,bigId:b.id})}
-   else{const give=run.dir==='down'?(b.theme===4?'fungus':b.theme===2?'web':null):(b.theme===3?'fungus':b.theme===2?'blood':null),def2=give&&POT.find(q=>q.thornPotion105===give);
-    if(def2)PlacementService.placeItem({...clone(def2),count:2,thornRewardFor105:b.id},{x:r.x,y:r.y},{requireReachable:false})}}
+   if(!hasMark){ // a lost mark comes back where the potions would have been, in the hall's own colours, so nobody is shut in for good
+    const markDef=RELICS.find(q=>q.thornTheme105===THORN_THEME_OF_ZONE[b.theme]),spot=stairs?{x:b.cx,y:b.cy}:r;
+    if(markDef){const it={...clone(markDef),count:1,identified:true,...tag};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,spot,{requireReachable:false})}}
+   else if(!stairs){const give=run.dir==='down'?(b.theme===4?'fungus':b.theme===2?'web':null):(b.theme===3?'fungus':b.theme===2?'blood':null),
+     // the thorn and rot halls hand out one of the three marks' vials at random
+     pickGive=give||((b.theme===0||b.theme===1)?(b.randomGive||(b.randomGive=pick(['fungus','web','blood']))):null),def2=pickGive&&POT.find(q=>q.thornPotion105===pickGive);
+    if(def2)PlacementService.placeItem({...clone(def2),count:2,...tag},{x:r.x,y:r.y},{requireReachable:false})}}
  }
  // ---- zone-aware dressing: thorn bushes along the trails (never on the lane that carries the way on), the red ones likelier in the blood zone
  const zoneAt=(x,y)=>thornZoneAt(x,y,T),near4=(x,y,t)=>DIRS4.some(([dx,dy])=>m[y+dy]?.[x+dx]===t);

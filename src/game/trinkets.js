@@ -706,6 +706,19 @@ function drawFixedCharm(id,H){
     q.save();q.translate(24,28);q.rotate(-.35);fp([[-4.6,-14],[4.6,-14],[4.6,14],[-4.6,14]],dark);fp([[-3.6,-13],[3.6,-13],[3.6,13],[-3.6,13]],lg(-4,-13,4,13,['#fff8dc','#f2e2a8']));
     for(const y of[-9,-3,3,9])thin(-2,y,2,y+.6,'#c8362f',1.1);thin(0,-12,0,12,'#c8362f',.9);q.restore();
     stroke(cordHex,1.8,()=>{q.moveTo(16,22);q.quadraticCurveTo(24,25,32,22)});tassel(33,24,8,'#c8362f');break;
+  case'fx_thornmark':{
+    // a plain ring of violet briars round a dim amethyst
+    for(let i=0;i<14;i++){const a=i*Math.PI*2/14+.1,x=24+Math.cos(a)*13,y=25+Math.sin(a)*13,px=-Math.sin(a)*1.7,py=Math.cos(a)*1.7;fp([[x+px,y+py],[24+Math.cos(a)*18.4,25+Math.sin(a)*18.4],[x-px,y-py]],dark);fp([[x+px*.5,y+py*.5],[24+Math.cos(a)*17,25+Math.sin(a)*17],[x-px*.5,y-py*.5]],i%2?'#8a62c0':'#5a3a86')}
+    stroke(dark,4.8,()=>q.arc(24,25,12.6,0,Math.PI*2));stroke('#47306a',3,()=>q.arc(24,25,12.6,0,Math.PI*2));
+    fp([[24,16],[30,25],[24,34],[18,25]],dark);fp([[24,17.6],[28.6,25],[24,32.4],[19.4,25]],lg(18,16,30,34,['#c8a8f0','#7a52b0','#3a2060']));thin(21.6,22,23.4,27,'rgba(255,255,255,.55)',1);
+    thin(24,40,24,46,cordHex,2);break}
+  case'fx_rotmark':{
+    // a mouldering disc spotted with fungus, a dull topaz sunk in the middle, a drip below
+    fe(24,24,17.6,17.6,dark);fe(24,24,16.4,16.4,rg(24,24,16.4,['#8a8a46','#4e4e28','#24241a']));
+    for(const[x,y,r]of[[14,16,3],[33,18,2.4],[17,32,2.6],[32,31,3.2],[24,12,1.8],[11,26,1.6]]){fe(x,y,r+.8,r+.8,dark);fe(x,y,r,r,'#9ab25a');fe(x-r*.25,y-r*.3,r*.45,r*.4,'#d8e8a0')}
+    for(const[x1,y1,x2,y2]of[[18,22,24,27],[30,21,25,26],[24,27,22,33]])thin(x1,y1,x2,y2,'#1c1c10',1);
+    fp([[24,19],[29,24],[24,30],[19,24]],dark);fp([[24,20.4],[27.8,24],[24,28.6],[20.2,24]],lg(19,19,29,30,['#e8c860','#a07a20','#503a10']));
+    fe(24,43,1.8,2.6,'#7a8a3a');thin(24,40,24,41,cordHex,1.6);break}
   case'fx_bloodthorn':{
     // a ring of crossed briars gripping a heart-drop of blood, a thorn at every turn
     for(let i=0;i<18;i++){const a=i*Math.PI*2/18+.15,r0=14,r1=19.5+(i%3===0?3:0),x=24+Math.cos(a)*r0,y=25+Math.sin(a)*r0,px=-Math.sin(a)*1.9,py=Math.cos(a)*1.9;fp([[x+px,y+py],[24+Math.cos(a)*r1,25+Math.sin(a)*r1],[x-px,y-py]],dark);fp([[x+px*.55,y+py*.55],[24+Math.cos(a)*(r1-1.3),25+Math.sin(a)*(r1-1.3)],[x-px*.55,y-py*.55]],i%2?'#8f2a2c':'#5a1a22')}

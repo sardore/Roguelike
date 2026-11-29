@@ -294,6 +294,7 @@ function branchEntrance({required=true}={}){
  return true;
 }
 function branchTransition(portal){
+ if(state?.branchContext105?.id==='thorn'&&state.branchContext105.level===2&&!state.player.relic?.thornTheme105){toast('가시 표식을 끼지 않으면 숲이 길을 열어 주지 않는다.');return false}
  if(!portal||!WorldTransition57.allowed(portal))return false;if(portal.requireWorld105&&!portal.requireWorld105.keys.every(key=>state.branchWorld105?.[portal.requireWorld105.section]?.opened?.[key])){toast(portal.requireWorld105.hint);return false;}if(state.branchContext105?.id==='dojo'){if(!dojoPortalReady(portal))return false;if(portal.kind==='dojo-local')return dojoTraverse(portal);}const transaction=captureGenerationSnapshot();
  try{
  const world=state.branchWorld105||(state.branchWorld105={version:1,pages:{}}),oldKey=branchWorldKey(),carry=branchCarry(),ward={drownUntil:state.hazard1005?.drownUntil||0,voidUntil:state.hazard1005?.voidUntil||0};
