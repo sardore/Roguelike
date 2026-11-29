@@ -25,9 +25,9 @@ try {
       S.player.relic = null; S.player.inventory = S.player.inventory.filter(i => !i.thornTheme105);
       const up = S.branchPortals105.find(p => p.id === 'up'); r.blocked = th.go(up) === false && th.state().branchContext105.level === 2;
       // halls of the thorn and rot themes give one of the marks' vials at random (two of them)
-      S = th.state(); S.player.relic = { ...th.relicOf('web'), count: 1 }; th.run().theme = 'thorn'; th.run().n = 0;
+      S = th.state(); S.player.relic = { ...th.relicOf('thorn'), count: 1 }; th.run().theme = 'thorn'; th.run().n = 0;
       let seenThorn = false, seenRot = false;
-      for (let n = 0; n < 40 && !(seenThorn && seenRot); n++) { th.recenter(true); for (const x of rewards()) { if (x.theme === 0) { seenThorn = true; r.themes[0] = x } if (x.theme === 1) { seenRot = true; r.themes[1] = x } } th.run().theme = n % 2 ? 'thorn' : 'rot' }
+      for (let n = 0; n < 40 && !(seenThorn && seenRot); n++) { th.recenter(true); for (const x of rewards()) { if (x.theme === 0) { seenThorn = true; r.themes[0] = x } if (x.theme === 1) { seenRot = true; r.themes[1] = x } } S = th.state(); S.player.relic = { ...th.relicOf(n % 2 ? 'thorn' : 'rot'), count: 1 } }
       r.seenThorn = seenThorn; r.seenRot = seenRot;
       // lose the mark: the halls hand back the mark of their own theme
       S = th.state(); S.player.relic = null; S.player.inventory = S.player.inventory.filter(i => !i.thornTheme105); th.recenter(true);

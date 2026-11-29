@@ -223,7 +223,8 @@ function buildThornwood(level){
  let fz=null;const openings=[],inFz=(x,y)=>!!fz&&x>=fz.x0&&x<=fz.x1&&y>=fz.y0&&y<=fz.y1;
  if(L2){if(!run.seed)run.seed=ri(1,99999);T.ox=PATCH?PATCH.ox-PATCH.shift.dx:0;T.oy=PATCH?PATCH.oy-PATCH.shift.dy:0;T.zoneSeed=run.seed;const rt=state.player.relic?.thornTheme105||'';if(run.theme!==rt){run.theme=rt;run.n=0}else run.n++;if(PATCH)run.gen=(run.gen||0)+1}
  // which theme this stretch of forest leans to: the worn mark pulls its own theme in, more strongly every time the forest is rebuilt
- const regionZone=(()=>{if(!L2)return 0;if(!PATCH)return run.dir==='up'?3:4;const z=THORN_ZONE_OF_THEME[run.theme]??4;if(run.n>=5)return z;const w=[[0,5],[z,Math.min(14,3+2*run.n)]];let r=rnd()*(5+w[1][1]);for(const[zz,ww]of w){if((r-=ww)<0)return zz}return 0})();
+ // the theme leans harder and harder, but the thorn forest never goes away entirely
+ const regionZone=(()=>{if(!L2)return 0;if(!PATCH)return run.dir==='up'?3:4;const z=THORN_ZONE_OF_THEME[run.theme]??4;const w=[[0,5],[z,Math.min(14,3+2*run.n)]];let r=rnd()*(5+w[1][1]);for(const[zz,ww]of w){if((r-=ww)<0)return zz}return 0})();
  const ovl=terrainLayerCatalog58().overlays;
  const pasteTile=(x,y,t,sf)=>{if(t===TT.RAFT)setTerrainTile58(m,x,y,TT.WATER);else if(t===TT.WINDOW)setTerrainTile58(m,x,y,TT.WALL);else if(ovl.has(t)&&!terrainSurface58(terrainBaseTile58(x,y)))setTerrainTile58(m,x,y,TT.FLOOR);setTerrainTile58(m,x,y,t);ter.surfaces[k(x,y)]=sf};
  if(L2&&PATCH){const{dx,dy}=PATCH.shift,bx=PATCH.box,sh=(r,keys)=>thornShiftObj(r,dx,dy,keys);fz={x0:bx.x0+dx,y0:bx.y0+dy,x1:bx.x1+dx,y1:bx.y1+dy};
@@ -511,7 +512,7 @@ function buildThornwood(level){
     if(markDef){const it={...clone(markDef),count:1,identified:true,...tag};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,spot,{requireReachable:false})}}
    else if(!stairs){const give=run.dir==='down'?(b.theme===4?'fungus':b.theme===2?'web':null):(b.theme===3?'fungus':b.theme===2?'blood':null),
      // the thorn and rot halls hand out one of the three marks' vials at random
-     pickGive=give||((b.theme===0||b.theme===1)?(b.randomGive||(b.randomGive=pick(['fungus','web','blood']))):null),def2=pickGive&&POT.find(q=>q.thornPotion105===pickGive);
+     pickGive=give||(b.theme===0&&run.dir==='down'&&run.theme==='blood'?'fungus':(b.theme===0||b.theme===1)?(b.randomGive||(b.randomGive=pick(['fungus','web','blood']))):null),def2=pickGive&&POT.find(q=>q.thornPotion105===pickGive);
     if(def2)PlacementService.placeItem({...clone(def2),count:2,...tag},{x:r.x,y:r.y},{requireReachable:false})}}
  }
  // ---- zone-aware dressing: thorn bushes along the trails (never on the lane that carries the way on), the red ones likelier in the blood zone
@@ -610,9 +611,11 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  for(const b of T.bigs)if(!b.old&&!reach.has(k(b.door.x,b.door.y)))throw Error('Thornwood: a great hall is sealed');
  // ---- loot and the first floor's gentle population
  const portalNear=p=>Math.hypot(p.x-up.x,p.y-up.y)<8||Math.hypot(p.x-down.x,p.y-down.y)<5;
- for(const p of loot){if(!reach.has(k(p.x,p.y))||m[p.y][p.x]!==TT.FLOOR)continue;if(rnd()<.55)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
- for(const p of bonus){if(reach.has(k(p.x,p.y))&&m[p.y][p.x]===TT.FLOOR)dropFloorLoot(p)}
- for(const p of islandLoot)if(m[p.y][p.x]===TT.FLOOR){if(rnd()<.7)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
+ // floor 2 is endless, so what lies on the ground in each rebuilt stretch dwindles the same way the creatures' rewards do (the halls' own potions and marks are not part of this)
+ const lootF=L2&&(run.gen||0)>0?Math.pow(.6,run.gen):1,keepLoot=()=>lootF>=1||rnd()<lootF;
+ for(const p of loot){if(!reach.has(k(p.x,p.y))||m[p.y][p.x]!==TT.FLOOR||!keepLoot())continue;if(rnd()<.55)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
+ for(const p of bonus){if(reach.has(k(p.x,p.y))&&m[p.y][p.x]===TT.FLOOR&&keepLoot())dropFloorLoot(p)}
+ for(const p of islandLoot)if(m[p.y][p.x]===TT.FLOOR&&keepLoot()){if(rnd()<.7)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
  const open=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(p=>m[p.y][p.x]===TT.FLOOR&&!T.bridges[k(p.x,p.y)]&&reach.has(k(p.x,p.y))&&!portalNear(p));
  // floor 2 never runs out of creatures, so each rebuilt stretch of forest is worth exponentially less (xp and drops; the remains are not touched)
  const yieldF=L2&&(run.gen||0)>0?Math.pow(.6,run.gen):1;
