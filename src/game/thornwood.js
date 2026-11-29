@@ -21,6 +21,7 @@ function thornZoneAt(x,y,T){
 // ---- floor 2: an endless-looking forest. Far from the middle the world is silently rebuilt around the player: the patch of forest in view
 //      is copied to the centre of a freshly generated map, so nothing visible changes while everything beyond it does.
 const THORN_ZONE_OF_THEME={blood:4,fungus:2,web:3};
+const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall';
 function thornRun(){const w=state.branchWorld105||(state.branchWorld105={version:1,pages:{}});return w.thornRun||(w.thornRun={n:0,bigs:0,miss:0,dir:'down',theme:''})}
 function thornKey(key,dx,dy){const[x,y]=key.split(',').map(Number);return(x+dx)+','+(y+dy)}
 function thornShiftObj(o,dx,dy,keys){const r={...o};for(const f of keys)if(Number.isFinite(r[f]))r[f]+=f[0]==='y'||f==='cy'?dy:dx;return r}
@@ -110,8 +111,8 @@ function buildThornwood(level){
   fz={x0:CX-9,y0:CY-7,x1:CX+9,y1:CY+9};
   for(let y=fz.y0;y<=fz.y1;y++)for(let x=fz.x0;x<=fz.x1;x++){pasteTile(x,y,TT.WALL,'thicket');reserved.add(k(x,y))}
   const ix0=CX-5,iy0=CY-3,iw=11,ih=7;
-  for(let y=iy0-1;y<=iy0+ih;y++)for(let x=ix0-1;x<=ix0+iw;x++){const e=x===ix0-1||y===iy0-1||x===ix0+iw||y===iy0+ih;pasteTile(x,y,e?TT.WALL:TT.FLOOR,e?'rotWall':'rotPlank')}
-  pasteTile(CX,iy0+ih,TT.DOOR,'rotPlank');for(let sy=1;sy<=fz.y1-(iy0+ih);sy++)for(let q=-1;q<=1;q++)pasteTile(CX+q,iy0+ih+sy,TT.FLOOR,'rotPlank');
+  for(let y=iy0-1;y<=iy0+ih;y++)for(let x=ix0-1;x<=ix0+iw;x++){const e=x===ix0-1||y===iy0-1||x===ix0+iw||y===iy0+ih;pasteTile(x,y,e?TT.WALL:TT.FLOOR,e?'hallWall':'hallFloor')}
+  pasteTile(CX,iy0+ih,TT.DOOR,'hallFloor');for(let sy=1;sy<=fz.y1-(iy0+ih);sy++)for(let q=-1;q<=1;q++)pasteTile(CX+q,iy0+ih+sy,TT.FLOOR,'thornMoss');
   for(let q=-1;q<=1;q++)openings.push({x:CX+q,y:fz.y1});
   T.start={x:CX,y:CY,theme:run.dir==='up'?3:4};state.rooms.push({x:ix0,y:iy0,w:iw,h:ih,cx:CX,cy:CY});
  }
@@ -123,7 +124,7 @@ function buildThornwood(level){
   for(let i=1;i<pts.length;i++)line4(pts[i-1],pts[i],o.r??0,o.s??'thornTrail',o.core!==false);return pts};
  // ---- the maze: a randomized depth-first maze on a coarse grid (long winding corridors, many dead ends), then a few extra openings
  //      that make loops; the exit is the cell farthest from the entrance, so the way on is long and never a straight line
- const CS=16,cols=7,rows=7,gx=i=>10+i*CS,gy=j=>12+j*CS,cid=(i,j)=>j*cols+i,center=id=>({x:gx(id%cols),y:gy((id/cols)|0)});
+ const CS=L2?26:16,cols=L2?5:7,rows=L2?5:7,gx=i=>10+i*CS,gy=j=>12+j*CS,cid=(i,j)=>j*cols+i,center=id=>({x:gx(id%cols),y:gy((id/cols)|0)});
  const tree=[],visited=new Set([cid(0,rows-1)]),stack=[[0,rows-1]],adj=Array.from({length:cols*rows},()=>[]),DIR4=[[1,0],[-1,0],[0,1],[0,-1]];
  while(stack.length){const[ci,cj]=stack[stack.length-1],nbs=DIR4.map(([dx,dy])=>[ci+dx,cj+dy]).filter(([a,b])=>a>=0&&b>=0&&a<cols&&b<rows&&!visited.has(cid(a,b)));
   if(!nbs.length){stack.pop();continue}const[a,b]=pick(nbs);visited.add(cid(a,b));tree.push([cid(ci,cj),cid(a,b)]);adj[cid(ci,cj)].push(cid(a,b));adj[cid(a,b)].push(cid(ci,cj));stack.push([a,b])}
@@ -134,45 +135,8 @@ function buildThornwood(level){
  const startId=cid(0,rows-1),dist=new Map([[startId,0]]),bq=[startId];for(let q=0;q<bq.length;q++)for(const n of adj[bq[q]])if(!dist.has(n)){dist.set(n,dist.get(bq[q])+1);bq.push(n)}
  let exitId=startId,far=-1;for(const[id,d]of dist)if(d>far||d===far&&rnd()<.5){far=d;exitId=id}
  const up=L2?{x:CX,y:CY}:center(startId),down=center(exitId);T.up={...up};if(level===1)T.down={...down};
- // junction plazas, then the passages between cells (each one winding, some narrow and some wide)
- for(let id=0;id<cols*rows;id++){const c=center(id);disc(c.x,c.y,ri(1,2),rnd()<.3?'thornMoss':'thornTrail',true)}
- disc(up.x,up.y,2,'thornMoss',true);disc(down.x,down.y,2,'thornMoss',true);
- for(const[a,b]of tree)trail(center(a),center(b),{amp:2.4,k:1,r:ri(0,1)});
- const mainFloor=new Set(floor);
- const nearestFloor=(p,minD=0,avoid=null)=>{let best=null,bd=1e9;for(const key of floor){const[x,y]=key.split(',').map(Number),d=Math.hypot(x-p.x,y-p.y);if(d<minD||d>=bd)continue;if(avoid&&Math.hypot(x-avoid.x,y-avoid.y)<10)continue;if(reserved.has(key)||m[y][x]!==TT.FLOOR||T.bridges[key])continue;bd=d;best={x,y}}return best};
- // extra openings: loops, most of them plugged with thorn bushes (green ones are cut down, red ones stab)
- for(const[a,b]of loops){const pts=trail(center(a),center(b),{amp:2.4,k:1,r:0});if(rnd()<.35)continue;
-  const mid=Math.floor(pts.length/2),red=rnd()<.42,cells=[];
-  for(let q=mid-1;q<=mid+1;q++){const p=pts[clampi(q,0,pts.length-1)];if(m[p.y][p.x]===TT.FLOOR&&!reserved.has(k(p.x,p.y))&&!T.bridges[k(p.x,p.y)]&&!cells.some(z=>z.x===p.x&&z.y===p.y))cells.push(p)}
-  for(const p of cells){put(p.x,p.y,TT.HEDGE,'thornTrail');T.bushes[k(p.x,p.y)]=red?'red':'green';floor.delete(k(p.x,p.y))}
-  if(cells.length){T.plugs.push({x:cells[0].x,y:cells[0].y,red});T.shortcuts.push({x:cells[0].x,y:cells[0].y,red})}}
- if(L2){const done=[];for(const o of openings){if(done.some(q=>Math.abs(q.x-o.x)+Math.abs(q.y-o.y)<5))continue;done.push(o);const t=nearestFloor(o,2);if(t)trail(o,t,{amp:2,k:1,r:0})}
-  for(let y=fz.y0;y<=fz.y1;y++)for(let x=fz.x0;x<=fz.x1;x++)if(m[y][x]===TT.FLOOR)floor.add(k(x,y))}
- const loot=[],roomsOut=[],nodes=[];
  const freeBox=(x0,y0,w,h,mg=2)=>{for(let y=y0-mg;y<y0+h+mg;y++)for(let x=x0-mg;x<x0+w+mg;x++)if(x<3||y<3||x>=W-3||y>=H-3||!isWall(x,y)||reserved.has(k(x,y)))return false;return true};
- const buildCabin=(cx,cy)=>{
-  const w=9,h=6,x0=cx-4,y0=cy-3;if(!freeBox(x0,y0,w,h,2))return false;
-  const target=nearestFloor({x:cx,y:cy});if(!target)return false;const frontSouth=target.y>=cy;
-  for(let yy=y0;yy<y0+h;yy++)for(let xx=x0;xx<x0+w;xx++){const edge=xx===x0||yy===y0||xx===x0+w-1||yy===y0+h-1;put(xx,yy,edge?TT.WALL:TT.FLOOR,edge?'rotWall':'rotPlank');reserved.add(k(xx,yy));if(!edge)floor.add(k(xx,yy))}
-  const doorY=frontSouth?y0+h-1:y0,out=frontSouth?1:-1,doorX=cx;put(doorX,doorY,TT.DOOR,'rotPlank');
-  for(let s=1;s<=2;s++)for(let dx=-1;dx<=1;dx++){put(doorX+dx,doorY+out*s,TT.FLOOR,'rotPlank');floor.add(k(doorX+dx,doorY+out*s))}
-  trail({x:doorX,y:doorY+out*3},target,{amp:2,k:1,r:0});
-  // the rear door and a back path: it leads on to another trail (a loop through the house) or ends in a small mossy nook
-  const bx0=cx+ri(-2,2),by0=frontSouth?y0:y0+h-1,back=-out;put(bx0,by0,TT.DOOR,'rotPlank');
-  const t2=nearestFloor({x:bx0,y:by0+back*4},6,target);
-  if(t2&&Math.hypot(t2.x-bx0,t2.y-by0)<26){trail({x:bx0,y:by0+back},t2,{amp:2,k:1,r:0});T.backPaths.push({x:bx0,y:by0,loop:true})}
-  else{trail({x:bx0,y:by0+back},{x:bx0+ri(-3,3),y:by0+back*5},{amp:1,k:1,r:0});disc(bx0,by0+back*6,1,'thornMoss',true);T.backPaths.push({x:bx0,y:by0,loop:false});loot.push({x:bx0,y:by0+back*6})}
-  // a lean-to shed built onto one side
-  const sd=rnd()<.5?-1:1,sw=5,sh=4,sx0=sd>0?x0+w-1:x0-sw+1,sy0=y0+1;
-  if(freeBox(sd>0?x0+w:x0-sw+1,sy0,sw-1,sh,1)){for(let yy=sy0;yy<sy0+sh;yy++)for(let xx=sx0;xx<sx0+sw;xx++){const shared=sd>0?xx===x0+w-1:xx===x0;if(shared)continue;const edge=xx===sx0||xx===sx0+sw-1||yy===sy0||yy===sy0+sh-1;put(xx,yy,edge?TT.WALL:TT.FLOOR,edge?'rotWall':'rotPlank');reserved.add(k(xx,yy));if(!edge)floor.add(k(xx,yy))}
-   put(sd>0?x0+w-1:x0,sy0+1,TT.FLOOR,'rotPlank');loot.push({x:sd>0?sx0+2:sx0+sw-3,y:sy0+1})}
-  const room={x:x0,y:y0,w,h,cx,cy:y0+(h>>1)};state.rooms.push(room);T.cabins.push({...room,door:{x:doorX,y:doorY}});roomsOut.push(room);
-  loot.push({x:room.cx-1,y:room.cy},{x:room.cx+2,y:room.cy+(rnd()<.5?-1:1)});return true};
- const buildClearing=(cx,cy)=>{if(!freeBox(cx-3,cy-3,7,7,2))return false;const target=nearestFloor({x:cx,y:cy});if(!target)return false;
-  disc(cx,cy,3,'thornMoss',true);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)reserved.add(k(cx+dx,cy+dy));
-  trail({x:cx,y:cy},target,{amp:3,k:1,r:ri(0,1)});T.clearings.push({x:cx,y:cy});state.rooms.push({x:cx-3,y:cy-3,w:7,h:7,cx,cy});loot.push({x:cx,y:cy});nodes.push({x:cx,y:cy});return true};
- // dead ends: a bigger mossy plaza with something to find at the end of the corridor
- for(let id=0;id<cols*rows;id++){if(id===startId||id===exitId||adj[id].length!==1)continue;const c=center(id);if(nearStream(c.x,c.y))continue;disc(c.x,c.y,2,'thornMoss',true);T.clearings.push({x:c.x,y:c.y,deadEnd:true});loot.push({x:c.x,y:c.y})}
+ const loot=[],roomsOut=[],nodes=[];
  // ---- set pieces: random extras that break the rectangle habit. None is guaranteed on a map; each rolls on its own.
  const halls=T.halls,spirals=T.spirals,raftsOut=T.rafts,bonus=[],islandLoot=[];
  const bbox=cells=>{let a=1e9,b=1e9,c=-1,d=-1;for(const[x,y]of cells){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return{x0:a,y0:b,x1:c,y1:d}};
@@ -185,6 +149,72 @@ function buildThornwood(level){
  // a wall cell with interior on one side and rock on the other can become a door; pick the one nearest/farthest from a point
  const doorSpots=(set,walls)=>{const r=[];for(const key of walls){const[x,y]=key.split(',').map(Number);for(const[dx,dy]of DIRS4)if(set.has(k(x+dx,y+dy))&&isWall(x-dx,y-dy)&&!walls.has(k(x-dx,y-dy))&&!reserved.has(k(x-dx,y-dy)))r.push({x,y,ox:-dx,oy:-dy})}return r};
  const apron=(d,surf,n=2)=>{for(let s=1;s<=n;s++)for(let q=-1;q<=1;q++){const x=d.x+d.ox*s+(d.oy?q:0),y=d.y+d.oy*s+(d.ox?q:0);put(x,y,TT.FLOOR,surf);floor.add(k(x,y));route.add(k(x,y))}};
+ // ---- great halls (floor 2): stone compounds with a shape of their own, set into the forest between the trails. They are placed first and the trails
+ //      are carved round them, so a hall never takes a road's place; each is tied to the trails by a door at its near end.
+ const BIG_GUARDS={4:[['지네',2],['독꽃',1]],2:[['독꽃',3],['가루나방',1]],3:[['어미거미',1],['독거미',2]],0:[['객잔 쥐',3],['독꽃',1]]};
+ const hallCells=(theme,cx,cy,grand)=>{const set=new Map(),add=(x,y)=>set.set(k(x,y),[x,y]),disc2=(ox,oy,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(dx*dx+dy*dy<=r*r+r*.8)add(ox+dx,oy+dy)},rect=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)add(x,y)};
+  let reward,core=null;
+  if(theme===4){const nh=grand?3:3,tw=grand?9:8,ap=grand?4:3;rect(cx-nh,cy-6,cx+nh,cy+5);rect(cx-tw,cy-2,cx+tw,cy+2);disc2(cx,cy-6-ap+1,ap);if(grand){rect(cx-tw,cy-2,cx-tw+2,cy+4);rect(cx+tw-2,cy-2,cx+tw,cy+4)}reward={x:cx,y:cy-6-ap+1}}
+  else if(theme===2){const L=6;disc2(cx,cy,3);disc2(cx-L,cy,3);disc2(cx+L,cy,3);disc2(cx,cy-L,3);disc2(cx,cy+L,3);rect(cx-L,cy-1,cx+L,cy+1);rect(cx-1,cy-L,cx+1,cy+L);reward={x:cx,y:cy-L}}
+  else if(theme===3){const ro=7;for(let dy=-ro;dy<=ro;dy++)for(let dx=-ro;dx<=ro;dx++){const d=dx*dx+dy*dy;if(d<=ro*ro+ro*.8&&d>=9)add(cx+dx,cy+dy)}core={x:cx,y:cy,r:2.6};reward={x:cx,y:cy-5}}
+  else{rect(cx-5,cy-4,cx+5,cy+4);rect(cx-2,cy-6,cx+2,cy-5);reward={x:cx,y:cy-5}}
+  return{cells:[...set.values()],reward,core}};
+ const buildBig=(cx,cy,theme,grand)=>{
+  const{cells,reward,core}=hallCells(theme,cx,cy,grand),bb=bbox(cells);
+  const st=stamp(cells,'hallFloor','hallWall');if(!st)return false;
+  if(core)for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(dx*dx+dy*dy<=core.r*core.r&&!st.set.has(k(core.x+dx,core.y+dy))){put(core.x+dx,core.y+dy,TT.WALL,'hallWall');reserved.add(k(core.x+dx,core.y+dy))}
+  const spots=doorSpots(st.set,st.walls),front=spots.filter(q=>q.oy===1&&Math.abs(q.x-cx)<=1).sort((a,b)=>b.y-a.y)[0];
+  if(!front){for(const key of st.walls){const[x,y]=key.split(',').map(Number);put(x,y,TT.WALL,'thicket');reserved.delete(key)}for(const q of cells){put(q[0],q[1],TT.WALL,'thicket');floor.delete(k(q[0],q[1]));reserved.delete(k(q[0],q[1]))}return false}
+  put(front.x,front.y,TT.DOOR,'hallFloor');apron(front,'hallFloor');openings.push({x:front.x+front.ox*3,y:front.y+front.oy*3});
+  const back=spots.filter(q=>q.oy===-1).sort((a,b)=>Math.abs(a.x-cx)-Math.abs(b.x-cx)||a.y-b.y)[0];
+  if(back&&rnd()<.7){put(back.x,back.y,TT.DOOR,'hallFloor');apron(back,'hallFloor');openings.push({x:back.x+back.ox*3,y:back.y+back.oy*3})}
+  const id='b'+(run.bigs++);
+  T.bigs.push({id,x:bb.x0-1,y:bb.y0-1,w:bb.x1-bb.x0+3,h:bb.y1-bb.y0+3,cx,cy,theme,grand,door:{x:front.x,y:front.y},reward,dirGiven:null,guards:BIG_GUARDS[theme]||BIG_GUARDS[0]});
+  state.rooms.push({x:bb.x0,y:bb.y0,w:bb.x1-bb.x0+1,h:bb.y1-bb.y0+1,cx:front.x,cy:front.y-2});
+  const pool=cells.filter(q=>Math.hypot(q[0]-front.x,q[1]-front.y)>4&&Math.hypot(q[0]-reward.x,q[1]-reward.y)>1.5);for(let n=0;n<(grand?7:4)&&pool.length;n++){const q=pool.splice(ri(0,pool.length-1),1)[0];loot.push({x:q[0],y:q[1]})}
+  return true};
+ if(L2){const want=!PATCH?true:rnd()<Math.min(.92,.4+.22*run.miss);let placed=false;
+  if(want){const grand=run.bigs%3===2,th=!PATCH?(run.dir==='up'?3:4):run.theme?(rnd()<.75?THORN_ZONE_OF_THEME[run.theme]:0):(rnd()<.75?4:0),gaps=[];
+   for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++)gaps.push([gx(i)+CS/2,gy(j)+CS/2]);for(let a=gaps.length-1;a>0;a--){const b2=ri(0,a);[gaps[a],gaps[b2]]=[gaps[b2],gaps[a]]}
+   for(const[gx0,gy0]of gaps){for(let t=0;t<4&&!placed;t++)placed=buildBig(gx0+ri(-2,2),gy0+ri(-2,2),th,grand&&t<2);if(placed)break}}
+  run.miss=placed?0:run.miss+1}
+ // junction plazas, then the passages between cells (each one winding, some narrow and some wide)
+ for(let id=0;id<cols*rows;id++){const c=center(id);disc(c.x,c.y,ri(1,2),rnd()<.3?'thornMoss':'thornTrail',true)}
+ disc(up.x,up.y,2,'thornMoss',true);disc(down.x,down.y,2,'thornMoss',true);
+ for(const[a,b]of tree)trail(center(a),center(b),{amp:2.4,k:1,r:1});
+ const mainFloor=new Set(floor);
+ const nearestFloor=(p,minD=0,avoid=null)=>{let best=null,bd=1e9;for(const key of floor){const[x,y]=key.split(',').map(Number),d=Math.hypot(x-p.x,y-p.y);if(d<minD||d>=bd)continue;if(avoid&&Math.hypot(x-avoid.x,y-avoid.y)<10)continue;if(reserved.has(key)||m[y][x]!==TT.FLOOR||T.bridges[key])continue;bd=d;best={x,y}}return best};
+ // extra openings: loops, most of them plugged with thorn bushes (green ones are cut down, red ones stab)
+ for(const[a,b]of loops){const pts=trail(center(a),center(b),{amp:2.4,k:1,r:0});if(rnd()<.35)continue;
+  const mid=Math.floor(pts.length/2),red=rnd()<.42,cells=[];
+  for(let q=mid-1;q<=mid+1;q++){const p=pts[clampi(q,0,pts.length-1)];if(m[p.y][p.x]===TT.FLOOR&&!reserved.has(k(p.x,p.y))&&!T.bridges[k(p.x,p.y)]&&!cells.some(z=>z.x===p.x&&z.y===p.y))cells.push(p)}
+  for(const p of cells){put(p.x,p.y,TT.HEDGE,'thornTrail');T.bushes[k(p.x,p.y)]=red?'red':'green';floor.delete(k(p.x,p.y))}
+  if(cells.length){T.plugs.push({x:cells[0].x,y:cells[0].y,red});T.shortcuts.push({x:cells[0].x,y:cells[0].y,red})}}
+ if(L2){const done=[];for(const o of openings){if(done.some(q=>Math.abs(q.x-o.x)+Math.abs(q.y-o.y)<5))continue;done.push(o);const t=nearestFloor(o,2);if(t)trail(o,t,{amp:2,k:1,r:1})}
+  for(let y=fz.y0;y<=fz.y1;y++)for(let x=fz.x0;x<=fz.x1;x++)if(m[y][x]===TT.FLOOR)floor.add(k(x,y))}
+ const buildCabin=(cx,cy)=>{
+  const w=9,h=6,x0=cx-4,y0=cy-3;if(!freeBox(x0,y0,w,h,2))return false;
+  const target=nearestFloor({x:cx,y:cy});if(!target)return false;const frontSouth=target.y>=cy;
+  for(let yy=y0;yy<y0+h;yy++)for(let xx=x0;xx<x0+w;xx++){const edge=xx===x0||yy===y0||xx===x0+w-1||yy===y0+h-1;put(xx,yy,edge?TT.WALL:TT.FLOOR,edge?'rotWall':'rotPlank');reserved.add(k(xx,yy));if(!edge)floor.add(k(xx,yy))}
+  const doorY=frontSouth?y0+h-1:y0,out=frontSouth?1:-1,doorX=cx;put(doorX,doorY,TT.DOOR,'rotPlank');
+  for(let s=1;s<=2;s++)for(let dx=-1;dx<=1;dx++){put(doorX+dx,doorY+out*s,TT.FLOOR,'rotPlank');floor.add(k(doorX+dx,doorY+out*s))}
+  trail({x:doorX,y:doorY+out*3},target,{amp:2,k:1,r:1});
+  // the rear door and a back path: it leads on to another trail (a loop through the house) or ends in a small mossy nook
+  const bx0=cx+ri(-2,2),by0=frontSouth?y0:y0+h-1,back=-out;put(bx0,by0,TT.DOOR,'rotPlank');
+  const t2=nearestFloor({x:bx0,y:by0+back*4},6,target);
+  if(t2&&Math.hypot(t2.x-bx0,t2.y-by0)<26){trail({x:bx0,y:by0+back},t2,{amp:2,k:1,r:1});T.backPaths.push({x:bx0,y:by0,loop:true})}
+  else{trail({x:bx0,y:by0+back},{x:bx0+ri(-3,3),y:by0+back*5},{amp:1,k:1,r:1});disc(bx0,by0+back*6,1,'thornMoss',true);T.backPaths.push({x:bx0,y:by0,loop:false});loot.push({x:bx0,y:by0+back*6})}
+  // a lean-to shed built onto one side
+  const sd=rnd()<.5?-1:1,sw=5,sh=4,sx0=sd>0?x0+w-1:x0-sw+1,sy0=y0+1;
+  if(freeBox(sd>0?x0+w:x0-sw+1,sy0,sw-1,sh,1)){for(let yy=sy0;yy<sy0+sh;yy++)for(let xx=sx0;xx<sx0+sw;xx++){const shared=sd>0?xx===x0+w-1:xx===x0;if(shared)continue;const edge=xx===sx0||xx===sx0+sw-1||yy===sy0||yy===sy0+sh-1;put(xx,yy,edge?TT.WALL:TT.FLOOR,edge?'rotWall':'rotPlank');reserved.add(k(xx,yy));if(!edge)floor.add(k(xx,yy))}
+   put(sd>0?x0+w-1:x0,sy0+1,TT.FLOOR,'rotPlank');loot.push({x:sd>0?sx0+2:sx0+sw-3,y:sy0+1})}
+  const room={x:x0,y:y0,w,h,cx,cy:y0+(h>>1)};state.rooms.push(room);T.cabins.push({...room,door:{x:doorX,y:doorY}});roomsOut.push(room);
+  loot.push({x:room.cx-1,y:room.cy},{x:room.cx+2,y:room.cy+(rnd()<.5?-1:1)});return true};
+ const buildClearing=(cx,cy)=>{if(!freeBox(cx-3,cy-3,7,7,2))return false;const target=nearestFloor({x:cx,y:cy});if(!target)return false;
+  disc(cx,cy,3,'thornMoss',true);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)reserved.add(k(cx+dx,cy+dy));
+  trail({x:cx,y:cy},target,{amp:3,k:1,r:1});T.clearings.push({x:cx,y:cy});state.rooms.push({x:cx-3,y:cy-3,w:7,h:7,cx,cy});loot.push({x:cx,y:cy});nodes.push({x:cx,y:cy});return true};
+ // dead ends: a bigger mossy plaza with something to find at the end of the corridor
+ for(let id=0;id<cols*rows;id++){if(id===startId||id===exitId||adj[id].length!==1)continue;const c=center(id);if(nearStream(c.x,c.y))continue;disc(c.x,c.y,2,'thornMoss',true);T.clearings.push({x:c.x,y:c.y,deadEnd:true});loot.push({x:c.x,y:c.y})}
  const buildShapedCabin=(cx,cy)=>{
   const kind=pick(['L','T','round']),fx=rnd()<.5?-1:1,fy=rnd()<.5?-1:1,cells=[],seen=new Set(),add=(x,y)=>{if(!seen.has(k(x,y))){seen.add(k(x,y));cells.push([x,y])}};
   if(kind==='round'){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(dx*dx+dy*dy<=10)add(cx+dx,cy+dy)}
@@ -195,11 +225,11 @@ function buildThornwood(level){
   const spots=doorSpots(st.set,st.walls);if(spots.length<4)return false;
   spots.sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y));
   const front=spots[0],back=spots.slice().sort((a,b)=>Math.hypot(b.x-front.x,b.y-front.y)-Math.hypot(a.x-front.x,a.y-front.y))[0];
-  put(front.x,front.y,TT.DOOR,'rotPlank');apron(front,'rotPlank');trail({x:front.x+front.ox*3,y:front.y+front.oy*3},target,{amp:2,k:1,r:0});
+  put(front.x,front.y,TT.DOOR,'rotPlank');apron(front,'rotPlank');trail({x:front.x+front.ox*3,y:front.y+front.oy*3},target,{amp:2,k:1,r:1});
   put(back.x,back.y,TT.DOOR,'rotPlank');
   const t2=nearestFloor({x:back.x+back.ox*5,y:back.y+back.oy*5},6,target);
-  if(t2&&Math.hypot(t2.x-back.x,t2.y-back.y)<26){trail({x:back.x+back.ox,y:back.y+back.oy},t2,{amp:2,k:1,r:0});T.backPaths.push({x:back.x,y:back.y,loop:true})}
-  else{trail({x:back.x+back.ox,y:back.y+back.oy},{x:back.x+back.ox*5,y:back.y+back.oy*5},{amp:1,k:1,r:0});loot.push({x:back.x+back.ox*5,y:back.y+back.oy*5});T.backPaths.push({x:back.x,y:back.y,loop:false})}
+  if(t2&&Math.hypot(t2.x-back.x,t2.y-back.y)<26){trail({x:back.x+back.ox,y:back.y+back.oy},t2,{amp:2,k:1,r:1});T.backPaths.push({x:back.x,y:back.y,loop:true})}
+  else{trail({x:back.x+back.ox,y:back.y+back.oy},{x:back.x+back.ox*5,y:back.y+back.oy*5},{amp:1,k:1,r:1});loot.push({x:back.x+back.ox*5,y:back.y+back.oy*5});T.backPaths.push({x:back.x,y:back.y,loop:false})}
   const bb=bbox(cells);let mid=cells[0],bd=1e9;for(const c of cells){const d=Math.hypot(c[0]-(bb.x0+bb.x1)/2,c[1]-(bb.y0+bb.y1)/2);if(d<bd){bd=d;mid=c}}
   const room={x:bb.x0,y:bb.y0,w:bb.x1-bb.x0+1,h:bb.y1-bb.y0+1,cx:mid[0],cy:mid[1]};state.rooms.push(room);
   T.cabins.push({...room,door:{x:front.x,y:front.y},cells,shape:kind});roomsOut.push(room);loot.push({x:mid[0]-1,y:mid[1]},{x:mid[0]+1,y:mid[1]+1});return true};
@@ -209,7 +239,7 @@ function buildThornwood(level){
   const spots=doorSpots(st.set,st.walls);if(spots.length<4)return false;
   spots.sort((a,b)=>Math.hypot(a.x-t1.x,a.y-t1.y)-Math.hypot(b.x-t1.x,b.y-t1.y));const g1=spots[0];
   const t2=nearestFloor({x:cx+(cx-t1.x),y:cy+(cy-t1.y)},8,t1),g2=spots.slice().sort((a,b)=>Math.hypot(b.x-g1.x,b.y-g1.y)-Math.hypot(a.x-g1.x,a.y-g1.y))[0];
-  for(const[g,t]of[[g1,t1],[g2,t2]]){if(!t)continue;put(g.x,g.y,TT.FLOOR,'thornMoss');floor.add(k(g.x,g.y));route.add(k(g.x,g.y));apron(g,'thornMoss');trail({x:g.x+g.ox*3,y:g.y+g.oy*3},t,{amp:2,k:1,r:0})}
+  for(const[g,t]of[[g1,t1],[g2,t2]]){if(!t)continue;put(g.x,g.y,TT.FLOOR,'thornMoss');floor.add(k(g.x,g.y));route.add(k(g.x,g.y));apron(g,'thornMoss');trail({x:g.x+g.ox*3,y:g.y+g.oy*3},t,{amp:2,k:1,r:1})}
   const room={x:cx-R,y:cy-R,w:2*R+1,h:2*R+1,cx,cy:cy+2};state.rooms.push(room);roomsOut.push(room);halls.push({x:cx,y:cy,r:R,gates:[g1,g2]});
   loot.push({x:cx-2,y:cy+1},{x:cx+2,y:cy-1},{x:cx+1,y:cy+3},{x:cx-1,y:cy-3});return true};
  // the spiral: one corridor winding in to a prize at the middle; it is long, dark and has company
@@ -221,7 +251,7 @@ function buildThornwood(level){
   for(let yy=y0;yy<y0+N;yy++)for(let xx=x0;xx<x0+N;xx++)reserved.add(k(xx,yy));
   const s=pts[0],ox=Math.sign(s[0]-cx)||1,oy=Math.sign(s[1]-cy)||1;
   for(let q=1;q<=3;q++){put(s[0]+ox*q,s[1]+oy*q,TT.FLOOR,'thornTrail');floor.add(k(s[0]+ox*q,s[1]+oy*q));route.add(k(s[0]+ox*q,s[1]+oy*q));put(s[0]+ox*q,s[1]+oy*(q-1),TT.FLOOR,'thornTrail');floor.add(k(s[0]+ox*q,s[1]+oy*(q-1)))}
-  trail({x:s[0]+ox*3,y:s[1]+oy*3},target,{amp:1.5,k:1,r:0});
+  trail({x:s[0]+ox*3,y:s[1]+oy*3},target,{amp:1.5,k:1,r:1});
   const end=pts[pts.length-1];spirals.push({x:end[0],y:end[1],path:pts.map(([x,y])=>({x,y}))});
   for(const q of[1,2,3])bonus.push({x:pts[pts.length-q][0],y:pts[pts.length-q][1]});state.rooms.push({x:x0,y:y0,w:N,h:N,cx:end[0],cy:end[1]});return true};
  // the raft crossing: a five-wide channel with a raft that ferries between two plank docks; the far dock is a shortcut or a treasure island
@@ -231,40 +261,13 @@ function buildThornwood(level){
   for(let y=min;y<=max;y++)for(let dx=-2;dx<=2;dx++){put(x+dx,y,TT.WATER,'stream');reserved.add(k(x+dx,y))}
   for(const y of[min-1,max+1])for(let dx=-2;dx<=2;dx++){put(x+dx,y,TT.FLOOR,'rotPlank');floor.add(k(x+dx,y));reserved.add(k(x+dx,y));route.add(k(x+dx,y))}
   for(let dx=-3;dx<=3;dx++)for(const y of[min-2,max+2])reserved.add(k(x+dx,y));
-  trail({x,y:max+2},south,{amp:2,k:1,r:0});
-  let linked=false;if(north&&Math.hypot(north.x-x,north.y-min)<26&&rnd()<.5){trail({x,y:min-2},north,{amp:2,k:1,r:0});linked=true}
+  trail({x,y:max+2},south,{amp:2,k:1,r:1});
+  let linked=false;if(north&&Math.hypot(north.x-x,north.y-min)<26&&rnd()<.5){trail({x,y:min-2},north,{amp:2,k:1,r:1});linked=true}
   for(let y=min;y<=max;y++)for(let dx=-2;dx<=2;dx++)put(x+dx,y,TT.WATER,'stream');
   const ry=min+ri(0,len-1);put(x,ry,TT.RAFT,'stream');state.rafts.push({x,y:ry,min,max,dir:rnd()<.5?1:-1});
   raftsOut.push({x,min,max,linked});
   if(!linked){islandLoot.push({x:x-1,y:min-1},{x:x+1,y:min-1},{x,y:min-1})}else loot.push({x:x-1,y:min-1});
   state.rooms.push({x:x-3,y:min-1,w:7,h:len+2,cx:x,cy:min-1});return true};
- // ---- great halls (floor 2): a walled compound in three chambers; what it gives depends on the theme and on which way the player is travelling
- const BIG_GUARDS={4:[['지네',2],['독꽃',1]],2:[['독꽃',3],['가루나방',1]],3:[['어미거미',1],['독거미',2]],0:[['객잔 쥐',3],['독꽃',1]]};
- const buildBig=(cx,cy,theme,grand)=>{
-  const iw=grand?23:15,ih=grand?13:9,x0=cx-(iw>>1),y0=cy-(ih>>1),bx0=x0-1,by0=y0-1,bw=iw+2,bh=ih+2;
-  if(bx0<6||by0<6||bx0+bw>W-6||by0+bh>H-6)return false;
-  for(let y=by0-2;y<by0+bh+2;y++)for(let x=bx0-2;x<bx0+bw+2;x++)if(reserved.has(k(x,y))||water.has(k(x,y)))return false;
-  for(let y=by0-2;y<by0+bh+2;y++)for(let x=bx0-2;x<bx0+bw+2;x++){const key=k(x,y);if(m[y][x]!==TT.WALL){put(x,y,TT.WALL,'thicket');floor.delete(key);route.delete(key);delete T.bridges[key];delete T.bushes[key]}}
-  const inBox=q=>q.x>=bx0-2&&q.x<bx0+bw+2&&q.y>=by0-2&&q.y<by0+bh+2;T.plugs=T.plugs.filter(q=>!inBox(q));T.shortcuts=T.shortcuts.filter(q=>!inBox(q));
-  const cells=[];for(let y=y0;y<y0+ih;y++)for(let x=x0;x<x0+iw;x++)cells.push([x,y]);
-  const target=nearestFloor({x:cx,y:by0+bh+4});if(!target)return false;
-  const st=stamp(cells,'rotPlank','rotWall');if(!st)return false;
-  const lx=x0+(grand?6:4),rx=x0+iw-1-(grand?6:4);
-  for(let y=y0;y<y0+ih;y++)for(const x of[lx,rx]){const gap=y===y0+2||y===y0+ih-3;put(x,y,gap?TT.FLOOR:TT.WALL,gap?'rotPlank':'rotWall');if(!gap)floor.delete(k(x,y))}
-  if(grand)for(let x=lx+1;x<rx;x++)if(Math.abs(x-cx)>1){put(x,y0+4,TT.WALL,'rotWall');floor.delete(k(x,y0+4))}
-  const spots=doorSpots(st.set,st.walls),front=spots.filter(q=>q.oy===1&&Math.abs(q.x-cx)<=1).sort((a,b)=>Math.abs(a.x-cx)-Math.abs(b.x-cx))[0];if(!front)return false;
-  put(front.x,front.y,TT.DOOR,'rotPlank');apron(front,'rotPlank');trail({x:front.x,y:front.y+3},target,{amp:2,k:1,r:0});
-  const back=spots.filter(q=>q.oy===-1&&Math.abs(q.x-cx)<=1)[0],t2=back&&nearestFloor({x:cx,y:by0-4},6,target);
-  if(back&&t2&&Math.hypot(t2.x-back.x,t2.y-back.y)<30){put(back.x,back.y,TT.DOOR,'rotPlank');trail({x:back.x,y:back.y-1},t2,{amp:2,k:1,r:0})}
-  const id='b'+(run.bigs++),reward={x:cx,y:y0+1};
-  T.bigs.push({id,x:bx0,y:by0,w:bw,h:bh,cx,cy,theme,grand,door:{x:front.x,y:front.y},reward,dirGiven:null,guards:BIG_GUARDS[theme]||BIG_GUARDS[0]});
-  state.rooms.push({x:x0,y:y0,w:iw,h:ih,cx,cy:y0+ih-2});
-  loot.push({x:cx-3,y:y0+1},{x:cx+3,y:y0+1},{x:cx,y:y0+ih-2});if(grand)loot.push({x:cx-8,y:y0+2},{x:cx+8,y:y0+2},{x:cx-8,y:y0+ih-3},{x:cx+8,y:y0+ih-3});
-  return true};
- if(L2){const want=!PATCH?true:rnd()<Math.min(.92,.4+.22*run.miss);let placed=false;
-  if(want){const grand=run.bigs%3===2,th=!PATCH?(run.dir==='up'?3:4):run.theme?(rnd()<.75?THORN_ZONE_OF_THEME[run.theme]:0):(rnd()<.75?4:0);
-   for(let tries=0;tries<90&&!placed;tries++){const d=PATCH?ri(30,44):ri(26,38),a=rnd()*6.283;placed=buildBig(Math.round(CX+Math.cos(a)*d),Math.round(CY+Math.sin(a)*d),th,grand)}}
-  run.miss=placed?0:run.miss+1}
  {const plan=[['hall',buildRoundHall,.55],['spiral',buildSpiral,.55],['raft',buildRaftCrossing,.55]],gaps=[];
   for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++)gaps.push([gx(i)+CS/2,gy(j)+CS/2]);
   for(let a=gaps.length-1;a>0;a--){const b=ri(0,a);[gaps[a],gaps[b]]=[gaps[b],gaps[a]]}
@@ -274,7 +277,7 @@ function buildThornwood(level){
  for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){const x=gx(i)+CS/2+ri(-1,1),y=gy(j)+CS/2+ri(-1,1);if(nearStream(x,y))continue;const r=rnd();if(r<.16)buildCabin(x,y);else if(r<.5)buildClearing(x,y)}
  for(let tries=0;tries<60&&T.cabins.length<4;tries++){const i=ri(0,cols-2),j=ri(0,rows-2),x=gx(i)+CS/2,y=gy(j)+CS/2;if(!nearStream(x,y))buildCabin(x,y)}
  // loops between neighbouring clearings
- for(let i=0;i<nodes.length;i++)for(let j2=i+1;j2<nodes.length;j2++){const a=nodes[i],b=nodes[j2];if(Math.hypot(a.x-b.x,a.y-b.y)<24&&rnd()<.2)trail(a,b,{amp:3,k:1,r:0})}
+ for(let i=0;i<nodes.length;i++)for(let j2=i+1;j2<nodes.length;j2++){const a=nodes[i],b=nodes[j2];if(Math.hypot(a.x-b.x,a.y-b.y)<24&&rnd()<.2)trail(a,b,{amp:3,k:1,r:1})}
  if(L2){
   const passable=(x,y)=>{const t=m[y]?.[x];return t===TT.FLOOR||t===TT.DOOR||t===TT.PORTAL};
   for(let pass=0;pass<3;pass++){
@@ -283,7 +286,7 @@ function buildThornwood(level){
    if(comps.length<2)break;
    let main=0;for(let i=1;i<comps.length;i++)if(comps[i].length>comps[main].length)main=i;
    const mainCells=comps[main].filter(([x,y])=>!reserved.has(k(x,y))&&m[y][x]===TT.FLOOR&&!T.bridges[k(x,y)]);let linked=0;
-   for(let i=0;i<comps.length;i++){if(i===main)continue;const cs=comps[i].filter(([x,y])=>!reserved.has(k(x,y))&&m[y][x]===TT.FLOOR);if(!cs.length)continue;const a=cs[0];let best=null,bd=1e9;for(const q of mainCells){const d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<bd){bd=d;best=q}}if(best){trail({x:a[0],y:a[1]},{x:best[0],y:best[1]},{amp:2,k:1,r:0});linked++}}
+   for(let i=0;i<comps.length;i++){if(i===main)continue;const cs=comps[i].filter(([x,y])=>!reserved.has(k(x,y))&&m[y][x]===TT.FLOOR);if(!cs.length)continue;const a=cs[0];let best=null,bd=1e9;for(const q of mainCells){const d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<bd){bd=d;best=q}}if(best){trail({x:a[0],y:a[1]},{x:best[0],y:best[1]},{amp:2,k:1,r:1});linked++}}
    if(!linked)break}
   // the colour map: patch cells keep what they had, the start hall is blood, great halls carry their own theme, the rest leans to this stretch's theme
   const zm=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)zm[y*W+x]=regionZone&&thornNoise(x,y,34,T.zoneSeed)<.66?regionZone:0;
@@ -296,20 +299,20 @@ function buildThornwood(level){
   for(const b of T.bigs){if(b.dirGiven===run.dir)continue;b.dirGiven=run.dir;const r=b.reward;
    state.branchPortals105=state.branchPortals105.filter(q=>q.bigId!==b.id);if(m[r.y][r.x]===TT.PORTAL)setTerrainTile58(m,r.x,r.y,TT.FLOOR);
    const stairs=run.dir==='down'&&b.theme===3?'down':run.dir==='up'&&b.theme===4?'bloodUp':null;
-   if(stairs){setTerrainTile58(m,r.x,r.y,TT.PORTAL);ter.surfaces[k(r.x,r.y)]='rotPlank';state.branchPortals105.push(stairs==='down'?{id:'down',kind:'branch',x:r.x,y:r.y,to:'thorn:3',arrival:'up',label:`${def.name} 3층`,bigId:b.id}:{id:'bloodUp',kind:'branch',x:r.x,y:r.y,to:'thorn:1',arrival:'down',label:`${def.name} 1층으로`,bigId:b.id})}
+   if(stairs){setTerrainTile58(m,r.x,r.y,TT.PORTAL);ter.surfaces[k(r.x,r.y)]='hallFloor';state.branchPortals105.push(stairs==='down'?{id:'down',kind:'branch',x:r.x,y:r.y,to:'thorn:3',arrival:'up',label:`${def.name} 3층`,bigId:b.id}:{id:'bloodUp',kind:'branch',x:r.x,y:r.y,to:'thorn:1',arrival:'down',label:`${def.name} 1층으로`,bigId:b.id})}
    else{const give=run.dir==='down'?(b.theme===4?'fungus':b.theme===2?'web':null):(b.theme===3?'fungus':b.theme===2?'blood':null),def2=give&&POT.find(q=>q.thornPotion105===give);
     if(def2)PlacementService.placeItem({...clone(def2),count:2,thornRewardFor105:b.id},{x:r.x,y:r.y},{requireReachable:false})}}
  }
  // ---- zone-aware dressing: thorn bushes along the trails (never on the lane that carries the way on), the red ones likelier in the blood zone
  const zoneAt=(x,y)=>thornZoneAt(x,y,T),near4=(x,y,t)=>DIRS4.some(([dx,dy])=>m[y+dy]?.[x+dx]===t);
- for(const key of floor){if(route.has(key))continue;const[x,y]=key.split(',').map(Number);if(m[y][x]!==TT.FLOOR||T.bridges[key]||inFz(x,y)||!near4(x,y,TT.WALL)||ter.surfaces[key]==='rotPlank')continue;
+ for(const key of floor){if(route.has(key))continue;const[x,y]=key.split(',').map(Number);if(m[y][x]!==TT.FLOOR||T.bridges[key]||inFz(x,y)||!near4(x,y,TT.WALL)||isHallSurf(ter.surfaces[key]))continue;
   const z=zoneAt(x,y),r=rnd(),redP=z===4?.05:.014,greenP=.045;if(r<greenP){put(x,y,TT.HEDGE,ter.surfaces[key]);T.bushes[key]='green'}else if(r<greenP+redP){put(x,y,TT.HEDGE,ter.surfaces[key]);T.bushes[key]='red'}}
  // ---- furniture, lanterns and clutter: blocking pieces are TT.STONE_PILLAR cells named in T.props, soft clutter lives in T.deco
  const LAMPS={paper:{c:'#c9a0ff',r:4,p:.26},firefly:{c:'#9be07a',r:3.4,p:.22},skull:{c:'#ffb15a',r:3.6,p:.24},iron:{c:'#ff8a4a',r:4,p:.26}};
  const prop=(x,y,kind,lamp,force=false)=>{const key=k(x,y);if(m[y]?.[x]!==TT.FLOOR||T.bridges[key]||T.props[key]||T.bushes[key]||(!force&&route.has(key)))return false;put(x,y,TT.STONE_PILLAR,ter.surfaces[key]);T.props[key]=kind;if(lamp)T.lights.push({x,y,color:LAMPS[lamp].c,r:LAMPS[lamp].r,power:LAMPS[lamp].p});return true};
  const furniture=(x,y,tile,force=false)=>{const key=k(x,y);if(m[y]?.[x]!==TT.FLOOR||T.bridges[key]||T.props[key]||T.bushes[key]||(!force&&route.has(key)))return false;put(x,y,tile,ter.surfaces[key]);return true};
  const lampKind=()=>{const r=rnd();return r<.35?['lanternPaper','paper']:r<.60?['lanternFirefly','firefly']:r<.75?['lanternSkull','skull']:['lanternIron','iron']};
- const edge=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(p=>m[p.y][p.x]===TT.FLOOR&&!inFz(p.x,p.y)&&!route.has(k(p.x,p.y))&&!T.bridges[k(p.x,p.y)]&&near4(p.x,p.y,TT.WALL)&&ter.surfaces[k(p.x,p.y)]!=='rotPlank');
+ const edge=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(p=>m[p.y][p.x]===TT.FLOOR&&!inFz(p.x,p.y)&&!route.has(k(p.x,p.y))&&!T.bridges[k(p.x,p.y)]&&near4(p.x,p.y,TT.WALL)&&!isHallSurf(ter.surfaces[k(p.x,p.y)]));
  for(let i=edge.length-1;i>0;i--){const j=ri(0,i);[edge[i],edge[j]]=[edge[j],edge[i]]}
  const placed=[],spaced=(p,d)=>!placed.some(q=>Math.max(Math.abs(q.x-p.x),Math.abs(q.y-p.y))<d);
  const lampAt=(x,y,force)=>{const[kind,lamp]=lampKind();if(prop(x,y,kind,lamp,force)){placed.push({x,y,lamp:true});return true}return false};
@@ -335,18 +338,18 @@ function buildThornwood(level){
   for(let i=0;i<8;i++){const a=i*.785+.4;if(rnd()<.65)prop(h.x+Math.round(Math.cos(a)*2.6),h.y+Math.round(Math.sin(a)*2.6),rnd()<.7?'stump':'log',null)}}
 const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mushrooms',3],['bones',2],['ferns',3]],2:[['mushrooms',9],['ferns',3]],3:[['web',6],['bones',3],['mushrooms',2]],4:[['bones',4],['flowers',3],['puddle',2],['web',1]]};
  // clutter comes in patches, not sprinkled on every cell: a patch noise decides where, a low base chance keeps a few strays
- for(const key of floor){const[x,y]=key.split(',').map(Number);if(m[y][x]!==TT.FLOOR||T.bridges[key]||T.deco[key]||inFz(x,y)||ter.surfaces[key]==='rotPlank')continue;
+ for(const key of floor){const[x,y]=key.split(',').map(Number);if(m[y][x]!==TT.FLOOR||T.bridges[key]||T.deco[key]||inFz(x,y)||isHallSurf(ter.surfaces[key]))continue;
   const patch=thornNoise(x*1.0,y*1.0,9,T.zoneSeed+5)>.74;if(rnd()>(patch?.3:.012))continue;
   const kind=pick((DECO[zoneAt(x,y)]||DECO[0]).flatMap(([n,w])=>Array(w).fill(n)));if(kind==='web'&&!near4(x,y,TT.WALL))continue;T.deco[key]=kind;if(kind==='mushrooms'&&T.lights.length<110&&rnd()<.3)T.lights.push({x,y,color:'#7fd6ff',r:2.6,power:.14})}
 // ---- the forest: tall trees stand only where their crown (the rectangle above the trunk) covers nothing but forest, so a trail, a
  //      cabin or a lantern is never hidden; low undergrowth sprites hug the trails instead. Sizes, shapes and mirroring vary widely.
  const depth=new Int8Array(W*H).fill(-1),queue=[];
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sf=ter.surfaces[k(x,y)];if(m[y][x]!==TT.WALL||sf==='rotWall'){depth[y*W+x]=0;queue.push(y*W+x)}}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sf=ter.surfaces[k(x,y)];if(m[y][x]!==TT.WALL||isHallSurf(sf)){depth[y*W+x]=0;queue.push(y*W+x)}}
  for(let i=0;i<queue.length;i++){const id=queue[i],x=id%W,y=(id/W)|0,d=depth[id];if(d>=8)continue;for(const[dx,dy]of DIRS4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const nid=ny*W+nx;if(depth[nid]===-1){depth[nid]=d+1;queue.push(nid)}}}
- const plain=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&(m[y][x]===TT.WALL||m[y][x]===TT.GARDEN_TREE)&&ter.surfaces[k(x,y)]!=='rotWall';
+ const plain=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&(m[y][x]===TT.WALL||m[y][x]===TT.GARDEN_TREE)&&!isHallSurf(ter.surfaces[k(x,y)]);
  const TREE_BOX=[[1,1.2],[2,3],[2.75,4.1],[4,6]];
  const crownClear=(tx,ty,tw,ch)=>{for(let yy=Math.floor(ty-ch);yy<=Math.floor(ty-.15);yy++)for(let xx=Math.floor(tx-tw/2);xx<=Math.floor(tx+tw/2);xx++)if(!plain(xx,yy))return false;return true};
- const cellsOrder=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(m[y][x]===TT.WALL&&ter.surfaces[k(x,y)]!=='rotWall'&&!inFz(x,y)&&depth[y*W+x]>=1&&depth[y*W+x]<=7)cellsOrder.push({x,y,d:depth[y*W+x]});
+ const cellsOrder=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(m[y][x]===TT.WALL&&!isHallSurf(ter.surfaces[k(x,y)])&&!inFz(x,y)&&depth[y*W+x]>=1&&depth[y*W+x]<=7)cellsOrder.push({x,y,d:depth[y*W+x]});
  for(let i=cellsOrder.length-1;i>0;i--){const j=ri(0,i);[cellsOrder[i],cellsOrder[j]]=[cellsOrder[j],cellsOrder[i]]}
  // the first four rows of forest beside every trail are real tree tiles (movement blocked, sight passes between them), like the pines
  // of 산채 2층; only the forest further in is dense wall that stops the view
