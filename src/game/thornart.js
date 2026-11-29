@@ -15,7 +15,8 @@ const THORN_ZONES=Object.freeze([
  {name:'rot',ground:[[.30,'#171a12'],[.48,'#1e2217'],[.64,'#262b1c'],[.80,'#2f3522'],[1,'#3a422a']],deep:[[.4,'#090b07'],[.7,'#0f120b'],[1,'#151a0e']],litter:['#4a4a22','#5c5a2a','#2e3a1c','#6e6a38'],accent:'#8aa860',moss:'#4a5e2a',mud:'#14170d'},
  {name:'fungus',ground:[[.30,'#10161c'],[.48,'#151d24'],[.64,'#1b252d'],[.80,'#222f38'],[1,'#2b3b46']],deep:[[.4,'#06090d'],[.7,'#0a1015'],[1,'#0e161d']],litter:['#2a5a6a','#3a3a6a','#1f3a44','#4a8a9a'],accent:'#7fd6ff',moss:'#2a5a5a',mud:'#0e151a'},
  {name:'web',ground:[[.30,'#1d1c22'],[.48,'#25242c'],[.64,'#2d2c36'],[.80,'#363440'],[1,'#42404e']],deep:[[.4,'#0c0b10'],[.7,'#121118'],[1,'#18171f']],litter:['#6a6878','#4a4858','#85839a','#3a384a'],accent:'#d8d4ea',moss:'#4a5a54',mud:'#15141a'},
- {name:'blood',ground:[[.30,'#1f1015'],[.48,'#27141a'],[.64,'#301820'],[.80,'#3a1e28'],[1,'#472634']],deep:[[.4,'#0d0508'],[.7,'#14070c'],[1,'#1c0a10']],litter:['#6a1a2a','#8a1a30','#3a1018','#a02840'],accent:'#ff6d86',moss:'#3a2a30',mud:'#1a0b10'}
+ {name:'blood',ground:[[.30,'#1f1015'],[.48,'#27141a'],[.64,'#301820'],[.80,'#3a1e28'],[1,'#472634']],deep:[[.4,'#0d0508'],[.7,'#14070c'],[1,'#1c0a10']],litter:['#6a1a2a','#8a1a30','#3a1018','#a02840'],accent:'#ff6d86',moss:'#3a2a30',mud:'#1a0b10'},
+ {name:'earth',ground:[[.30,'#24170f'],[.48,'#2e1f15'],[.64,'#38271b'],[.80,'#43301f'],[1,'#523a27']],deep:[[.4,'#0e0805'],[.7,'#150d08'],[1,'#1c120b']],litter:['#6a4a30','#4a3322','#7a5a3a','#3a281a'],accent:'#c8935a',moss:'#4a4a2a',mud:'#1a110b'}
 ]);
 function thornZoneOf(x,y){const T=state.branchTerrain105?.thorn105;return T?thornZoneAt(x,y,T):0}
 function thornLeaf(q,x,y,len,ang,col){q.fillStyle=col;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+Math.cos(ang-.5)*len*.6,y+Math.sin(ang-.5)*len*.6,x+Math.cos(ang)*len,y+Math.sin(ang)*len);q.quadraticCurveTo(x+Math.cos(ang+.5)*len*.6,y+Math.sin(ang+.5)*len*.6,x,y);q.fill()}
@@ -257,6 +258,7 @@ function thornTerrainInfo(t,x,y){
  if(t===TT.FLOOR&&thornBigSpikeOrigin(x,y))return{name:'큰 가시 함정',desc:'바닥의 큰 구멍들 사이로 굵은 가시가 한꺼번에 솟아오른다. 일반 가시 함정보다 훨씬 깊이 찌른다.',hint:'솟기 직전에 가시 끝이 비친다. 솟은 칸에 서 있으면 큰 피해와 출혈을 입는다.'};
  if(t===TT.FLOOR&&state.branchTerrain105.surfaces[key]==='thornSpike')return{name:'가시 함정',desc:'바닥의 구멍에서 주기적으로 가시가 솟아오른다.',hint:'가시 끝이 비쳐 보이면 곧 솟는다. 솟는 턴에 서 있으면 피와 상처를 입는다.'};
  if(T.props[key]&&t===TT.STONE_PILLAR){const i=THORN_INFO[T.props[key]];return i?{name:i[0],desc:i[1],hint:''}:null}
+ if(t===TT.WALL&&state.branchTerrain105.surfaces[key]==='earthWall')return{name:'굴 벽',desc:'단단하게 다져진 흙벽. 켜켜이 쌓인 흙 사이로 돌과 뿌리가 박혀 있다.',hint:'지나갈 수 없다.'};
  if(t===TT.COOKPOT&&T.cauldrons?.[key]){const pot=T.cauldrons[key],unlit=terrainUnlit105(x,y);return pot.used?{name:'마른 솥',desc:'우러날 것을 다 우려낸 쇠솥. 바닥에 말라붙은 초록 앙금만 남았다.',hint:unlit?'불도 꺼져 있다.':'불은 아직 살아 있지만 더는 끓일 물이 없다.'}:{name:unlit?'불 꺼진 솥':'끓는 솥',desc:'초록 액체가 담긴 쇠솥. 숲 생물의 유해를 넣고 끓이면 진액이 우러난다.',hint:unlit?'불속성으로 다시 지펴야 쓸 수 있다. 한 번 쓰면 물이 바닥난다.':'유해를 두 가지 이상 넣어 끓일 수 있다. 한 번 쓰면 물이 바닥난다.'}}
  if(T.deco[key]&&t===TT.FLOOR){const i=THORN_INFO[T.deco[key]];return i?{name:i[0],desc:i[1],hint:''}:null}
  if(t===TT.HEDGE)return T.bushes[key]==='red'?{name:'붉은 가시덤불',desc:'핏빛 가시가 칸 밖으로까지 뻗어 있다. 가까이 가기만 해도 찔린다.',hint:'공격하면 부술 수 있지만 피와 상처를 각오해야 한다.'}:{name:'가시덤불',desc:'빽빽하게 엉킨 보랏빛 가시덤불. 길을 막고 있다.',hint:'공격하면 부술 수 있다.'};
@@ -357,7 +359,7 @@ function thornRedGlow(q,x,y,nb){
 }
 
 // ---- hall masonry (the great halls and the arrival hall): dressed stone, not timber. The mortar, the stain and the growth follow the zone.
-const THORN_HALL=Object.freeze({0:{a:'#4b4757',b:'#2c2935',m:'#15131b',hi:'rgba(190,180,215,.16)',tint:'rgba(120,90,170,.0)'},1:{a:'#4a463a',b:'#2b281f',m:'#14120d',hi:'rgba(210,200,160,.14)',tint:'rgba(90,110,50,.0)'},2:{a:'#3b5058',b:'#20323a',m:'#0c1a1f',hi:'rgba(170,235,230,.16)',tint:'rgba(63,184,160,.0)'},3:{a:'#5d5a6c',b:'#34323f',m:'#17151f',hi:'rgba(235,232,250,.2)',tint:'rgba(200,196,216,.0)'},4:{a:'#552630',b:'#2f1219',m:'#14070b',hi:'rgba(255,170,170,.14)',tint:'rgba(170,16,52,.0)'}});
+const THORN_HALL=Object.freeze({0:{a:'#4b4757',b:'#2c2935',m:'#15131b',hi:'rgba(190,180,215,.16)',tint:'rgba(120,90,170,.0)'},1:{a:'#4a463a',b:'#2b281f',m:'#14120d',hi:'rgba(210,200,160,.14)',tint:'rgba(90,110,50,.0)'},2:{a:'#3b5058',b:'#20323a',m:'#0c1a1f',hi:'rgba(170,235,230,.16)',tint:'rgba(63,184,160,.0)'},3:{a:'#5d5a6c',b:'#34323f',m:'#17151f',hi:'rgba(235,232,250,.2)',tint:'rgba(200,196,216,.0)'},4:{a:'#552630',b:'#2f1219',m:'#14070b',hi:'rgba(255,170,170,.14)',tint:'rgba(170,16,52,.0)'},5:{a:'#5a4330',b:'#33241a',m:'#150d08',hi:'rgba(230,190,140,.16)',tint:'rgba(150,100,50,.0)'}});
 function thornHallWall(q,x,y,cw,zone){
  const P=THORN_HALL[zone]||THORN_HALL[0],R=(i,n)=>hash2(x*23+i,y*17+n,811),north=!cw(0,-1),south=!cw(0,1),west=!cw(-1,0),east=!cw(1,0);
  q.fillStyle=P.m;q.fillRect(0,0,32,32);
@@ -396,7 +398,7 @@ function thornPaving(q,x,y,zone){
 }
 
 // ---- thorn traps: a stone plate with holes; every sixth turn thorns shoot up, in the colour of the zone
-const THORN_SPIKE_COL=Object.freeze({0:['#7a5aa8','#d2b4ff'],1:['#8a7a3a','#e4dc96'],2:['#2fa8a0','#a4ffec'],3:['#9a98b8','#f4f2ff'],4:['#b02844','#ff9aae']});
+const THORN_SPIKE_COL=Object.freeze({0:['#7a5aa8','#d2b4ff'],1:['#8a7a3a','#e4dc96'],2:['#2fa8a0','#a4ffec'],3:['#9a98b8','#f4f2ff'],4:['#b02844','#ff9aae'],5:['#8a5a30','#d8a868']});
 // the great slabs: bigSpike0..3 are the four quarters of one 2x2 picture; the origin is the top-left quarter
 function thornBigSpikeOrigin(x,y){const ter=state?.branchTerrain105,sf=ter?.surfaces?.[x+','+y];if(typeof sf!=='string'||!sf.startsWith('bigSpike'))return null;const i=+sf.slice(8);return{x:x-(i&1),y:y-(i>>1),i}}
 function thornSpikePhase(x,y){const off=Math.floor(hash2(Math.floor(x/3),Math.floor(y/3),91)*6),t=(((state?.turn||0)|0)+off)%6;return t===5?2:t===4?1:0}
@@ -441,14 +443,14 @@ function drawThornCell(t,px,py,x,y,foreground=null){
  const ter=state.branchTerrain105,T=ter?.thorn105;if(!T)return false;
  if(THORN_RENDER_MAP!==state.map){THORN_RENDER_MAP=state.map;THORN_CANVAS.clear()}
  const key=k(x,y),s=ter.surfaces[key]||'thornTrail',zone=thornZoneAt(x,y,T),surf=(dx,dy)=>ter.surfaces[k(x+dx,y+dy)],at=(dx,dy)=>state.map[y+dy]?.[x+dx],
-  nb=DIRS8.map(([dx,dy])=>{const a=at(dx,dy);return a===TT.GARDEN_TREE?'w':a===TT.WINDOW?'c':a===TT.WALL?(surf(dx,dy)==='rotWall'||surf(dx,dy)==='hallWall'?'c':'w'):a===TT.WATER?'~':a===TT.HEDGE&&T.bushes[k(x+dx,y+dy)]==='red'?'R':a===TT.HEDGE?'h':'.'}),
+  nb=DIRS8.map(([dx,dy])=>{const a=at(dx,dy);return a===TT.GARDEN_TREE?'w':a===TT.WINDOW?'c':a===TT.WALL?(surf(dx,dy)==='rotWall'||surf(dx,dy)==='hallWall'||surf(dx,dy)==='earthWall'?'c':'w'):a===TT.WATER?'~':a===TT.HEDGE&&T.bushes[k(x+dx,y+dy)]==='red'?'R':a===TT.HEDGE?'h':'.'}),
   isBridge=!!T.bridges[key],deco=t===TT.FLOOR&&!isBridge?T.deco[key]||'':'';
  const stamp=key+':'+t+':'+s+':'+zone+':'+nb.join('')+':'+deco+':'+(isBridge?1:0)+((s==='thornSpike'||s==='hallSpike')?':'+thornSpikePhase(x,y):thornBigSpikeOrigin(x,y)?':'+thornSpikePhase(thornBigSpikeOrigin(x,y).x,thornBigSpikeOrigin(x,y).y):'');
  let c=THORN_CANVAS.get(stamp);
  if(!c){
   c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d');
   if(t===TT.WATER)thornWaterBase(q,x,y,nb,zone);
-  else if(t===TT.WALL||t===TT.GARDEN_TREE){if(s==='hallWall'&&t===TT.WALL)thornHallWall(q,x,y,(dx,dy)=>surf(dx,dy)==='hallWall'&&(at(dx,dy)===TT.WALL||at(dx,dy)===TT.WINDOW),zone);else if(s==='rotWall'&&t===TT.WALL)thornCabinWall(q,x,y,(dx,dy)=>surf(dx,dy)==='rotWall'&&at(dx,dy)===TT.WALL);else thornForestFloor(q,x,y,zone)}
+  else if(t===TT.WALL||t===TT.GARDEN_TREE){if(s==='hallWall'&&t===TT.WALL)thornHallWall(q,x,y,(dx,dy)=>surf(dx,dy)==='hallWall'&&(at(dx,dy)===TT.WALL||at(dx,dy)===TT.WINDOW),zone);else if(s==='rotWall'&&t===TT.WALL)thornCabinWall(q,x,y,(dx,dy)=>surf(dx,dy)==='rotWall'&&at(dx,dy)===TT.WALL);else if(s==='earthWall'&&t===TT.WALL)thornEarthWall(q,x,y,(dx,dy)=>surf(dx,dy)==='earthWall'&&at(dx,dy)===TT.WALL);else thornForestFloor(q,x,y,zone)}
   else{
    if(thornBigSpikeOrigin(x,y)){thornGround(q,x,y,'thornTrail',nb,zone,isBridge);thornBigSpikeDraw(q,x,y,zone)}else if(s==='hallInlay')thornInlayFloor(q,x,y,zone,(dx,dy)=>surf(dx,dy)==='hallInlay');else if(s==='thornSpike'||s==='hallSpike'){if(s==='hallSpike')thornHallFloor(q,x,y,zone);else thornGround(q,x,y,'thornTrail',nb,zone,isBridge);thornSpikeHoles(q,x,y,thornSpikePhase(x,y))}else if(s==='thornPave')thornPaving(q,x,y,zone);else if(s==='hallFloor')thornHallFloor(q,x,y,zone);else if(s==='rotPlank')thornPlanks(q,x,y,isBridge);else thornGround(q,x,y,s,nb,zone,isBridge);
    if(isBridge){for(const[i,top]of[[3,true],[2,false]]){if(nb[i]!=='~')continue;const ry=top?0:25;q.fillStyle='rgba(0,0,0,.45)';q.fillRect(0,top?5:22,32,2);q.fillStyle='#120d0a';q.fillRect(0,ry,32,7);q.fillStyle='#4a3e30';q.fillRect(0,ry+(top?4:0),32,2);for(let p=0;p<4;p++){q.fillStyle='#241c14';q.fillRect(p*9+2,ry,4,7);q.fillStyle='#5a4c3a';q.fillRect(p*9+2,ry,1,7)}q.strokeStyle='#8a7656';q.lineWidth=1;q.beginPath();q.moveTo(0,ry+(top?5:2));q.quadraticCurveTo(16,ry+(top?7:4),32,ry+(top?5:2));q.stroke()}}
@@ -531,4 +533,18 @@ function thornBigSpikeDraw(q,x,y,zone){
   if(ph===1){q.fillStyle='rgba(210,200,225,.5)';q.fillRect(lx-1,ly-3,2,3)}
   if(ph===2){const h=hx===32?26:20,w=hx===32?5.6:4.6;for(const k2 of[-1,1])thornSpike(q,lx+k2*2.2,ly+1.4,lx+k2*4.4,ly-h*.62,w*.6,C[0]);thornSpike(q,lx,ly+1.6,lx+(hy<32?-1.4:1.4),ly-h,w,C[1]);q.fillStyle='rgba(255,255,255,.28)';q.fillRect(lx-.6,ly-h*.7,1,h*.5)}}
  q.restore();
+}
+
+// packed earth of the burrow: layered strata, buried stones and roots; a lit lip where the wall faces a tunnel
+function thornEarthWall(q,x,y,cw){
+ const R=(i,n)=>hash2(x*19+i,y*23+n,931),ramp=['#33231a','#2b1c13','#3d2b1e','#291a11','#36261a'];
+ q.fillStyle='#2b1c13';q.fillRect(0,0,32,32);
+ for(let b=0;b<6;b++){const y0=b*5.4+Math.sin((x*32+b*7)*.21+b)*1.4+hash2(Math.floor(y*32/5.4)+b,x,933)*1.2;q.fillStyle=ramp[(Math.floor(y*6+b)+Math.floor(hash2(x,b,935)*3))%5];q.fillRect(0,y0,32,5.6)}
+ q.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<5;i++)q.fillRect(R(i,1)*28,R(i,2)*30,2+R(i,3)*5,1);
+ for(let i=0;i<5;i++){const sx=3+R(i,4)*26,sy=3+R(i,5)*26,rx=1.6+R(i,6)*2.6,ry=1.2+R(i,7)*1.8;q.fillStyle='rgba(0,0,0,.4)';q.beginPath();q.ellipse(sx+.6,sy+.8,rx,ry,0,0,6.3);q.fill();q.fillStyle=R(i,8)>.5?'#6a5440':'#54402e';q.beginPath();q.ellipse(sx,sy,rx,ry,0,0,6.3);q.fill();q.fillStyle='rgba(255,230,190,.22)';q.beginPath();q.ellipse(sx-rx*.3,sy-ry*.35,rx*.5,ry*.4,0,0,6.3);q.fill()}
+ if(R(1,9)>.45){const x0=R(2,9)*30,y0=R(3,9)*10;thornRootStroke(q,x0,y0,x0+(R(4,9)-.5)*14,y0+14+R(5,9)*12,1.8,'#1a0f08','#6a4a2c')}
+ if(!cw(0,1)){const g=q.createLinearGradient(0,22,0,32);g.addColorStop(0,'rgba(255,225,170,0)');g.addColorStop(1,'rgba(255,225,170,.28)');q.fillStyle=g;q.fillRect(0,22,32,10);q.fillStyle='#0c0704';q.fillRect(0,30,32,2)}
+ if(!cw(0,-1)){q.fillStyle='#0c0704';q.fillRect(0,0,32,3);q.fillStyle='rgba(255,225,170,.14)';q.fillRect(0,3,32,1)}
+ if(!cw(-1,0)){q.fillStyle='#0c0704';q.fillRect(0,0,3,32)}
+ if(!cw(1,0)){q.fillStyle='#0c0704';q.fillRect(29,0,3,32)}
 }

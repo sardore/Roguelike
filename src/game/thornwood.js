@@ -8,11 +8,16 @@
    blows, red ones stab whoever comes near), side trails to clearings and cabins, loops, and cabins with a rear door and a back
    path. Floors 2 and 3 use the same generator for now. */
 const THORN_W=121,THORN_H=129,THORN_SIZE=Object.freeze([THORN_W,THORN_H]);
+// floor 3 is a tall narrow band, smaller than floor 1: spider country below the split, burrows above it, the great chamber at the very top
+const THORN3_SPLIT=72,THORN3_HALF=23;
 const THORN_ROSTER=Object.freeze([['쐐기벌레',6],['벌레덤불',3],['독가스 덩굴',3],['독꽃',2],['독거미',3],['모기',2]]);
-const THORN_ROSTER3=Object.freeze([['독거미',3],['거대 거미',2],['분홍거미',2],['어미거미',1],['철갑충',3],['병갑충',3],['불개미굴',2],['독개미굴',2],['실명 안개초',2],['환각 포자초',2],['독꽃',2],['모기',3],['가루나방',2],['매미 허물',2],['벌레덤불',3],['푸른가시뱀',2]]);
+// floor 3: spider country in the lower stretch, ants and centipedes in the burrow above; the earth-fist beasts are rare
+const THORN_ROSTER3_SPIDER=Object.freeze([['독거미',4],['거대 거미',3],['분홍거미',3],['어미거미',1],['가루나방',3],['독꽃',2],['모기',3],['철갑충',2]]);
+const THORN_ROSTER3_EARTH=Object.freeze([['개미굴',4],['독개미굴',3],['불개미굴',3],['지네',11],['병갑충',3],['철갑충',2],['푸른가시뱀',2]]);
+const THORN_ROSTER3=Object.freeze([...THORN_ROSTER3_SPIDER,...THORN_ROSTER3_EARTH]);
 // 0 thorn, 1 rot, 2 fungus, 3 web, 4 blood: big soft regions; the start is always the thorn zone
 function thornZoneAt(x,y,T){
- if(T.level===3){const a=thornNoise(x,y,36,T.zoneSeed);return a<.58?3:a<.82?0:4}
+ if(T.level===3){const edge=THORN3_SPLIT+Math.round((thornNoise(x,y,9,T.zoneSeed)-.5)*7);return y<edge?5:3} // the upper stretch is the burrow, the lower one is spider country
  if(T.zoneMap)return T.zoneMap.charCodeAt(y*THORN_W+x)-48;
  if(T.down&&Math.hypot(x-T.down.x,y-T.down.y)<20)return 4;
  if(T.up&&Math.hypot(x-T.up.x,y-T.up.y)<26)return 0;
@@ -23,7 +28,7 @@ function thornZoneAt(x,y,T){
 // ---- floor 2: an endless-looking forest. Far from the middle the world is silently rebuilt around the player: the patch of forest in view
 //      is copied to the centre of a freshly generated map, so nothing visible changes while everything beyond it does.
 const THORN_ZONE_OF_THEME={blood:4,fungus:2,web:3};
-const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall'||sf==='thornPave'||sf==='thornSpike'||sf==='hallSpike'||sf==='hallInlay'||String(sf).startsWith('bigSpike');
+const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall'||sf==='thornPave'||sf==='thornSpike'||sf==='hallSpike'||sf==='hallInlay'||sf==='earthWall'||String(sf).startsWith('bigSpike');
 // ---- the field (floor 2): a procedural world sampled at (x,y)+offset, after the Abyss of Dungeon Crawl: a Voronoi net of cells whose borders are the
 //      trails (so every trail joins another and nothing is sealed), each cell its own kind of ground, and rivers that run along the edges of a larger net.
 function thornHash(x,y,s){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177))>>>0;h=Math.imul(h^(h>>>13),1103515245)>>>0;return(h^(h>>>16))>>>0}
@@ -97,7 +102,7 @@ function thornBushCut(x,y,act){
  if(state.player.hp<=0)die('가시덤불');
  commitPlayerAction57(act,1);return true}
 function thornSpikeHazard(){
- if(state?.branchContext105?.id!=='thorn'||state.dead||state.branchContext105.level===3)return;const ter=state.branchTerrain105;if(!ter?.thorn105)return;
+ if(state?.branchContext105?.id!=='thorn'||state.dead)return;const ter=state.branchTerrain105;if(!ter?.thorn105)return;
  const up=(x,y)=>{const sf=ter.surfaces[k(x,y)];if(sf==='thornSpike'||sf==='hallSpike')return thornSpikePhase(x,y)===2;const o=thornBigSpikeOrigin(x,y);return !!o&&thornSpikePhase(o.x,o.y)===2},big=(x,y)=>!!thornBigSpikeOrigin(x,y),p=state.player;
  // the same blow for everyone standing on a raised plate: damage and bleeding alike
  const hit=e=>{const b=big(e.x,e.y),d=damageEntity(e,b?9:4);if(d>0)floatText(e.x,e.y,'-'+d,'#d86a7a',e===p?13:11);if(e.hp>0){if(e===p)applyHostileStatus('bleed',b?4:2,1,{});else applyCombatStatus(e,'bleed',b?4:2,1,{})}return b};
@@ -191,8 +196,8 @@ function buildThornwood(level){
  const L2=level===2,LAIR=level===3;
  // ---- the stream: a winding two-cell channel from the north edge to the south edge
  const sx=Math.round(W*.56)+ri(-4,4),water=new Set(),streamX=y=>sx+Math.round(3*Math.sin(y*.09)+2*Math.sin(y*.23+1));
- if(!L2)for(let y=1;y<H-1;y++)for(let dx=0;dx<2;dx++){const x=streamX(y)+dx;put(x,y,TT.WATER,'stream');water.add(k(x,y))}
- const nearStream=(x,y)=>!L2&&Math.abs(x-streamX(y))<=6;
+ if(!L2&&!LAIR)for(let y=1;y<H-1;y++)for(let dx=0;dx<2;dx++){const x=streamX(y)+dx;put(x,y,TT.WATER,'stream');water.add(k(x,y))}
+ const nearStream=(x,y)=>!L2&&!LAIR&&Math.abs(x-streamX(y))<=6;
  // ---- carving: discs of floor; where a trail crosses the stream the floor becomes a rotten plank bridge
  const route=new Set(),floor=new Set(),reserved=new Set();
 
@@ -332,17 +337,31 @@ function buildThornwood(level){
   run.miss=placedAny?0:run.miss+1}
  // junction plazas, then the passages between cells (each one winding, some narrow and some wide)
  if(LAIR){
-  // the lair: small chambers joined by narrow winding tunnels, and at the far end the great chamber whose walls are pierced by tunnels ending in wasp trees
-  const bx=down.x,by=down.y,R=11,rooms=[];
-  for(let tries=0;tries<500&&rooms.length<12;tries++){const x=ri(14,W-15),y=ri(50,H-22),r=ri(3,5);if(rooms.every(q=>Math.hypot(q.x-x,q.y-y)>q.r+r+7)&&Math.hypot(x-bx,y-by)>R+r+10&&Math.hypot(x-up.x,y-up.y)>r+10)rooms.push({x,y,r})}
-  rooms.push({x:up.x,y:up.y,r:4});for(const q of rooms)disc(q.x,q.y,q.r,'thornMoss',true);
-  const conn=[rooms[rooms.length-1]],rest=rooms.slice(0,-1);
-  while(rest.length){let best=null,bd=1e9;for(const a of conn)for(const b of rest){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<bd){bd=d;best=[a,b]}}trail(best[0],best[1],{amp:3.5,k:1,r:ri(0,1)});conn.push(best[1]);rest.splice(rest.indexOf(best[1]),1)}
-  for(let n=0;n<6;n++){const a=pick(rooms),b=pick(rooms);if(a!==b&&Math.hypot(a.x-b.x,a.y-b.y)<36)trail(a,b,{amp:3.5,k:1,r:0})}
-  disc(bx,by,R,'thornTrail',false);
-  disc(bx,by,2,'thornMoss',true);
-  const near=rooms.slice().sort((a,b)=>Math.hypot(a.x-bx,a.y-by)-Math.hypot(b.x-bx,b.y-by))[0];trail(near,{x:bx,y:by+R-2},{amp:3,k:1,r:1});
-  for(const deg of[160,200,235,270,305,340,20]){const a=deg*Math.PI/180,sx=Math.round(bx+Math.cos(a)*(R-1)),sy=Math.round(by+Math.sin(a)*(R-1)),ex=Math.round(bx+Math.cos(a)*(R+10)),ey=Math.round(by+Math.sin(a)*(R+10));if(ex<6||ey<6||ex>=W-6||ey>=H-6)continue;line4({x:sx,y:sy},{x:ex,y:ey},0,'thornTrail',false);disc(ex,ey,1,'thornMoss',false);T.nests.push({x:ex,y:ey})}
+  // floor 3: one tall band. Below the split the way is plain and easy to follow but laid thick with great spike plates (spider country);
+  // above it the forest gives way to a burrow of narrow, tangled tunnels and little chambers, and at the very top the great chamber whose
+  // walls are pierced by tunnels ending in wasp trees
+  const bx=down.x,by=down.y,R=11,cx0=W>>1,rooms=[],SPL=THORN3_SPLIT,bandX0=cx0-THORN3_HALF,bandX1=cx0+THORN3_HALF;
+  // spider country: a broad trail zigzagging upward from the start, with a clearing at every bend and a few dead-end nooks
+  const way=[{x:up.x,y:up.y}];for(let i=1;i<=3;i++)way.push({x:cx0+(i%2?-1:1)*ri(7,13),y:up.y-i*12});way.push({x:cx0,y:SPL+6});
+  for(let i=0;i<way.length-1;i++)trail(way[i],way[i+1],{amp:2.4,k:1,r:2});
+  for(const w of way){const r=w===way[0]?4:ri(3,5);disc(w.x,w.y,r,'thornMoss',true);rooms.push({x:w.x,y:w.y,r})}
+  for(const w of way.slice(1,4)){const sx=w.x+(w.x<cx0?-1:1)*ri(8,12),sy=w.y+ri(-4,4),nr=ri(2,3);if(sx>bandX0+3&&sx<bandX1-3){trail(w,{x:sx,y:sy},{amp:2,k:1,r:1});disc(sx,sy,nr,'thornMoss',false);rooms.push({x:sx,y:sy,r:nr})}}
+  // the burrow: a twisting maze of one-cell tunnels on a coarse grid, some nodes opened into little chambers
+  const gx=i=>bandX0+3+i*4,gy=j=>40+j*4,GC=Math.floor((bandX1-bandX0-5)/4)+1,GR=8,seen=new Set(),open=new Set(),node=(i,j)=>({x:gx(i),y:gy(j)});
+  const link=(a,b)=>{open.add(a+'|'+b);open.add(b+'|'+a);line4(node(...a.split(',').map(Number)),node(...b.split(',').map(Number)),0,'thornTrail',true)};
+  const startN=Math.floor(GC/2)+','+(GR-1),stack=[startN];seen.add(startN);
+  while(stack.length){const cur=stack[stack.length-1],[ci,cj]=cur.split(',').map(Number),nbs=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[ci+dx,cj+dy]).filter(([i,j])=>i>=0&&j>=0&&i<GC&&j<GR&&!seen.has(i+','+j));
+   if(!nbs.length){stack.pop();continue}const[ni,nj]=pick(nbs),nk=ni+','+nj;seen.add(nk);link(cur,nk);stack.push(nk)}
+  for(let j=0;j<GR;j++)for(let i=0;i<GC;i++){const key=i+','+j;if(i+1<GC&&!open.has(key+'|'+(i+1)+','+j)&&rnd()<.16)link(key,(i+1)+','+j);if(j+1<GR&&!open.has(key+'|'+i+','+(j+1))&&rnd()<.16)link(key,i+','+(j+1))}
+  for(let j=0;j<GR;j++)for(let i=0;i<GC;i++)if(rnd()<.3){const r=ri(1,2),n=node(i,j);disc(n.x,n.y,r,'thornMoss',false);rooms.push({x:n.x,y:n.y,r})}
+  // the mouth between the two stretches, and the way up out of the maze into the great chamber
+  const mouth={x:cx0,y:SPL+2};line4(way[way.length-1],mouth,1,'thornTrail',true);line4(mouth,node(Math.floor(GC/2),GR-1),0,'thornTrail',true);rooms.push({x:mouth.x,y:mouth.y,r:2});
+  const top=node(Math.floor(GC/2),0);
+  disc(bx,by,R,'thornTrail',false);disc(bx,by,2,'thornMoss',true);line4(top,{x:cx0,y:by+R-2},0,'thornTrail',true);
+  for(const deg of[160,200,235,270,305,340,20]){const a=deg*Math.PI/180,sx=Math.round(bx+Math.cos(a)*(R-1)),sy=Math.round(by+Math.sin(a)*(R-1)),ex=Math.round(bx+Math.cos(a)*(R+10)),ey=Math.round(by+Math.sin(a)*(R+10));if(ex<bandX0||ex>bandX1||ey<8||ey>=H-6)continue;line4({x:sx,y:sy},{x:ex,y:ey},0,'thornTrail',false);disc(ex,ey,1,'thornMoss',false);T.nests.push({x:ex,y:ey})}
+  // everything in the burrow that is not tunnel is packed earth, not forest
+  for(let y=6;y<=SPL+3;y++)for(let x=bandX0-1;x<=bandX1+1;x++)if(m[y][x]!==TT.FLOOR&&!reserved.has(k(x,y)))put(x,y,TT.WALL,'earthWall');
+  for(let i=0;i<14&&T.lights.length<110;i++){const q=pick([...floor].map(key=>key.split(',').map(Number)).filter(([x,y])=>y<SPL));if(q)T.lights.push({x:q[0],y:q[1],color:'#e0a060',r:2.4,power:.14})}
   for(const q of rooms)state.rooms.push({x:q.x-q.r,y:q.y-q.r,w:2*q.r+1,h:2*q.r+1,cx:q.x,cy:q.y});state.rooms.push({x:bx-R,y:by-R,w:2*R+1,h:2*R+1,cx:bx,cy:by});T.clearings.push({x:bx,y:by,lair:true})
  }
  if(!L2&&!LAIR){for(let id=0;id<cols*rows;id++){const c=center(id);disc(c.x,c.y,ri(1,2),rnd()<.3?'thornMoss':'thornTrail',true)}
@@ -509,10 +528,10 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
   const patch=thornNoise(x*1.0,y*1.0,9,T.zoneSeed+5)>.76;if(rnd()>(patch?.18:.005))continue;
   const kind=pick((DECO[zoneAt(x,y)]||DECO[0]).flatMap(([n,w])=>Array(w).fill(n)));if(kind==='web'&&!near4(x,y,TT.WALL))continue;T.deco[key]=kind;if(kind==='mushrooms'&&T.lights.length<110&&rnd()<.3)T.lights.push({x,y,color:'#7fd6ff',r:2.6,power:.14})}
 // ---- thorn traps: small plates of spikes set into the trails (floors 1 and 2)
- if(level<3){const nTrap=level===1?30:12,okCell=(x,y)=>{const key=k(x,y);return m[y]?.[x]===TT.FLOOR&&floor.has(key)&&!inFz(x,y)&&!T.bridges[key]&&!T.deco[key]&&!T.props[key]&&!T.bushes[key]&&(ter.surfaces[key]==='thornTrail'||ter.surfaces[key]==='thornMoss')&&Math.hypot(x-up.x,y-up.y)>10&&Math.hypot(x-down.x,y-down.y)>6};
+ if(true){const nTrap=level===1?30:level===3?70:12,okCell=(x,y)=>{const key=k(x,y);return m[y]?.[x]===TT.FLOOR&&floor.has(key)&&!inFz(x,y)&&(level!==3||y>=THORN3_SPLIT+4)&&!T.bridges[key]&&!T.deco[key]&&!T.props[key]&&!T.bushes[key]&&(ter.surfaces[key]==='thornTrail'||ter.surfaces[key]==='thornMoss')&&Math.hypot(x-up.x,y-up.y)>10&&Math.hypot(x-down.x,y-down.y)>6};
   const cand=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(q=>okCell(q.x,q.y));
   // the big ones first: a 2x2 slab of great thorns, drawn as four quarters of one picture (bigSpike0..3 = top-left, top-right, bottom-left, bottom-right)
-  const nBig=level===1?6:7;
+  const nBig=level===1?6:level===3?40:7;
   for(let n=0,tries=0;n<nBig&&tries<400;tries++){const c=cand[ri(0,cand.length-1)];if(!c)break;const cells=[[0,0],[1,0],[0,1],[1,1]];if(!cells.every(([dx,dy])=>okCell(c.x+dx,c.y+dy)))continue;
    cells.forEach(([dx,dy],i)=>{ter.surfaces[k(c.x+dx,c.y+dy)]='bigSpike'+(dy*2+dx)});n++}
   // the small plates sit mostly along the sides of the trails, where the forest presses in, and every so often right in the way
@@ -571,7 +590,14 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  for(const p of islandLoot)if(m[p.y][p.x]===TT.FLOOR){if(rnd()<.7)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
  const open=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(p=>m[p.y][p.x]===TT.FLOOR&&!T.bridges[k(p.x,p.y)]&&reach.has(k(p.x,p.y))&&!portalNear(p));
  const spawn=(name,p)=>{const mon=spawnNamed(name,p,{placementMode:'exact',provenance:'subbranch-random-v3'});if(mon)mon.branch105='thorn';return mon};
- if(!L2){for(const[name,count]of level===3?THORN_ROSTER3:THORN_ROSTER)for(let n=0;n<Math.ceil(count*(level===3?1.6:1.7))&&open.length;n++)spawn(name,open.splice(ri(0,open.length-1),1)[0]);
+ if(!L2){
+  if(level===3){ // each stretch draws its own creatures; none are set in the great chamber itself
+   const SPL=THORN3_SPLIT,away=open.filter(q=>Math.hypot(q.x-down.x,q.y-down.y)>14),lower=away.filter(q=>q.y>=SPL+2),upper=away.filter(q=>q.y<SPL);
+   for(const[name,count]of THORN_ROSTER3_SPIDER)for(let n=0;n<count&&lower.length;n++)spawn(name,lower.splice(ri(0,lower.length-1),1)[0]);
+   for(const[name,count]of THORN_ROSTER3_EARTH)for(let n=0;n<count&&upper.length;n++)spawn(name,upper.splice(ri(0,upper.length-1),1)[0]);
+   for(let n=0;n<2&&upper.length;n++){const q=upper.splice(ri(0,upper.length-1),1)[0],mon=spawnNamed('토맥 괴수',q,{placementMode:'exact',legendDungeon47:'earth_gauntlet',provenance:'subbranch-random-v3'});if(mon)mon.branch105='thorn'}
+  }else
+  for(const[name,count]of THORN_ROSTER)for(let n=0;n<Math.ceil(count*1.7)&&open.length;n++)spawn(name,open.splice(ri(0,open.length-1),1)[0]);
   if(level===1){const wc=[...water].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}});for(let n=0;n<2&&wc.length;n++)spawn('검은소금쟁이',wc.splice(ri(0,wc.length-1),1)[0])}
   if(level===3){ // the great mantis lies in the farthest clearing, with the eggs of its brood about it
    const far=T.clearings.filter(c=>reach.has(k(c.x,c.y))).sort((a,b2)=>Math.hypot(b2.x-up.x,b2.y-up.y)-Math.hypot(a.x-up.x,a.y-up.y))[0]||down;

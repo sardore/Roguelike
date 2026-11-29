@@ -48,7 +48,7 @@ try {
   assert.equal(out.offTile, 0, `나무 타일이 아닌 곳에 선 나무 ${out.offTile}`);
   assert.equal(out.windowSight, false, '창은 시야를 막으면 안 된다');
   const l = out.byLevel[1], l3 = out.byLevel[3];
-  assert.ok(l.spikes >= 4 && out.byLevel[2].spikes >= 4 && l3.spikes === 0, `가시 함정 배치 ${l.spikes}/${out.byLevel[2].spikes}/${l3.spikes}`);
+  assert.ok(l.spikes >= 4 && out.byLevel[2].spikes >= 4 && l3.spikes >= 20, `가시 함정 배치 ${l.spikes}/${out.byLevel[2].spikes}/${l3.spikes}`);
   assert.ok(Object.keys(out.vaults).length >= 2, `건물 도면이 너무 적게 나온다 ${JSON.stringify(out.vaults)}`);
   assert.ok(l3.nests >= 3 && l3.boss, `3층 둥지·보스 ${JSON.stringify(l3)}`);
   assert.ok(l.cabins >= 1 && l.clearings >= 2 && l.trees >= 800 && l.bushes >= 10 && l.bridges >= 4 && l.lights >= 10 && l.mons >= 8, `구성 부족 ${JSON.stringify(l)}`);
