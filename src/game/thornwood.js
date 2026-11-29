@@ -13,6 +13,18 @@ const THORN3_SPLIT=72,THORN3_HALF=23;
 // every rebuilt stretch of the endless floor is worth this fraction of the one before it (creatures' xp and drops, and what lies on the ground)
 const THORN_YIELD_DECAY=.93;
 const THORN_ROSTER=Object.freeze([['쐐기벌레',6],['벌레덤불',3],['독가스 덩굴',3],['독꽃',2],['독거미',3],['모기',2]]);
+// who is common where: every theme has its own few kinds that fill most of its ground, and the others only turn up now and then
+const THORN_FOES1=Object.freeze({
+ 0:{'쐐기벌레':5,'벌레덤불':4,'독꽃':3,'독거미':2,'모기':1},
+ 1:{'독가스 덩굴':5,'모기':4,'독꽃':2,'쐐기벌레':2,'벌레덤불':1},
+ 4:{'모기':5,'독거미':3,'쐐기벌레':3,'벌레덤불':2,'독가스 덩굴':1}});
+const THORN_FOES2=Object.freeze({
+ 0:{'쐐기벌레':5,'벌레덤불':4,'철갑충':3,'독거미':3,'푸른가시뱀':3,'독꽃':3,'말벌나무':1,'매미 허물':1},
+ 1:{'알벌레':5,'병갑충':4,'모기':4,'독가스 덩굴':4,'독개미굴':3,'검은 뱀':3,'개미굴':2,'벌레덤불':1},
+ 2:{'환각 포자초':5,'실명 안개초':4,'독가스 덩굴':4,'독꽃':4,'알벌레':3,'독개미굴':2,'말벌나무':1},
+ 3:{'독거미':5,'거대 거미':4,'분홍거미':3,'가루나방':4,'매미 허물':3,'말벌나무':2,'알벌레':1},
+ 4:{'모기':5,'불개미굴':4,'병갑충':3,'철갑충':3,'검은 뱀':3,'쐐기벌레':2,'매미 허물':2,'말벌나무':2}});
+const thornPickFoe=(table,r)=>{const e=Object.entries(table),tot=e.reduce((a,[,w])=>a+w,0);let x=r*tot;for(const[n,w]of e){if((x-=w)<0)return n}return e[e.length-1][0]};
 // floor 3: spider country in the lower stretch, ants and centipedes in the burrow above; the earth-fist beasts are rare
 const THORN_ROSTER3_SPIDER=Object.freeze([['독거미',4],['거대 거미',3],['분홍거미',3],['어미거미',1],['가루나방',3],['독꽃',2],['모기',3],['철갑충',2]]);
 const THORN_ROSTER3_EARTH=Object.freeze([['개미굴',4],['독개미굴',3],['불개미굴',3],['지네',11],['병갑충',3],['철갑충',2],['푸른가시뱀',2]]);
@@ -629,7 +641,7 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
    for(const[name,count]of THORN_ROSTER3_EARTH)for(let n=0;n<count&&upper.length;n++)spawn(name,upper.splice(ri(0,upper.length-1),1)[0]);
    for(let n=0;n<2&&upper.length;n++){const q=upper.splice(ri(0,upper.length-1),1)[0],mon=spawnNamed('토맥 괴수',q,{placementMode:'exact',legendDungeon47:'earth_gauntlet',provenance:'subbranch-random-v3'});if(mon)mon.branch105='thorn'}
   }else
-  for(const[name,count]of THORN_ROSTER)for(let n=0;n<Math.ceil(count*1.7)&&open.length;n++)spawn(name,open.splice(ri(0,open.length-1),1)[0]);
+  {const total=THORN_ROSTER.reduce((a,[,c])=>a+Math.ceil(c*1.7),0);for(let n=0;n<total&&open.length;n++){const p=open.splice(ri(0,open.length-1),1)[0];spawn(thornPickFoe(THORN_FOES1[zoneAt(p.x,p.y)]||THORN_FOES1[0],rnd()),p)}}
   if(level===1){const wc=[...water].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}});for(let n=0;n<2&&wc.length;n++)spawn('검은소금쟁이',wc.splice(ri(0,wc.length-1),1)[0])}
   if(level===3){ // the great mantis lies in the farthest clearing, with the eggs of its brood about it
    const far=T.clearings.filter(c=>reach.has(k(c.x,c.y))).sort((a,b2)=>Math.hypot(b2.x-up.x,b2.y-up.y)-Math.hypot(a.x-up.x,a.y-up.y))[0]||down;
@@ -638,10 +650,8 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
    for(const c of T.nests)spawn('말벌나무',{x:c.x,y:c.y})}
  }
  else{
-  const NAMES=['쐐기벌레','모기','알벌레','독가스 덩굴','환각 포자초','실명 안개초','철갑충','병갑충','개미굴','불개미굴','독개미굴','매미 허물','독거미','거대 거미','분홍거미','검은 뱀','푸른가시뱀','가루나방','벌레덤불','말벌나무','독꽃'],
-   WT={0:[3,3,1,1,1,1,2,3,1,2,1,1,1,1,1,3,2,1,2,1,2],4:[3,4,0,0,0,0,2,3,0,3,0,1,1,0,0,3,2,1,2,1,1],2:[3,1,4,3,3,3,1,0,1,0,3,0,0,0,0,0,2,1,3,0,3],3:[0,0,0,0,0,0,1,1,2,0,0,3,3,3,2,0,0,4,2,2,1]};
   const farOpen=open.filter(p=>!inFz(p.x,p.y)&&Math.hypot(p.x-CX,p.y-CY)>12);
-  for(let n=0;n<62&&farOpen.length;n++){const p=farOpen.splice(ri(0,farOpen.length-1),1)[0],w=WT[zoneAt(p.x,p.y)]||WT[0],tot=w.reduce((a,v)=>a+v,0);let r=rnd()*tot,i=0;for(;i<w.length-1;i++){if((r-=w[i])<0)break}spawn(NAMES[i],p)}
+  for(let n=0;n<62&&farOpen.length;n++){const p=farOpen.splice(ri(0,farOpen.length-1),1)[0];spawn(thornPickFoe(THORN_FOES2[zoneAt(p.x,p.y)]||THORN_FOES2[0],rnd()),p)}
   const wc=[...water].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(q=>!inFz(q.x,q.y));for(let n=0;n<3&&wc.length;n++)spawn('검은소금쟁이',wc.splice(ri(0,wc.length-1),1)[0]);for(let n=0;n<2&&wc.length;n++)spawn('식인 물고기',wc.splice(ri(0,wc.length-1),1)[0]);
   for(const b of T.bigs){if(b.old||b.guarded||b.vault)continue;b.guarded=true;const cs=open.filter(p=>p.x>b.x&&p.y>b.y&&p.x<b.x+b.w-1&&p.y<b.y+b.h-1&&Math.hypot(p.x-b.door.x,p.y-b.door.y)>4);for(const[name,count]of b.guards)for(let n=0;n<count*(b.grand?2:1)&&cs.length;n++)spawn(name,cs.splice(ri(0,cs.length-1),1)[0])}
  }
