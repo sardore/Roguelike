@@ -503,15 +503,15 @@ function thornBottleCanvas(design,color,glass){
  q.save();poly(body,glass,null);q.clip();
  const g=q.createLinearGradient(0,8,0,29);g.addColorStop(0,'rgba(255,255,255,.17)');g.addColorStop(.2,'rgba(255,255,255,.17)');g.addColorStop(.21,murk);g.addColorStop(1,deep);q.fillStyle=g;q.fillRect(0,8,32,22);
  q.fillStyle='rgba(40,30,20,.34)';q.fillRect(0,12.6,32,18);
- // the pattern lives inside the liquid
+ // a plain pattern inside the liquid; it says nothing about what the potion is
  q.strokeStyle=pale;q.fillStyle=pale;q.lineWidth=.9;q.lineCap='round';
- if(design==='ring'){for(let i=0;i<5;i++){const x=10+i*3,y=i%2?15:12;poly([[x-1.6,y+6],[x,y],[x+1.6,y+6]],'rgba(20,10,30,.55)','rgba(255,246,222,.55)',.7)}q.beginPath();q.moveTo(9.5,24);q.quadraticCurveTo(16,21,22.5,24);q.stroke()}
- else if(design==='cap'){q.beginPath();q.ellipse(16,18,6,3.6,0,Math.PI,0);q.closePath();q.fillStyle='rgba(235,255,246,.5)';q.fill();q.fillRect(15,18,2,6);for(const[x,y]of[[13.4,16.6],[16.6,15.2],[18.6,17.4]]){q.fillStyle='rgba(60,90,80,.7)';q.beginPath();q.arc(x,y,.9,0,6.3);q.fill()}}
- else if(design==='web'){for(let i=0;i<6;i++){const a=i*Math.PI/3+.2;q.beginPath();q.moveTo(16,21);q.lineTo(16+Math.cos(a)*7.4,21+Math.sin(a)*7.4);q.stroke()}for(const f of[.45,.8]){q.beginPath();for(let i=0;i<=6;i++){const a=i*Math.PI/3+.2,x=16+Math.cos(a)*7.4*f,y=21+Math.sin(a)*7.4*f;i?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}}
- else if(design==='moss'){q.strokeStyle='rgba(30,22,12,.75)';q.beginPath();q.moveTo(11,15);q.lineTo(14,19);q.lineTo(12.4,23);q.lineTo(15.4,27);q.stroke();q.beginPath();q.moveTo(21,14);q.lineTo(18.6,18.6);q.lineTo(20.8,22);q.stroke();for(const[x,y,r]of[[12,25,1.8],[19,25.6,2.2],[16,17,1.3]]){q.fillStyle='rgba(120,170,70,.6)';q.beginPath();q.arc(x,y,r,0,6.3);q.fill()}}
- else if(design==='comb'){q.strokeStyle='rgba(255,230,160,.6)';for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11+cc*4.8+(r%2)*2.4,y=16+r*4.6;q.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6,px=x+Math.cos(a)*2.1,py=y+Math.sin(a)*2.1;i?q.lineTo(px,py):q.moveTo(px,py)}q.closePath();q.stroke()}}
- else if(design==='husk'){for(const y of[16,19.4,22.8,26.2]){q.beginPath();q.moveTo(9,y);q.quadraticCurveTo(16,y+2,23,y);q.stroke()}q.beginPath();q.moveTo(16,14);q.lineTo(16,28);q.stroke()}
- else{poly([[16,14],[19.4,20.4],[16,25.4],[12.6,20.4]],'rgba(150,30,40,.6)','rgba(255,246,222,.55)',.8);for(const[x,y]of[[11,27],[21.5,26],[20,16]]){q.beginPath();q.arc(x,y,.9,0,6.3);q.fill()}}
+ if(design==='dots'){for(let r=0;r<4;r++)for(let cc=0;cc<4;cc++){q.beginPath();q.arc(11+cc*3.4+(r%2)*1.7,15+r*3.8,.9,0,6.3);q.fill()}}
+ else if(design==='stripes'){for(let i=-2;i<8;i++){q.beginPath();q.moveTo(7+i*3.6,29);q.lineTo(17+i*3.6,13);q.stroke()}}
+ else if(design==='waves'){for(let r=0;r<4;r++){q.beginPath();for(let x=8;x<=24;x+=1){const y=15+r*3.8+Math.sin((x+r*2)*.9)*1.2;x===8?q.moveTo(x,y):q.lineTo(x,y)}q.stroke()}}
+ else if(design==='diamonds'){for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11+cc*5,y=16+r*5;poly([[x,y-2.2],[x+2.2,y],[x,y+2.2],[x-2.2,y]],null,'rgba(255,246,222,.55)',.8)}}
+ else if(design==='swirl'){q.beginPath();for(let t=0;t<=1;t+=.02){const a=t*Math.PI*5,r=.8+t*7,x=16+Math.cos(a)*r,y=21+Math.sin(a)*r*.85;t?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}
+ else if(design==='checks'){for(let r=0;r<4;r++)for(let cc=0;cc<5;cc++)if((r+cc)%2===0)q.fillRect(8.4+cc*3.1,14+r*3.9,3.1,3.9)}
+ else{for(let r=0;r<3;r++){q.beginPath();for(let i=0;i<=6;i++){const x=8.5+i*2.5,y=16+r*5+(i%2?-2:2);i?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}}
  q.restore();
  // glass rim and gloss, exactly as the ordinary bottle has them
  poly(body,null,glass,1.6);q.fillStyle='rgba(255,245,219,.30)';q.fillRect(11.2,17,2.6,8.4);

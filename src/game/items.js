@@ -189,13 +189,13 @@ function itemPrototype(name){if(name==='용궁 조수 안내서')return palaceGu
   ];
   // the forest's own vials: seven shapes of their own, shuffled among the seven forest potions every run, so what is inside is learned the same way as any other potion
   const THORN_APPEARANCES=[
-    {id:'thornRing',name:'가시 두른 약병',color:'#8d63c8',glass:'#c7b0ec',design:'ring'},
-    {id:'thornCap',name:'버섯 마개 약병',color:'#38b8a0',glass:'#a8e6d8',design:'cap'},
-    {id:'thornWeb',name:'거미줄 감긴 약병',color:'#cfcbe0',glass:'#f0eefa',design:'web'},
-    {id:'thornMoss',name:'금 간 이끼 약병',color:'#8a8a3a',glass:'#c8c88a',design:'moss'},
-    {id:'thornComb',name:'벌집무늬 약병',color:'#e0a838',glass:'#f4d890',design:'comb'},
-    {id:'thornHusk',name:'허물빛 약병',color:'#cbb98f',glass:'#ece0c0',design:'husk'},
-    {id:'thornDrop',name:'핏방울 맺힌 약병',color:'#b02a3a',glass:'#e69aa0',design:'drop'}
+    {id:'thornDots',name:'점무늬 약병',color:'#8d63c8',glass:'#c7b0ec',design:'dots'},
+    {id:'thornStripes',name:'줄무늬 약병',color:'#38b8a0',glass:'#a8e6d8',design:'stripes'},
+    {id:'thornWaves',name:'물결무늬 약병',color:'#cfcbe0',glass:'#f0eefa',design:'waves'},
+    {id:'thornDiamonds',name:'마름모무늬 약병',color:'#8a8a3a',glass:'#c8c88a',design:'diamonds'},
+    {id:'thornSwirl',name:'소용돌이무늬 약병',color:'#e0a838',glass:'#f4d890',design:'swirl'},
+    {id:'thornChecks',name:'바둑무늬 약병',color:'#cbb98f',glass:'#ece0c0',design:'checks'},
+    {id:'thornZigzag',name:'지그재그무늬 약병',color:'#b02a3a',glass:'#e69aa0',design:'zigzag'}
   ];
   const THORN_APP_IDS=new Set(THORN_APPEARANCES.map(a=>a.id));
   const APP_BY_ID=new Map([...APPEARANCES,...THORN_APPEARANCES].map(a=>[a.id,a]));

@@ -541,6 +541,7 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
    if(!start)continue;let tgt=null,td=1e9;for(const key of reach){const[x,y]=key.split(',').map(Number);if(m[y][x]!==TT.FLOOR||(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;const d=Math.hypot(x-start.x,y-start.y);if(d>=2&&d<td){td=d;tgt={x,y}}}
    if(tgt)trail(start,tgt,{amp:2,k:1,r:1})}
   reach=ReachabilityService.playerSearch(up,{}).cells}
+ T.forest=T.forest.filter(t=>m[Math.floor(t.y-.5)]?.[Math.floor(t.x)]===TT.GARDEN_TREE); // a trail cut after the trees were set takes its trees with it
  for(const b of T.bigs)if(!b.old&&!reach.has(k(b.door.x,b.door.y)))throw Error('Thornwood: a great hall is sealed');
  // ---- loot and the first floor's gentle population
  const portalNear=p=>Math.hypot(p.x-up.x,p.y-up.y)<8||Math.hypot(p.x-down.x,p.y-down.y)<5;
