@@ -42,6 +42,8 @@ try {
         r.last = { bigs: T2.bigs.length, monsters: S2.monsters.length, items: S2.items.length };
         th.vis();
       }
+      // many rebuilds in a row: none may roll back (a hall left without a trail used to abort the whole rebuild)
+      r.stress = 0; for (let n = 0; n < 15; n++) if (th.recenter(true)) r.stress++;
       // flipping direction swaps what a great hall gives
       const run = th.run(); run.dir = 'up'; r.flip = th.recenter(true); r.dirAfter = run.dir;
     } catch (e) { r.fail.push(String(e && e.stack || e).slice(0, 300)) }
@@ -49,6 +51,7 @@ try {
   });
   console.log(JSON.stringify(out));
   assert.equal(out.fail.length, 0, out.fail.join(' | '));
+  assert.equal(out.stress, 15, '연속 재구성 중 롤백 없음 ' + out.stress);
   assert.ok(out.start && out.relic === 1 && out.portals.includes('up') && out.bigs.length >= 1, '시작 건물·유물·큰 건물');
 
   const flow = await s.page.evaluate(async () => {

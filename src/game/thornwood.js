@@ -486,9 +486,15 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  else if(T.start&&!PATCH)portal('up',{x:CX,y:CY-3},'thorn:1','down',`${def.name} 1층으로`);
  Object.assign(state.player,up);state.fixedStart={...up};const way=L2?up:down;state.fixedExit={...way};state.stairs={...way};
  // ---- the way on must be walkable without cutting a single bush, and every cabin must be reachable
- const reach=ReachabilityService.playerSearch(up,{}).cells;
+ let reach=ReachabilityService.playerSearch(up,{}).cells;
  if(!L2&&!reach.has(k(down.x,down.y)))throw Error('Thornwood: the way on is cut');
  for(const r of roomsOut)if(!L2&&!reach.has(k(r.cx,r.cy)))throw Error('Thornwood: a cabin is sealed');
+ // a hall whose door the first trails missed is joined to the reachable forest by one more trail before anything is given up
+ for(let pass=0;pass<3;pass++){const cut=T.bigs.filter(b=>!b.old&&!reach.has(k(b.door.x,b.door.y)));if(!cut.length)break;
+  for(const b of cut){let start=null,sd=1e9;for(const key of floor){const[x,y]=key.split(',').map(Number);if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)continue;const d=Math.hypot(x-b.door.x,y-b.door.y);if(d<sd&&d<=7&&m[y][x]===TT.FLOOR){sd=d;start={x,y}}}
+   if(!start)continue;let tgt=null,td=1e9;for(const key of reach){const[x,y]=key.split(',').map(Number);if(m[y][x]!==TT.FLOOR||(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;const d=Math.hypot(x-start.x,y-start.y);if(d>=2&&d<td){td=d;tgt={x,y}}}
+   if(tgt)trail(start,tgt,{amp:2,k:1,r:1})}
+  reach=ReachabilityService.playerSearch(up,{}).cells}
  for(const b of T.bigs)if(!b.old&&!reach.has(k(b.door.x,b.door.y)))throw Error('Thornwood: a great hall is sealed');
  // ---- loot and the first floor's gentle population
  const portalNear=p=>Math.hypot(p.x-up.x,p.y-up.y)<8||Math.hypot(p.x-down.x,p.y-down.y)<5;
