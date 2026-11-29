@@ -278,7 +278,7 @@ function branchSnapshot(){const raw=GameState.project({...state,branchWorld105:u
 function branchCarry(){return carryRunState57()}
 function branchEntrance({required=true}={}){
  if(!state||state.branchContext105)return false;state.branchPortals105=state.branchPortals105||[];
- let id={2:'canal',3:'granary',7:'stockade',9:'palace',12:'dojo',14:'mirror',16:'citadel'}[state.floor];if(id==='palace'){const w=state.branchWorld105||(state.branchWorld105={version:1,pages:{}});if(w.thornNine105===undefined){let h=0;for(const ch of String(state.runId984||state.runId||''))h=(h*31+ch.charCodeAt(0))>>>0;w.thornNine105=h%100<35}if(w.thornNine105)id='thorn'}if(!id||state.artifactDungeon46||state.shopIntermission?.active)return false;if(state.branchPortals105.some(p=>p.id===id)){branchEntrancePending(id,false);return true;}
+ const id={2:'canal',3:'granary',7:'stockade',9:'palace',12:'dojo',14:'mirror',16:'citadel'}[state.floor];if(!id||state.artifactDungeon46||state.shopIntermission?.active)return false;if(state.branchPortals105.some(p=>p.id===id)){branchEntrancePending(id,false);return true;}
  const cells=ReachabilityService.playerSearch(state.player,{unlock:true,openBoss:true}).cells,candidates=[],waterCells=[];if(id==='canal')for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(terrainBaseTile58(x,y)===TT.WATER)waterCells.push({x,y});
  for(const key of cells){const[x,y]=key.split(',').map(Number);if((!terrainSurface58(state.map[y][x])||[TT.WATER,TT.VOID,TT.LAVA,TT.MERCURY].includes(state.map[y][x]))||OccupancyService.isOccupied(x,y)||state.items.some(i=>i.x===x&&i.y===y)||Math.max(Math.abs(x-state.stairs.x),Math.abs(y-state.stairs.y))<4)continue;
  const waterDist=id==='canal'?Math.min(...waterCells.map(q=>Math.max(Math.abs(q.x-x),Math.abs(q.y-y)))):0,walls=DIRS4.filter(([dx,dy])=>tileBlocksSight(state.map[y+dy]?.[x+dx])).length;
@@ -1512,7 +1512,7 @@ const n=nodes[b.node],s=black&&b.summit?'ironstone':'wood';for(let y=b.y;y<b.y+b
  const portal=(pid,q,to,arrival,label)=>{put(q.x,q.y,TT.PORTAL,t.surfaces[k(q.x,q.y)]||'stone',t.heights[q.y][q.x]);state.branchPortals105.push({id:pid,kind:'branch',...q,to,arrival,label})};
  portal('up',up,level>1?`${id}:1`:black?'stockade:2':'main:7',level>1?'down':black?'black':'stockade',level>1?`${def.name} 1층으로`:black?'산채 2층으로':'만루 7층으로');
  if(black&&level===1&&state.branchWorld105.blackReturn105)Object.assign(state.branchPortals105[0],state.branchWorld105.blackReturn105);
- if(level===1)portal('down',down,`${id}:2`,'up',`${def.name} 2층으로`);else if(!black)portal('black',down,'black:1','up','흑산채 입구');
+ if(level===1)portal('down',down,`${id}:2`,'up',`${def.name} 2층으로`);else if(!black){let h=0;for(const ch of String(state.runId984||state.runId||''))h=(h*31+ch.charCodeAt(0))>>>0;if(h%100<25)portal('black',down,'thorn:1','thorn','가시숲 입구');else portal('black',down,'black:1','up','흑산채 입구')}
  Object.assign(state.player,up);state.fixedStart={...up};state.fixedExit={...down};
  if(id==='stockade'&&level===2)mineEnsureEntrance({required:true});
  const traversal=ReachabilityService.playerSearch(up,{unlock:true}),reach=traversal.cells;
@@ -2862,7 +2862,7 @@ const BRANCH_DEFS105=Object.freeze({
  mine:{name:'광산',count:2,parent:7,parentBranch:'stockade',parentLevel:2,titles:['등롱 갱도','꺼져 가는 심부'],color:'#d3a46b'},
  black:{name:'흑산채',count:2,parent:7,parentBranch:'stockade',parentLevel:2,titles:['고목 능선','흑기 정상성'],color:'#ac8eae'},
  mirror:{name:'천면경탑',count:3,parent:14,climbs105:true,titles:['반영 회랑','어긋난 난간','파경대'],color:'#b4c1c7'},
- thorn:{name:'가시숲',count:3,parent:9,titles:['굽이치는 가시길','가시 미궁','둥지 대굴'],color:'#9b7fc4'}
+ thorn:{name:'가시숲',count:3,parent:7,parentBranch:'stockade',parentLevel:2,titles:['굽이치는 가시길','가시 미궁','둥지 대굴'],color:'#9b7fc4'}
 });
 function produceWallMaterials105(world=state,reset=false){
  if(!world?.map?.length)return;

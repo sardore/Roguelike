@@ -515,7 +515,7 @@ function releaseBossWave(predicate,color='#c8b4da'){
  for(const child of summons){child.hp=0;child.deathProcessed57=true;clearIntent(child);burst(child.x,child.y,color,12,.65);OccupancyService.removeMonster(child)}
  return summons.size;
 }
-function tickBossFixture(fixture){if(fixture.combatFixture54==='core')summonCoreWave(fixture);else if(fixture.combatFixture54==='silk')summonSilkWave(fixture);else if(fixture.combatFixture54==='mirrorOrb')tickMirrorOrb(fixture);else if(fixture.combatFixture54==='flashBomb')tickFlashBomb(fixture);}
+function tickBossFixture(fixture){if(fixture.combatFixture54==='core')summonCoreWave(fixture);else if(fixture.combatFixture54==='silk')summonSilkWave(fixture);else if(fixture.combatFixture54==='mirrorOrb')tickMirrorOrb(fixture);else if(fixture.combatFixture54==='flashBomb')tickFlashBomb(fixture);else if(fixture.combatFixture54==='mantisEgg')tickMantisEgg(fixture);}
 function summonSilkWave(mirror){
  if(mirror.silkMirrorColor54!=='black'||!mirror.silkWave54||mirror.hp<=0)return;
  const clock=mirror.silkWave54,boss=bossOwner(mirror,'needle'),rule=BOSS_ARENA_RULES.silk;if(!boss||clock.lastTurn===state.floorTurn)return;clock.lastTurn=state.floorTurn;
@@ -1307,6 +1307,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
   function executeMonsterIntent(m,immediate=null){const I=immediate||m.intent61;if(!I)return false;if(!immediate&&!m.crossfire&&state.turn<=(I.armedPlayerTurn??state.turn))return true;const targets=bossAreaTargets(m,I.cells),target=targets[0]||selectCombatOpponent(m),hit=targets.length>0;
     if(I.type==='blast'){alertNearby(I.data.x,I.data.y,9,'explosion');projectileFX(m.x,m.y,I.data.x,I.data.y,'#d7a36c',{kind:'shell',life:720/automationPresentationRate70()});for(const target of bossAreaTargets(m,I.cells))monsterAttacksTarget(m,I.data.bonus??3,{target,delivery:'area',reflectable:false,range:10,origin57:{x:I.data.x,y:I.data.y},impactDelay:720*.74/automationPresentationRate70(),discoveryEvade:!!m.crossfire});if(m.crossfire)m.nextArtilleryTurn=state.turn+m.crossfire.cooldown;}
     else if(I.type==='phoenixDash'){resolvePhoenixDash(m,I)}
+    else if(I.type==='scytheCross'){resolveScytheCross(m,I)}
     else if(I.type==='fire'){alertNearby(I.data.x,I.data.y,8,'explosion');projectileFX(m.x,m.y,I.data.x,I.data.y,'#f0823c',{kind:'shell',element:'fire',cells:I.cells,life:720/automationPresentationRate70()});for(const target of bossAreaTargets(m,I.cells))monsterAttacksTarget(m,2,{target,delivery:'area',reflectable:false,range:10,damageElement105:'fire',impactDelay:720*.74/automationPresentationRate70()});addField('fire',I.data.x,I.data.y,4,I.cells||null,{...effectSource57(m),terrainAttack105:true});burst(I.data.x,I.data.y,'#f0823c',18,.9,720*.74/automationPresentationRate70())}
     else if(I.type==='shackleCounter'){
       m.shackleCounterTurn=state.turn;
@@ -1449,6 +1450,8 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
   function specialTurn(m,ignoredDistance=null,target=state.player){const floor=combatDepth(m);if((target===state.player&&playerConcealedFrom(m))){if(m?.intent61)return executeMonsterIntent(m);if(m?.role61==='asura')return asuraTurn(m,entityDistance57(m,target));return false}if(globalThis.__MANRU_LEGEND47__?.enemySpecial?.(m,target))return true;if((!m?.role61&&!m?.passageSeal&&!m?.sealingWard)||m.boss||!m.alerted||!combatTargetValid57(m,target))return false;if(m.intent61)return executeMonsterIntent(m);if(m.skillSeal105>0)return false;if(!actorDetectedTarget57(m,target,monsterSenseRadius(m)))return false;const d=entityDistance57(m,target),phase=(m.x*3+m.y*5)%7;
     if(m.role61==='asura'&&asuraTurn(m,d,target))return true;
     if(m.phoenixDash105&&startPhoenixDash(m,target,d))return true;
+    if(m.scytheCross105&&!m.intent61&&startScytheCross(m,target,d))return true;
+    if(m.eggLayer105&&!m.intent61&&layMantisEggs(m))return true;
     if(m.role61==='coffin'&&d<=COFFIN_WALL.range&&monsterAttackLineR(m,COFFIN_WALL.range,{target}).ok&&startCoffinWall(m,target))return true;
     if(m.intent61)return executeMonsterIntent(m);
     
@@ -2149,6 +2152,7 @@ function killMonster(mon){
   if(!state||!mon)return false;if(!state.debugBattle57&&factionsHostile57(entityFaction(state.player),entityFaction(mon))&&mon.boss&&mon.storyPhase992===1&&state.floor===25&&typeof globalThis.storyBreakFriendMask992==='function')return globalThis.storyBreakFriendMask992(mon);if(!(state.monsters||[]).includes(mon)||mon.deathProcessed57)return false;if(mon.revivalLives57){if(mon.revivePhase57==='corpse')return true;if(beginMonsterRevival(mon))return true;}mon.deathProcessed57=true;vfVibrate(mon.boss?HAPTIC_PATTERN57.bossKill:HAPTIC_PATTERN57.kill);const charred=mon.kind==='plant'&&mon.lastDamageElement105==='fire';if(!charred)globalThis.__MANRU_DEATH_FX54__?.record?.(mon);else{if(!mon.summonOwner105)dropBurntCharcoal105(mon.x,mon.y);elementBreakFx105(mon.x,mon.y,'fire')}delete mon.plantBurn105;
   if(mon.combatFixture54==='mirrorOrb')explodeMirrorOrb(mon,bossOwner(mon,'mirrorKeeper105'));
   if(mon.combatFixture54==='flashBomb')flashBombDetonate(mon,null,true);
+  if(mon.combatFixture54==='mantisEgg')mantisEggBurst(mon,false,true);
   const reward=monsterRewardPolicy(mon);if(mon.summonsVanish&&releaseBossWave(child=>bossChildOf(child,mon),'#6d4b8f'))addLog(`${mon.name}이 쓰러지자 불려 나온 것들이 흩어졌다.`);if(mon.boss){if(mon.bossPattern==='keeper'&&reward.kills&&!state.debugBattle57)releaseKeeperExit54(mon);for(const fixture of [...state.monsters])if(bossChildOf(fixture,mon)&&fixture.combatFixture54){OccupancyService.removeMonster(fixture)};releaseBossWave(child=>bossChildOf(child,mon)&&(child.coreWave54||child.silkSourceMirror54));delete mon.silk54;clearIntent(mon)}OccupancyService.removeMonster(mon);if(mon.mirrorKeeper105||mon.mirrorCopy105)expireCombatFields({movement:true});summonRecordKill(mon,reward);if(mon.duelOpponent)duelOpponentDown();if(mon.bossPattern==='palaceKing105')palaceKingDefeated(mon);if(mon.martialActor105&&reward.kills)dojoDefeated(mon);if(mon.combatFixture54==='silk')severSilk(mon);if(mon.combatFixture54==='core')releaseCorePhase(mon);if(reward.kills)state.player.kills++;if(reward.xp&&!mon.boss)state.player.xp+=mon.xp||0;
   if(!mon.combatFixture54&&!charred)state.decals.push({x:mon.x,y:mon.y,type:mon.kind==='undead'?'bones':'corpse',color:mon.color||'#d7dde6',t:performance.now()});
   if(mon.deathBlast){const r=mon.deathBlast,cells=intentCells(mon.x,mon.y,r.radius),keys=new Set(cells.map(c=>k(c.x,c.y)));impact(mon.x,mon.y,'#f1b36a',8);burst(mon.x,mon.y,'#d17b42',28,1.3);alertNearby(mon.x,mon.y,10,'explosion');addLog(`${mon.name}의 화약 자폭!`);for(const target of [state.player,...state.monsters]){if(target.hp<=0||!factionsHostile57(entityFaction(mon),entityFaction(target))||!entityFootprintCells57(target).some(c=>keys.has(k(c.x,c.y)))||!entityCombatLineCheckR(mon,target,{range:r.radius,units:false,ignore:target}).ok)continue;const damage=damageEntity(target,Math.max(1,Math.round(mon.atk+r.bonus)),mon,null,{delivery:'area'});if(damage>0)floatText(target.x,target.y,'-'+damage,'#ffb675',14);if(target.hp<=0){if(target===state.player)die(mon.name+'의 자폭');else killMonster(target)}}}
@@ -2541,15 +2545,49 @@ function resolvePhoenixDash(mon,I){
   for(const victim of opponents()){
    if(pierced.has(victim)||!monCovers(victim,c.x,c.y))continue;pierced.add(victim);
    monsterAttacksTarget(mon,4,{target:victim,delivery:'melee',range:1,reflectable:false,discoveryEvade:true});
-   const cells=elementCells105(c.x,c.y,2),dmg=Math.max(1,Math.round(mon.atk*1.5));
-   impact(c.x,c.y,'#ff9652',9);burst(c.x,c.y,'#ff7a2e',36,1.5);elementAttackFx105('fire',cells,{x:c.x,y:c.y});alertNearby(c.x,c.y,9,'explosion');
-   for(const t of [state.player,...state.monsters]){if(t===mon||t.hp<=0||!effectCanAffect57(effect,t)||!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,'fire',dmg,{effect,source:'불사조 폭염',color:'#ff9652',contactHandled105:true})}
-   addField('fire',c.x,c.y,4,cells,{...effect,terrainAttack105:true});
+   const rule=mon.phoenixDash105,el=rule.element||'fire',cells=elementCells105(c.x,c.y,rule.burstRadius??2),dmg=Math.max(1,Math.round(mon.atk*1.5));
+   impact(c.x,c.y,'#ff9652',9);burst(c.x,c.y,el==='fire'?'#ff7a2e':'#9bd06a',36,1.5);elementAttackFx105(el,cells,{x:c.x,y:c.y});alertNearby(c.x,c.y,9,'explosion');
+   for(const t of [state.player,...state.monsters]){if(t===mon||t.hp<=0||!effectCanAffect57(effect,t)||!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,el,dmg,{effect,source:rule.sourceName||'불사조 폭염',color:'#ff9652',contactHandled105:true})}
+   if(el==='fire')addField('fire',c.x,c.y,4,cells,{...effect,terrainAttack105:true});
   }
  }
  let landing=null;for(let i=I.cells.length-1;i>=0;i--){const c=I.cells[i];if(!OccupancyService.isOccupied(c.x,c.y)&&PlacementService.monsterCanStand(mon,c.x,c.y)){landing=c;break}}
  if(landing){projectileFX(start.x,start.y,landing.x,landing.y,'#ff9a3c');OccupancyService.move(mon,landing.x,landing.y);burst(landing.x,landing.y,'#ffcf6a',16,.9)}
  addLog(pierced.size?`${mon.name}가 ${pierced.size}기를 꿰뚫고 불길을 터뜨렸다.`:`${mon.name}가 불길을 끌며 돌진했다.`)
+}
+
+// 큰사마귀: a one-turn warning, then a cross of scythe cuts (rays from the marked cell, like the master's flash bombs); and eggs that burst in 3x3.
+function startScytheCross(mon,target,d){
+ const rule=mon.scytheCross105;if(!rule||state.turn<(mon.nextScytheTurn||0)||d>rule.range||!combatTargetValid57(mon,target)||mon.skillSeal105>0||!monsterAttackLineR(mon,rule.range,{target}).ok)return false;
+ const cells=[{x:target.x,y:target.y},...flashBombRays({x:target.x,y:target.y},rule.len,DIRS4).flatMap(q=>q.cells)];
+ if(!setMonsterIntent(mon,'scytheCross',cells,'십자 낫질 예고',{force61:true,bonus:rule.bonus}))return false;
+ mon.nextScytheTurn=state.turn+rule.cooldown;return true
+}
+function resolveScytheCross(mon,I){
+ for(const c of I.cells){burst(c.x,c.y,'#9bd06a',8,.8);impact(c.x,c.y,'#cfe8a0',3)}
+ alertNearby(mon.x,mon.y,9,'combat');let hit=0;
+ for(const target of bossAreaTargets(mon,I.cells)){if(!combatTargetValid57(mon,target))continue;monsterAttacksTarget(mon,I.data.bonus??4,{target,delivery:'melee',range:1,reflectable:false,discoveryEvade:true});hit++}
+ addLog(hit?`${mon.name}의 낫이 십자로 휘둘러졌다.`:`${mon.name}가 낫을 허공에 휘둘렀다.`)
+}
+function layMantisEggs(mon){
+ const rule=mon.eggLayer105;if(!rule||state.turn<(mon.nextEggTurn||0)||mon.skillSeal105>0)return false;
+ const live=state.monsters.filter(m=>m.hp>0&&m.combatFixture54==='mantisEgg').length;if(live>=rule.max)return false;
+ const spots=[];for(let y=mon.y-3;y<=mon.y+3;y++)for(let x=mon.x-3;x<=mon.x+3;x++){if(x<1||y<1||x>=COLS-1||y>=ROWS-1||monCovers(mon,x,y)||OccupancyService.isOccupied(x,y))continue;if(PlacementService.monsterCanStand({name:'사마귀 알',fixed:true},x,y))spots.push({x,y})}
+ if(spots.length<2)return false;let n=0;
+ for(let i=0;i<rule.count&&spots.length;i++){const p=spots.splice(Math.floor(globalThis.__MANRU_RANDOM57__()*spots.length),1)[0],egg=spawnNamed('사마귀 알',p,{placementMode:'exact',provenance:'mantis-egg'});if(egg){egg.fuse105=rule.fuse;egg.branch105='thorn';burst(p.x,p.y,'#e8e0b0',10,.7);n++}}
+ if(!n)return false;mon.nextEggTurn=state.turn+rule.cooldown;addLog(`${mon.name}가 알을 낳았다. 곧 터질 것이다.`);return true
+}
+function tickMantisEgg(egg){
+ if(egg.hp<=0||egg.eggSpent105)return;egg.fuse105=(egg.fuse105??4)-1;egg.hitUntil=performance.now()+140;
+ if(egg.fuse105<=0){mantisEggBurst(egg,true);return}
+ floatText(egg.x,egg.y,String(egg.fuse105),'#e8e0b0',12)
+}
+function mantisEggBurst(egg,hatch,fromKill=false){
+ if(!egg||egg.eggSpent105)return;egg.eggSpent105=true;const cells=intentCells(egg.x,egg.y,1),effect=effectSource57(egg);
+ elementAttackFx105('earth',cells,{x:egg.x,y:egg.y});burst(egg.x,egg.y,'#e8e0b0',22,1.1);impact(egg.x,egg.y,'#cfe8a0',6);alertNearby(egg.x,egg.y,8,'explosion');
+ for(const t of [state.player,...state.monsters]){if(t===egg||t.hp<=0||t.combatFixture54==='mantisEgg'||t.name==='큰사마귀'||!factionsHostile57(entityFaction(egg),entityFaction(t))&&t!==state.player)continue;if(!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,'earth',7,{effect,source:'알 폭발',color:'#cfe8a0'})}
+ const at={x:egg.x,y:egg.y};if(!fromKill){egg.hp=0;egg.deathProcessed57=true;OccupancyService.removeMonster(egg)}
+ if(hatch){const sp=spawnNamed('독거미',at,{placementMode:'local',origin:at,radius:2,provenance:'mantis-hatch'});if(sp){sp.branch105='thorn';sp.alerted=true}}
 }
 function enemySpecial47(m,target=state.player){
  if((target===state.player&&playerConcealedFrom(m))||!m?.legendMob47||!m.alerted||!combatTargetValid57(m,target)||m.stunned>0||m.skillSeal105>0)return false;const d=entityDistance57(m,target),phase=(m.x*5+m.y*3)%6,skill=m.legendSkill47;

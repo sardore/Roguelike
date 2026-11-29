@@ -8,7 +8,8 @@
    blows, red ones stab whoever comes near), side trails to clearings and cabins, loops, and cabins with a rear door and a back
    path. Floors 2 and 3 use the same generator for now. */
 const THORN_W=121,THORN_H=129,THORN_SIZE=Object.freeze([THORN_W,THORN_H]);
-const THORN_ROSTER=Object.freeze([['객잔 쥐',7],['독꽃',4],['독거미',4]]);
+const THORN_ROSTER=Object.freeze([['객잔 쥐',7],['독꽃',4],['독거미',4],['벌레덤불',3]]);
+const THORN_ROSTER3=Object.freeze([['독거미',4],['지네',3],['장수풍뎅이',3],['가루나방',3],['벌레덤불',3],['어미거미',1]]);
 // 0 thorn, 1 rot, 2 fungus, 3 web, 4 blood: big soft regions; the start is always the thorn zone
 function thornZoneAt(x,y,T){
  if(T.zoneMap)return T.zoneMap.charCodeAt(y*THORN_W+x)-48;
@@ -170,10 +171,10 @@ function buildThornwood(level){
   for(const[x,y]of cells){put(x,y,TT.FLOOR,floorSurf);reserved.add(k(x,y));floor.add(k(x,y))}return{set,walls}};
  // a wall cell with interior on one side and rock on the other can become a door; pick the one nearest/farthest from a point
  const doorSpots=(set,walls)=>{const r=[];for(const key of walls){const[x,y]=key.split(',').map(Number);for(const[dx,dy]of DIRS4)if(set.has(k(x+dx,y+dy))&&isWall(x-dx,y-dy)&&!walls.has(k(x-dx,y-dy))&&!reserved.has(k(x-dx,y-dy)))r.push({x,y,ox:-dx,oy:-dy})}return r};
- const apron=(d,surf,n=2)=>{for(let s=1;s<=n;s++)for(let q=-1;q<=1;q++){const x=d.x+d.ox*s+(d.oy?q:0),y=d.y+d.oy*s+(d.ox?q:0);put(x,y,TT.FLOOR,surf);floor.add(k(x,y));route.add(k(x,y))}};
+ const apron=(d,surf,n=2)=>{for(let s=1;s<=n;s++)for(let q=-1;q<=1;q++){const x=d.x+d.ox*s+(d.oy?q:0),y=d.y+d.oy*s+(d.ox?q:0);if(reserved.has(k(x,y)))continue;put(x,y,TT.FLOOR,surf);floor.add(k(x,y));route.add(k(x,y))}};
  if(L2){const sd=run.seed;
   for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){const key=k(x,y);if(reserved.has(key))continue;const f=thornFieldAt(x+T.ox,y+T.oy,sd);if(!f.k)continue;
-   if(f.k===3)put(x,y,TT.WATER,'stream');else{put(x,y,TT.FLOOR,f.k===4?'rotPlank':f.k===2?'thornMoss':'thornTrail');floor.add(key);if(f.k===4)T.bridges[key]=true;if(f.c)route.add(key)}}}
+   if(f.k===3){put(x,y,TT.WATER,'stream');water.add(key)}else{put(x,y,TT.FLOOR,f.k===4?'rotPlank':f.k===2?'thornMoss':'thornTrail');floor.add(key);if(f.k===4)T.bridges[key]=true;if(f.c)route.add(key)}}}
  // ---- great halls (floor 2): stone compounds with a shape of their own, set into the forest between the trails. They are placed first and the trails
  //      are carved round them, so a hall never takes a road's place; each is tied to the trails by a door at its near end.
  const BIG_GUARDS={4:[['지네',2],['독꽃',1]],2:[['독꽃',3],['가루나방',1]],3:[['어미거미',1],['독거미',2]],0:[['객잔 쥐',3],['독꽃',1]]};
@@ -278,7 +279,7 @@ function buildThornwood(level){
   const pts=best.pts;for(const[x,y]of pts){put(x,y,TT.FLOOR,'thornMoss');floor.add(k(x,y));route.add(k(x,y))}
   for(let yy=y0;yy<y0+N;yy++)for(let xx=x0;xx<x0+N;xx++)reserved.add(k(xx,yy));
   const s=pts[0],ox=Math.sign(s[0]-cx)||1,oy=Math.sign(s[1]-cy)||1;
-  for(let q=1;q<=3;q++){put(s[0]+ox*q,s[1]+oy*q,TT.FLOOR,'thornTrail');floor.add(k(s[0]+ox*q,s[1]+oy*q));route.add(k(s[0]+ox*q,s[1]+oy*q));put(s[0]+ox*q,s[1]+oy*(q-1),TT.FLOOR,'thornTrail');floor.add(k(s[0]+ox*q,s[1]+oy*(q-1)))}
+  for(let q=1;q<=3;q++){if(reserved.has(k(s[0]+ox*q,s[1]+oy*q))||reserved.has(k(s[0]+ox*q,s[1]+oy*(q-1))))continue;put(s[0]+ox*q,s[1]+oy*q,TT.FLOOR,'thornTrail');floor.add(k(s[0]+ox*q,s[1]+oy*q));route.add(k(s[0]+ox*q,s[1]+oy*q));put(s[0]+ox*q,s[1]+oy*(q-1),TT.FLOOR,'thornTrail');floor.add(k(s[0]+ox*q,s[1]+oy*(q-1)))}
   trail({x:s[0]+ox*3,y:s[1]+oy*3},target,{amp:1.5,k:1,r:1});
   const end=pts[pts.length-1];spirals.push({x:end[0],y:end[1],path:pts.map(([x,y])=>({x,y}))});
   for(const q of[1,2,3])bonus.push({x:pts[pts.length-q][0],y:pts[pts.length-q][1]});state.rooms.push({x:x0,y:y0,w:N,h:N,cx:end[0],cy:end[1]});return true};
@@ -399,7 +400,7 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  T.forest.sort((a,b)=>a.y-b.y||a.x-b.x);
  // ---- portals and arrival
  const portal=(id,p,to,arrival,label)=>{setTerrainTile58(m,p.x,p.y,TT.PORTAL);ter.surfaces[k(p.x,p.y)]='thornMoss';state.branchPortals105.push({id,kind:'branch',...p,to,arrival,label})};
- if(!L2){portal('up',up,level===1?`main:${def.parent}`:`thorn:${level-1}`,level===1?'thorn':'down',level===1?`만루 ${def.parent}층으로`:`${def.name} ${level-1}층으로`);
+ if(!L2){portal('up',up,level===1?'stockade:2':`thorn:${level-1}`,level===1?'black':'down',level===1?'산채 2층으로':`${def.name} ${level-1}층으로`);
   if(level<def.count)portal('down',down,`thorn:${level+1}`,'up',`${def.name} ${level+1}층`)}
  else if(T.start&&!PATCH)portal('up',{x:CX,y:CY-3},'thorn:1','down',`${def.name} 1층으로`);
  Object.assign(state.player,up);state.fixedStart={...up};const way=L2?up:down;state.fixedExit={...way};state.stairs={...way};
@@ -415,7 +416,12 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  for(const p of islandLoot)if(m[p.y][p.x]===TT.FLOOR){if(rnd()<.7)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
  const open=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(p=>m[p.y][p.x]===TT.FLOOR&&!T.bridges[k(p.x,p.y)]&&reach.has(k(p.x,p.y))&&!portalNear(p));
  const spawn=(name,p)=>{const mon=spawnNamed(name,p,{placementMode:'exact',provenance:'subbranch-random-v3'});if(mon)mon.branch105='thorn';return mon};
- if(!L2)for(const[name,count]of THORN_ROSTER)for(let n=0;n<count&&open.length;n++)spawn(name,open.splice(ri(0,open.length-1),1)[0]);
+ if(!L2){for(const[name,count]of level===3?THORN_ROSTER3:THORN_ROSTER)for(let n=0;n<count&&open.length;n++)spawn(name,open.splice(ri(0,open.length-1),1)[0]);
+  if(level===1){const wc=[...water].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}});for(let n=0;n<2&&wc.length;n++)spawn('검은소금쟁이',wc.splice(ri(0,wc.length-1),1)[0])}
+  if(level===3){ // the great mantis lies in the farthest clearing, with the eggs of its brood about it
+   const far=T.clearings.filter(c=>reach.has(k(c.x,c.y))).sort((a,b2)=>Math.hypot(b2.x-up.x,b2.y-up.y)-Math.hypot(a.x-up.x,a.y-up.y))[0]||down;
+   const m2=spawn('큰사마귀',{x:far.x,y:far.y});if(m2){m2.alerted=false;T.boss=true}}
+ }
  else{
   const NAMES=['객잔 쥐','독꽃','독거미','지네','벌레덤불','가루나방','무당벌레 떼','장수풍뎅이'],WT={0:[3,3,2,3,3,1,3,1],4:[3,3,2,3,3,1,3,1],2:[2,6,3,3,4,3,1,1],3:[1,2,6,3,2,3,1,2]};
   const farOpen=open.filter(p=>!inFz(p.x,p.y)&&Math.hypot(p.x-CX,p.y-CY)>12);
