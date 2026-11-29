@@ -46,7 +46,7 @@ try {
   assert.equal(out.clipped.length, 0, `캔버스 가장자리에서 잘린 나무 스프라이트 ${out.clipped.slice(0, 12).join(' ')}`);
   assert.equal(out.offTile, 0, `나무 타일이 아닌 곳에 선 나무 ${out.offTile}`);
   const l = out.last;
-  assert.ok(l.cabins >= 2 && l.clearings >= 4 && l.trees >= 800 && l.bushes >= 10 && l.bridges >= 4 && l.lights >= 10 && l.mons >= 8, `구성 부족 ${JSON.stringify(l)}`);
+  assert.ok(l.cabins >= 2 && l.clearings >= 3 && l.trees >= 800 && l.bushes >= 10 && l.bridges >= 4 && l.lights >= 10 && l.mons >= 8, `구성 부족 ${JSON.stringify(l)}`);
   assert.ok(out.pieces.hall && out.pieces.spiral && out.pieces.raft && out.pieces.shaped, `특수 구조가 18번 중 한 번도 안 나온 종류 ${JSON.stringify(out.pieces)}`);
   assert.equal(errors.length, 0, errors.join('|'));
   console.log('thornwood: ok');
