@@ -22,7 +22,28 @@ function thornZoneAt(x,y,T){
 //      is copied to the centre of a freshly generated map, so nothing visible changes while everything beyond it does.
 const THORN_ZONE_OF_THEME={blood:4,fungus:2,web:3};
 const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall';
-function thornRun(){const w=state.branchWorld105||(state.branchWorld105={version:1,pages:{}});return w.thornRun||(w.thornRun={n:0,bigs:0,miss:0,dir:'down',theme:''})}
+// ---- the field (floor 2): a procedural world sampled at (x,y)+offset, after the Abyss of Dungeon Crawl: a Voronoi net of cells whose borders are the
+//      trails (so every trail joins another and nothing is sealed), each cell its own kind of ground, and rivers that run along the edges of a larger net.
+function thornHash(x,y,s){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177))>>>0;h=Math.imul(h^(h>>>13),1103515245)>>>0;return(h^(h>>>16))>>>0}
+function thornWorley(x,y,seed,scale){
+ const gx=x/scale,gy=y/scale,ix=Math.floor(gx),iy=Math.floor(gy);let f1=1e9,f2=1e9,id1=0,id2=0;
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const cx=ix+dx,cy=iy+dy,h1=thornHash(cx,cy,seed),h2=thornHash(cx,cy,seed+7),d=Math.hypot(cx+.12+.76*(h1%1000)/1000-gx,cy+.12+.76*(h2%1000)/1000-gy)*scale;
+  if(d<f1){f2=f1;id2=id1;f1=d;id1=thornHash(cx,cy,seed+1)}else if(d<f2){f2=d;id2=thornHash(cx,cy,seed+1)}}
+ return{f1,f2,id:id1,id2}}
+// 0 forest, 1 trail, 2 open ground, 3 water, 4 plank bridge; c: on the middle of a trail
+function thornFieldAt(wx,wy,seed){
+ const A=thornWorley(wx,wy,seed,30),e=A.f2-A.f1,ek=thornHash(Math.min(A.id,A.id2),Math.max(A.id,A.id2),seed+3),open=ek%7!==0,tw=3+(ek%5)*.45,ct=thornHash(A.id,0,seed+5)%100;
+ let kind=0,c=false;
+ if(open&&e<tw){kind=1;c=e<tw*.5}
+ else if(ct>=45&&ct<60){kind=2;if((((wx%7)+7)%7===0&&((wy%7)+7)%7===0)&&thornHash(wx,wy,seed+9)%3)kind=0}   // a meadow with a few lone trees
+ else if(ct>=60&&ct<73){kind=thornNoise(wx,wy,5.5,seed+11)>.5?0:2}                                              // a thicket: blobs of forest with passages between
+ else if(ct>=73&&ct<83){kind=A.f1<6+thornHash(A.id,1,seed)%4?3:0}                                              // a pond at the heart of the cell
+ else if(ct>=83&&ct<93){const dx=Math.abs(((wx%6)+6)%6-3),dy=Math.abs(((wy%6)+6)%6-3);kind=dx+dy<=1?0:2}       // a field of standing pillars
+ else if(ct>=93)kind=thornHash(wx,wy,seed+13)%100<4?0:2                                                         // sparse wastes
+ const xr=wx+(thornNoise(wx,wy,11,seed+21)-.5)*18,yr=wy+(thornNoise(wx+50,wy,11,seed+22)-.5)*18,B=thornWorley(xr,yr,seed+31,64);
+ if(B.f2-B.f1<3.2&&thornHash(Math.min(B.id,B.id2),Math.max(B.id,B.id2),seed+33)%4===0)kind=kind===1?4:3;
+ return{k:kind,c}}
+function thornRun(){const w=state.branchWorld105||(state.branchWorld105={version:1,pages:{}});return w.thornRun||(w.thornRun={n:0,bigs:0,miss:0,dir:'down',theme:'',seed:0})}
 function thornKey(key,dx,dy){const[x,y]=key.split(',').map(Number);return(x+dx)+','+(y+dy)}
 function thornShiftObj(o,dx,dy,keys){const r={...o};for(const f of keys)if(Number.isFinite(r[f]))r[f]+=f[0]==='y'||f==='cy'?dy:dx;return r}
 function thornCapturePatch(){
@@ -36,7 +57,7 @@ function thornCapturePatch(){
  const rec=(list,test)=>list.filter(test).map(r=>structuredClone(r));
  const inRec=r=>inb(r.x,r.y)||inb(r.cx??r.x,r.cy??r.y);
  const seen=[];for(const key of state.seen){const[x,y]=key.split(',').map(Number);if(inb(x,y))seen.push(key)}
- return{box:{x0,y0,x1,y1},shift:{dx:(THORN_W>>1)-p.x,dy:(THORN_H>>1)-p.y},cells,
+ return{ox:T.ox,oy:T.oy,box:{x0,y0,x1,y1},shift:{dx:(THORN_W>>1)-p.x,dy:(THORN_H>>1)-p.y},cells,
   cabins:rec(T.cabins,inRec),clearings:rec(T.clearings,inRec),halls:rec(T.halls,inRec),spirals:rec(T.spirals,s=>inb(s.x,s.y)),rafts:rec(T.rafts,r=>inb(r.x,r.min)),bigs:rec(T.bigs,inRec),backPaths:rec(T.backPaths,inRec),plugs:rec(T.plugs,inRec),
   lights:T.lights.filter(l=>inb(l.x,l.y)).map(l=>({...l})),forest:T.forest.filter(t=>inb(Math.floor(t.x),Math.floor(t.y-.5))).map(t=>({...t})),
   rafts2:state.rafts.filter(r=>inb(r.x,r.min)).map(r=>({...r})),portals:state.branchPortals105.filter(q=>inb(q.x,q.y)).map(q=>({...q})),rooms:state.rooms.filter(r=>inb(r.cx,r.cy)).map(r=>({...r})),
@@ -74,21 +95,22 @@ function buildThornwood(level){
  if(W!==THORN_W||H!==THORN_H)throw Error('Thornwood map size');
  state.keyPlan96=null;state.floor2Choice63=null;state.generationInProgress57=true;state.rafts=[];
  const rnd=()=>globalThis.__MANRU_RANDOM57__(),ri=(a,b)=>Math.floor(rnd()*(b-a+1))+a,pick=list=>list[ri(0,list.length-1)],clampi=(v,a,b)=>Math.max(a,Math.min(b,v));
- const T=ter.thorn105={version:2,threeZones:level===1,zoneSeed:ri(1,9999),up:null,bushes:{},bridges:{},cabins:[],clearings:[],halls:[],spirals:[],rafts:[],bigs:[],start:null,plugs:[],backPaths:[],forest:[],props:{},deco:{},lights:[],shortcuts:[]};
+ const T=ter.thorn105={version:2,threeZones:level===1,zoneSeed:ri(1,9999),up:null,bushes:{},bridges:{},ox:0,oy:0,cabins:[],clearings:[],halls:[],spirals:[],rafts:[],bigs:[],start:null,plugs:[],backPaths:[],forest:[],props:{},deco:{},lights:[],shortcuts:[]};
  // a tree, a bush or a piece of furniture is an overlay that needs ground under it, like the mountain builder does
  const put=(x,y,tile,s)=>{if(x<1||y<1||x>=W-1||y>=H-1)return false;if(terrainLayerCatalog58().overlays.has(tile)&&!terrainSurface58(terrainBaseTile58(x,y)))setTerrainTile58(m,x,y,TT.FLOOR);setTerrainTile58(m,x,y,tile);ter.surfaces[k(x,y)]=s;delete ter.props[k(x,y)];return true};
  const isWall=(x,y)=>m[y]?.[x]===TT.WALL;
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)ter.surfaces[k(x,y)]='thicket';
+ const L2=level===2;
  // ---- the stream: a winding two-cell channel from the north edge to the south edge
  const sx=Math.round(W*.56)+ri(-4,4),water=new Set(),streamX=y=>sx+Math.round(3*Math.sin(y*.09)+2*Math.sin(y*.23+1));
- for(let y=1;y<H-1;y++)for(let dx=0;dx<2;dx++){const x=streamX(y)+dx;put(x,y,TT.WATER,'stream');water.add(k(x,y))}
- const nearStream=(x,y)=>Math.abs(x-streamX(y))<=6;
+ if(!L2)for(let y=1;y<H-1;y++)for(let dx=0;dx<2;dx++){const x=streamX(y)+dx;put(x,y,TT.WATER,'stream');water.add(k(x,y))}
+ const nearStream=(x,y)=>!L2&&Math.abs(x-streamX(y))<=6;
  // ---- carving: discs of floor; where a trail crosses the stream the floor becomes a rotten plank bridge
  const route=new Set(),floor=new Set(),reserved=new Set();
 
- const L2=level===2,PATCH=L2?globalThis.__THORN_PATCH105__:null,CX=W>>1,CY=H>>1,run=L2?thornRun():null;
+ const PATCH=L2?globalThis.__THORN_PATCH105__:null,CX=W>>1,CY=H>>1,run=L2?thornRun():null;
  let fz=null;const openings=[],inFz=(x,y)=>!!fz&&x>=fz.x0&&x<=fz.x1&&y>=fz.y0&&y<=fz.y1;
- if(L2){const rt=state.player.relic?.thornTheme105||'';if(run.theme!==rt){run.theme=rt;run.n=0}else run.n++}
+ if(L2){if(!run.seed)run.seed=ri(1,99999);T.ox=PATCH?PATCH.ox-PATCH.shift.dx:0;T.oy=PATCH?PATCH.oy-PATCH.shift.dy:0;T.zoneSeed=run.seed;const rt=state.player.relic?.thornTheme105||'';if(run.theme!==rt){run.theme=rt;run.n=0}else run.n++}
  // which theme this stretch of forest leans to: the worn mark pulls its own theme in, more strongly every time the forest is rebuilt
  const regionZone=(()=>{if(!L2)return 0;if(!PATCH)return run.dir==='up'?3:4;const z=THORN_ZONE_OF_THEME[run.theme]??4;if(run.n>=5)return z;const w=[[0,5],[z,Math.min(14,3+2*run.n)]];let r=rnd()*(5+w[1][1]);for(const[zz,ww]of w){if((r-=ww)<0)return zz}return 0})();
  const ovl=terrainLayerCatalog58().overlays;
@@ -149,6 +171,9 @@ function buildThornwood(level){
  // a wall cell with interior on one side and rock on the other can become a door; pick the one nearest/farthest from a point
  const doorSpots=(set,walls)=>{const r=[];for(const key of walls){const[x,y]=key.split(',').map(Number);for(const[dx,dy]of DIRS4)if(set.has(k(x+dx,y+dy))&&isWall(x-dx,y-dy)&&!walls.has(k(x-dx,y-dy))&&!reserved.has(k(x-dx,y-dy)))r.push({x,y,ox:-dx,oy:-dy})}return r};
  const apron=(d,surf,n=2)=>{for(let s=1;s<=n;s++)for(let q=-1;q<=1;q++){const x=d.x+d.ox*s+(d.oy?q:0),y=d.y+d.oy*s+(d.ox?q:0);put(x,y,TT.FLOOR,surf);floor.add(k(x,y));route.add(k(x,y))}};
+ if(L2){const sd=run.seed;
+  for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){const key=k(x,y);if(reserved.has(key))continue;const f=thornFieldAt(x+T.ox,y+T.oy,sd);if(!f.k)continue;
+   if(f.k===3)put(x,y,TT.WATER,'stream');else{put(x,y,TT.FLOOR,f.k===4?'rotPlank':f.k===2?'thornMoss':'thornTrail');floor.add(key);if(f.k===4)T.bridges[key]=true;if(f.c)route.add(key)}}}
  // ---- great halls (floor 2): stone compounds with a shape of their own, set into the forest between the trails. They are placed first and the trails
  //      are carved round them, so a hall never takes a road's place; each is tied to the trails by a door at its near end.
  const BIG_GUARDS={4:[['지네',2],['독꽃',1]],2:[['독꽃',3],['가루나방',1]],3:[['어미거미',1],['독거미',2]],0:[['객잔 쥐',3],['독꽃',1]]};
@@ -161,6 +186,9 @@ function buildThornwood(level){
   return{cells:[...set.values()],reward,core}};
  const buildBig=(cx,cy,theme,grand)=>{
   const{cells,reward,core}=hallCells(theme,cx,cy,grand),bb=bbox(cells);
+  // the hall may stand on forest or on open ground (meadow, thicket, pillars), never on a trail, a bridge or water
+  for(let y=bb.y0-3;y<=bb.y1+3;y++)for(let x=bb.x0-3;x<=bb.x1+3;x++){if(x<4||y<4||x>=W-4||y>=H-4||reserved.has(k(x,y)))return false;const t=m[y][x];if(t===TT.WALL)continue;if(t!==TT.FLOOR||ter.surfaces[k(x,y)]!=='thornMoss'||T.bridges[k(x,y)]||route.has(k(x,y)))return false}
+  for(let y=bb.y0-3;y<=bb.y1+3;y++)for(let x=bb.x0-3;x<=bb.x1+3;x++)if(m[y][x]!==TT.WALL){put(x,y,TT.WALL,'thicket');floor.delete(k(x,y))}
   const st=stamp(cells,'hallFloor','hallWall');if(!st)return false;
   if(core)for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(dx*dx+dy*dy<=core.r*core.r&&!st.set.has(k(core.x+dx,core.y+dy))){put(core.x+dx,core.y+dy,TT.WALL,'hallWall');reserved.add(k(core.x+dx,core.y+dy))}
   const spots=doorSpots(st.set,st.walls),front=spots.filter(q=>q.oy===1&&Math.abs(q.x-cx)<=1).sort((a,b)=>b.y-a.y)[0];
@@ -175,17 +203,17 @@ function buildThornwood(level){
   return true};
  if(L2){const want=!PATCH?true:rnd()<Math.min(.92,.4+.22*run.miss);let placed=false;
   if(want){const grand=run.bigs%3===2,th=!PATCH?(run.dir==='up'?3:4):run.theme?(rnd()<.75?THORN_ZONE_OF_THEME[run.theme]:0):(rnd()<.75?4:0),gaps=[];
-   for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++)gaps.push([gx(i)+CS/2,gy(j)+CS/2]);for(let a=gaps.length-1;a>0;a--){const b2=ri(0,a);[gaps[a],gaps[b2]]=[gaps[b2],gaps[a]]}
-   for(const[gx0,gy0]of gaps){for(let t=0;t<4&&!placed;t++)placed=buildBig(gx0+ri(-2,2),gy0+ri(-2,2),th,grand&&t<2);if(placed)break}}
+   for(let n=0;n<260;n++)gaps.push([ri(14,W-15),ri(14,H-15)]);
+   for(const[gx0,gy0]of gaps){placed=buildBig(gx0,gy0,th,grand&&gaps.indexOf([gx0,gy0])<130);if(placed)break}}
   run.miss=placed?0:run.miss+1}
  // junction plazas, then the passages between cells (each one winding, some narrow and some wide)
- for(let id=0;id<cols*rows;id++){const c=center(id);disc(c.x,c.y,ri(1,2),rnd()<.3?'thornMoss':'thornTrail',true)}
- disc(up.x,up.y,2,'thornMoss',true);disc(down.x,down.y,2,'thornMoss',true);
- for(const[a,b]of tree)trail(center(a),center(b),{amp:2.4,k:1,r:1});
+ if(!L2){for(let id=0;id<cols*rows;id++){const c=center(id);disc(c.x,c.y,ri(1,2),rnd()<.3?'thornMoss':'thornTrail',true)}
+  disc(up.x,up.y,2,'thornMoss',true);disc(down.x,down.y,2,'thornMoss',true);
+  for(const[a,b]of tree)trail(center(a),center(b),{amp:2.4,k:1,r:1})}
  const mainFloor=new Set(floor);
  const nearestFloor=(p,minD=0,avoid=null)=>{let best=null,bd=1e9;for(const key of floor){const[x,y]=key.split(',').map(Number),d=Math.hypot(x-p.x,y-p.y);if(d<minD||d>=bd)continue;if(avoid&&Math.hypot(x-avoid.x,y-avoid.y)<10)continue;if(reserved.has(key)||m[y][x]!==TT.FLOOR||T.bridges[key])continue;bd=d;best={x,y}}return best};
  // extra openings: loops, most of them plugged with thorn bushes (green ones are cut down, red ones stab)
- for(const[a,b]of loops){const pts=trail(center(a),center(b),{amp:2.4,k:1,r:0});if(rnd()<.35)continue;
+ for(const[a,b]of L2?[]:loops){const pts=trail(center(a),center(b),{amp:2.4,k:1,r:0});if(rnd()<.35)continue;
   const mid=Math.floor(pts.length/2),red=rnd()<.42,cells=[];
   for(let q=mid-1;q<=mid+1;q++){const p=pts[clampi(q,0,pts.length-1)];if(m[p.y][p.x]===TT.FLOOR&&!reserved.has(k(p.x,p.y))&&!T.bridges[k(p.x,p.y)]&&!cells.some(z=>z.x===p.x&&z.y===p.y))cells.push(p)}
   for(const p of cells){put(p.x,p.y,TT.HEDGE,'thornTrail');T.bushes[k(p.x,p.y)]=red?'red':'green';floor.delete(k(p.x,p.y))}
@@ -214,7 +242,7 @@ function buildThornwood(level){
   disc(cx,cy,3,'thornMoss',true);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)reserved.add(k(cx+dx,cy+dy));
   trail({x:cx,y:cy},target,{amp:3,k:1,r:1});T.clearings.push({x:cx,y:cy});state.rooms.push({x:cx-3,y:cy-3,w:7,h:7,cx,cy});loot.push({x:cx,y:cy});nodes.push({x:cx,y:cy});return true};
  // dead ends: a bigger mossy plaza with something to find at the end of the corridor
- for(let id=0;id<cols*rows;id++){if(id===startId||id===exitId||adj[id].length!==1)continue;const c=center(id);if(nearStream(c.x,c.y))continue;disc(c.x,c.y,2,'thornMoss',true);T.clearings.push({x:c.x,y:c.y,deadEnd:true});loot.push({x:c.x,y:c.y})}
+ for(let id=0;id<(L2?0:cols*rows);id++){if(id===startId||id===exitId||adj[id].length!==1)continue;const c=center(id);if(nearStream(c.x,c.y))continue;disc(c.x,c.y,2,'thornMoss',true);T.clearings.push({x:c.x,y:c.y,deadEnd:true});loot.push({x:c.x,y:c.y})}
  const buildShapedCabin=(cx,cy)=>{
   const kind=pick(['L','T','round']),fx=rnd()<.5?-1:1,fy=rnd()<.5?-1:1,cells=[],seen=new Set(),add=(x,y)=>{if(!seen.has(k(x,y))){seen.add(k(x,y));cells.push([x,y])}};
   if(kind==='round'){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(dx*dx+dy*dy<=10)add(cx+dx,cy+dy)}
@@ -269,13 +297,14 @@ function buildThornwood(level){
   if(!linked){islandLoot.push({x:x-1,y:min-1},{x:x+1,y:min-1},{x,y:min-1})}else loot.push({x:x-1,y:min-1});
   state.rooms.push({x:x-3,y:min-1,w:7,h:len+2,cx:x,cy:min-1});return true};
  {const plan=[['hall',buildRoundHall,.55],['spiral',buildSpiral,.55],['raft',buildRaftCrossing,.55]],gaps=[];
-  for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++)gaps.push([gx(i)+CS/2,gy(j)+CS/2]);
+  for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++)gaps.push([gx(i)+CS/2,gy(j)+CS/2]);if(L2){gaps.length=0;for(let n=0;n<160;n++)gaps.push([ri(12,W-13),ri(12,H-13)])}
   for(let a=gaps.length-1;a>0;a--){const b=ri(0,a);[gaps[a],gaps[b]]=[gaps[b],gaps[a]]}
   for(const[,fn,p]of plan){if(rnd()>=p)continue;for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(nearStream(x,y))continue;if(fn(x,y))break}}
   for(let n=ri(0,2);n>0;n--)for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(!nearStream(x,y)&&buildShapedCabin(x,y))break}}
  // cabins and clearings sit in the walls between corridors, each tied to the maze by a short winding side trail
- for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){const x=gx(i)+CS/2+ri(-1,1),y=gy(j)+CS/2+ri(-1,1);if(nearStream(x,y))continue;const r=rnd();if(r<.16)buildCabin(x,y);else if(r<.5)buildClearing(x,y)}
- for(let tries=0;tries<60&&T.cabins.length<4;tries++){const i=ri(0,cols-2),j=ri(0,rows-2),x=gx(i)+CS/2,y=gy(j)+CS/2;if(!nearStream(x,y))buildCabin(x,y)}
+ if(L2){for(let t=0;t<300&&(T.cabins.length<7||T.clearings.length<9);t++){const x=ri(10,W-11),y=ri(10,H-11),r=rnd();if(r<.25&&T.cabins.length<7)buildCabin(x,y);else if(r<.55&&T.clearings.length<9)buildClearing(x,y)}}
+ else for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){const x=gx(i)+CS/2+ri(-1,1),y=gy(j)+CS/2+ri(-1,1);if(nearStream(x,y))continue;const r=rnd();if(r<.16)buildCabin(x,y);else if(r<.5)buildClearing(x,y)}
+ for(let tries=0;tries<60&&T.cabins.length<4&&!L2;tries++){const i=ri(0,cols-2),j=ri(0,rows-2),x=gx(i)+CS/2,y=gy(j)+CS/2;if(!nearStream(x,y))buildCabin(x,y)}
  // loops between neighbouring clearings
  for(let i=0;i<nodes.length;i++)for(let j2=i+1;j2<nodes.length;j2++){const a=nodes[i],b=nodes[j2];if(Math.hypot(a.x-b.x,a.y-b.y)<24&&rnd()<.2)trail(a,b,{amp:3,k:1,r:1})}
  if(L2){
@@ -286,10 +315,10 @@ function buildThornwood(level){
    if(comps.length<2)break;
    let main=0;for(let i=1;i<comps.length;i++)if(comps[i].length>comps[main].length)main=i;
    const mainCells=comps[main].filter(([x,y])=>!reserved.has(k(x,y))&&m[y][x]===TT.FLOOR&&!T.bridges[k(x,y)]);let linked=0;
-   for(let i=0;i<comps.length;i++){if(i===main)continue;const cs=comps[i].filter(([x,y])=>!reserved.has(k(x,y))&&m[y][x]===TT.FLOOR);if(!cs.length)continue;const a=cs[0];let best=null,bd=1e9;for(const q of mainCells){const d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<bd){bd=d;best=q}}if(best){trail({x:a[0],y:a[1]},{x:best[0],y:best[1]},{amp:2,k:1,r:1});linked++}}
+   for(let i=0;i<comps.length;i++){if(i===main)continue;if(comps[i].length<30)continue;const cs=comps[i].filter(([x,y])=>!reserved.has(k(x,y))&&m[y][x]===TT.FLOOR);if(!cs.length)continue;const a=cs[0];let best=null,bd=1e9;for(const q of mainCells){const d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<bd){bd=d;best=q}}if(best){trail({x:a[0],y:a[1]},{x:best[0],y:best[1]},{amp:2,k:1,r:1});linked++}}
    if(!linked)break}
   // the colour map: patch cells keep what they had, the start hall is blood, great halls carry their own theme, the rest leans to this stretch's theme
-  const zm=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)zm[y*W+x]=regionZone&&thornNoise(x,y,34,T.zoneSeed)<.66?regionZone:0;
+  const zm=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)zm[y*W+x]=regionZone&&thornNoise(x+T.ox,y+T.oy,34,T.zoneSeed)<.66?regionZone:0;
   if(PATCH)for(const c of PATCH.cells)zm[(c.y+PATCH.shift.dy)*W+c.x+PATCH.shift.dx]=c.z;
   else for(let y=fz.y0;y<=fz.y1;y++)for(let x=fz.x0;x<=fz.x1;x++)zm[y*W+x]=T.start.theme;
   for(const b of T.bigs)if(!b.old)for(let y=b.y-2;y<b.y+b.h+2;y++)for(let x=b.x-2;x<b.x+b.w+2;x++)if(y>0&&x>0&&y<H&&x<W)zm[y*W+x]=b.theme;

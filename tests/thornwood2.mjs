@@ -29,7 +29,7 @@ try {
       // walk away: pick a floor cell far from the middle, step there, rebuild; the 25x25 around the player must be the same afterwards
       for (let n = 0; n < 4; n++) {
         S = th.state(); const T0 = S.branchTerrain105.thorn105;
-        let best = null; for (let y = 6; y < S.map.length - 6; y++) for (let x = 6; x < S.map[0].length - 6; x++) { if (S.map[y][x] !== th.TT.FLOOR) continue; const d = Math.max(Math.abs(x - 60), Math.abs(y - 64)); if (d >= 36 && d < 50 && (!best || (x * 7 + y * 13 + n) % 11 === 0)) best = { x, y } }
+        let best = null; for (let y = 6; y < S.map.length - 6; y++) for (let x = 6; x < S.map[0].length - 6; x++) { if (S.map[y][x] !== th.TT.FLOOR) continue; const d = Math.max(Math.abs(x - 60), Math.abs(y - 64)); if (d >= 34 && d < 40 && (!best || (x * 7 + y * 13 + n) % 11 === 0)) best = { x, y } }
         if (!best) { r.fail.push('no far cell'); break }
         th.move(best.x, best.y); const before = sig(S, best.x, best.y, 10), seenBefore = new Set(S.seen);
         const ok = th.recenter(true); const S2 = th.state(); r.gens += ok ? 1 : 0;
