@@ -23,7 +23,7 @@ terrainStandable(entity,tile){
   if(tile>=500&&tile<660&&tileBlocks(tile))return false;
   return entity?.flying?!FLYING_BLOCKING_TILES57.has(tile):entity?.aquatic&&!entity.amphibious57?AQUATIC_STAND_TILES57.has(tile):entity?.lava?(tile===TT.LAVA||!tileBlocks(tile)):!tileBlocks(tile)
 },
-wallMountedAt(x,y,tile){if(tile===TT.WALL)return true;const att=state.terrainAttachment58?.[k(x,y)];if(att==='wall'||att==='secret-wall')return true;return terrainLayerCatalog58().overlays.has(tile)&&FLYING_BLOCKING_TILES57.has(terrainBaseTile58(x,y))},
+wallMountedAt(x,y,tile){if(tile===TT.WALL)return true;if(!terrainLayerCatalog58().overlays.has(tile))return false;const att=state.terrainAttachment58?.[k(x,y)];return att==='wall'||att==='secret-wall'||FLYING_BLOCKING_TILES57.has(terrainBaseTile58(x,y))},
 canPlaceEntity(entity,x,y,opts={}){
   const ignored=opts.ignore||new Set([entity]);for(const cell of entityFootprintCells57(entity,x,y)){if(entity?.territory105&&!state.debugBattle57){const b=entity.territory105;if(cell.x<b.x||cell.y<b.y||cell.x>=b.x+b.w||cell.y>=b.y+b.h)return false;}
     if(cell.x<1||cell.y<1||cell.x>=COLS-1||cell.y>=ROWS-1)return false;if(entity!==state.player&&inTutorialEntry(cell.x,cell.y))return false;
