@@ -1159,7 +1159,7 @@ function shackleCounterTurn(mon,target){
 function evaluateMonsterSpecials(mon,sees,d,target=state.player){
  if(mon.legion57&&legionTurn(mon,sees))return true;
  const stackRules=visibilityStackRules(mon),targetId=target===state.player?'player':combatTargetValid57(mon,target)?combatantId(target):null;if(mon.specialOpponent105!==targetId){mon.specialOpponent105=targetId;for(const rule of stackRules)mon[rule.counter]=0;}
- if((sees||mon.alerted||mon.intent61||mon.asuraZone61||mon.asuraWarn61)&&!mon.boss){const resolvingCharge=mon.intent61?.type==='charge',used=globalThis.__MANRU_AI61__?.special(mon,d,target);if(used){if(mon.stunned>0&&!resolvingCharge)mon.stunned--;return true}if(mon.stunned>0){mon.stunned--;return true}}
+ if((sees||mon.alerted||mon.intent61||mon.asuraZone61||mon.asuraWarn61)&&(!mon.boss||mon.bossPattern==='thornMantis105')){const resolvingCharge=mon.intent61?.type==='charge',used=globalThis.__MANRU_AI61__?.special(mon,d,target);if(used){if(mon.stunned>0&&!resolvingCharge)mon.stunned--;return true}if(mon.stunned>0){mon.stunned--;return true}}
  if(mon.support&&!(mon.skillSeal105>0)){const ally=state.monsters.filter(x=>x!==mon&&entitiesAllied57(mon,x)&&x.hp>0&&x.alerted&&entityDistance57(x,mon)<=4&&entityCombatLineCheckR(mon,x,{range:4,ignore:x,units:false}).ok).sort((a,b)=>b.atk-a.atk)[0];if(ally){setMonsterBuff(ally,2,3);projectileFX(mon.x,mon.y,ally.x,ally.y,'#d8bd62');return true}}
  let liveSees=sees,liveDistance=d;
  if(gumihoRetreat(mon,liveSees,liveDistance,target)){
@@ -1623,7 +1623,9 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(role==='alarm'||mon.alarmSkill61)add('alarm','경종','♪',`주변 8칸 · 재사용 ${floor>=16?7:8}턴`,`아군을 깨우고 ${floor}턴 동안 괴력을 부여한다. 괴력: ATK +2 · DEF +7 · 매턴 최대 HP 2% 회복 · 행동력 ×1.5. 끝나면 같은 시간 실명·배탈에 빠진다.`,'strong');
     if(mon.targetMark61)add('target-mark','목표 지정','標',`10칸 안 · 재사용 ${mon.targetMark61.cooldown}턴 · 지속 ${mon.targetMark61.turns}턴`,'지속시간 동안 층의 모든 적이 시야와 상관없이 플레이어의 위치를 안다.','ghost');
     if(mon.furyCrow105)add('crow-fury','태양의 추적','日',`적을 알아본 ${mon.furyCrow105.delay}턴 뒤 · 1회`,`거리를 재며 불꽃을 쏘다가, ${mon.furyCrow105.delay}턴이 지나면 스스로 괴력과 추적을 ${mon.furyCrow105.turns}턴 얻는다. 추적 중에는 벽 너머에서도 목표를 알고, 물러서지 않고 날아든다.`);
-    if(mon.phoenixDash105)add('phoenix-dash','관통 돌진','翔',`2~${mon.phoenixDash105.range}칸 · 예고 1턴 · 재사용 ${mon.revivePhase57==='full'?mon.phoenixDash105.fullCooldown:mon.phoenixDash105.cooldown}턴`,'목표를 지나는 직선을 날아 닿는 적마다 꿰뚫고, 꿰뚫은 자리에 5×5 화염 폭발과 불바닥을 남긴다. 부활한 뒤에는 더 자주 쓴다.');
+    if(mon.phoenixDash105){const d=mon.phoenixDash105,side=2*(d.burstRadius??2)+1,grass=d.element==='grass';add('phoenix-dash','관통 돌진','翔',`2~${d.range}칸 · 예고 1턴 · 재사용 ${mon.revivePhase57==='full'?d.fullCooldown:d.cooldown}턴`,grass?`목표를 지나는 직선을 달려 닿는 적마다 꿰뚫고, 꿰뚫은 자리에 ${side}×${side} 풀속성 폭발을 일으킨다.`:`목표를 지나는 직선을 날아 닿는 적마다 꿰뚫고, 꿰뚫은 자리에 ${side}×${side} 화염 폭발과 불바닥을 남긴다. 부활한 뒤에는 더 자주 쓴다.`)}
+    if(mon.mantisFlash105){const d=mon.mantisFlash105;add('mantis-flash','대각선 섬광','閃',`${d.range}칸 안 · 예고 1턴 · 재사용 ${d.cooldown}턴`,`대각선 네 방향으로 빛줄기가 뻗을 ${d.points}곳을 먼저 표시한다. 한 턴 뒤 그 자리에서 대각선으로 ${d.reach}칸까지 풀속성 섬광이 터지며 피해 ${d.damage}를 준다. ${d.waves}줄로 이어서 터지고, 줄마다 다음 곳을 다시 예고한다.`)}
+    if(mon.eggLayer105){const d=mon.eggLayer105;add('mantis-egg','알 낳기','卵',`재사용 ${d.cooldown}턴 · 최대 ${d.max}개`,`주변에 알을 ${d.count}개 낳는다. 알은 ${d.fuse}턴 뒤 터져 주변 3×3에 피해 ${d.blast}를 주고 ${d.hatch}를 깨운다. 알을 먼저 부수면 그 자리에서 터진다.`)}
     if(role==='coffin')add('coffin-wall','흑관 융기','棺',`${COFFIN_WALL.range}칸 안 · 직선 시야 · 예고 1턴 · 재사용 ${COFFIN_WALL.cooldown}턴`,`자신과 대상 사이에 관 ${COFFIN_WALL.count}개가 가로로 솟아 겹친 적을 1턴 기절시키고, 2턴 뒤 냉기 폭발과 함께 ${COFFIN_WALL.weakenTurns}턴간 약해진 강시를 깨운다. 한 번에 최대 ${COFFIN_WALL.maxAlive}마리까지만 거느린다.`);
     if(role==='swoop')add('swoop','급강하','翔','3~8칸 · 직선 시야',`${floor>=21?3:2}칸 접근. 붙으면 공격력 +2와 1칸 밀침.`);
     if(role==='asura'){add('domain','아수라장','界',`반경 ${mon.asuraRadius47||3}칸 · 지속 ${mon.asuraDuration47||5}턴`,'1턴 예고 후 영역 밖에서 시작된 직접 공격을 무효화.');add('volley','다완 투척','腕',`영역 밖 · 사거리 ${mon.asuraRange47||9}칸`,'1턴 예고 후 공격력 +4, +1로 연속 투척.');}
@@ -2558,14 +2560,14 @@ function resolvePhoenixDash(mon,I){
    if(pierced.has(victim)||!monCovers(victim,c.x,c.y))continue;pierced.add(victim);
    monsterAttacksTarget(mon,4,{target:victim,delivery:'melee',range:1,reflectable:false,discoveryEvade:true});
    const rule=mon.phoenixDash105,el=rule.element||'fire',cells=elementCells105(c.x,c.y,rule.burstRadius??2),dmg=Math.max(1,Math.round(mon.atk*1.5));
-   impact(c.x,c.y,'#ff9652',9);burst(c.x,c.y,el==='fire'?'#ff7a2e':'#9bd06a',36,1.5);elementAttackFx105(el,cells,{x:c.x,y:c.y});alertNearby(c.x,c.y,9,'explosion');
-   for(const t of [state.player,...state.monsters]){if(t===mon||t.hp<=0||!effectCanAffect57(effect,t)||!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,el,dmg,{effect,source:rule.sourceName||'불사조 폭염',color:'#ff9652',contactHandled105:true})}
+   impact(c.x,c.y,el==='fire'?'#ff9652':'#9bd06a',9);burst(c.x,c.y,el==='fire'?'#ff7a2e':'#9bd06a',36,1.5);elementAttackFx105(el,cells,{x:c.x,y:c.y});alertNearby(c.x,c.y,9,'explosion');
+   for(const t of [state.player,...state.monsters]){if(t===mon||t.hp<=0||!effectCanAffect57(effect,t)||!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,el,dmg,{effect,source:rule.sourceName||'불사조 폭염',color:el==='fire'?'#ff9652':'#9bd06a',contactHandled105:true})}
    if(el==='fire')addField('fire',c.x,c.y,4,cells,{...effect,terrainAttack105:true});
   }
  }
  let landing=null;for(let i=I.cells.length-1;i>=0;i--){const c=I.cells[i];if(!OccupancyService.isOccupied(c.x,c.y)&&PlacementService.monsterCanStand(mon,c.x,c.y)){landing=c;break}}
  if(landing){projectileFX(start.x,start.y,landing.x,landing.y,'#ff9a3c');OccupancyService.move(mon,landing.x,landing.y);burst(landing.x,landing.y,'#ffcf6a',16,.9)}
- addLog(pierced.size?`${mon.name}가 ${pierced.size}기를 꿰뚫고 불길을 터뜨렸다.`:`${mon.name}가 불길을 끌며 돌진했다.`)
+ addLog(mon.phoenixDash105.element==='grass'?(pierced.size?`${mon.name}가 ${pierced.size}기를 꿰뚫고 풀기운을 터뜨렸다.`:`${mon.name}가 풀기운을 끌며 돌진했다.`):(pierced.size?`${mon.name}가 ${pierced.size}기를 꿰뚫고 불길을 터뜨렸다.`:`${mon.name}가 불길을 끌며 돌진했다.`))
 }
 
 // 큰사마귀: 만루보주의 섬광 폭파를 폭탄 없이 스킬로 쓴다. 한 턴 예고(빛줄기가 닿을 칸 표시) 뒤 대각선 네 방향으로 같은 연출의 섬광이 터진다.

@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = 'globalThis.th={canStand:(m,x,y)=>PlacementService.canPlaceEntity(m,x,y),state:()=>state,build:buildBranch,TT,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),near:n=>spawnNamed(n,{x:state.player.x,y:state.player.y},{placementMode:"local",origin:state.player,radius:6}),turn:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"test"}),flags:()=>({dead:state.dead,victory:state.victory,gen:state.generationInProgress57,rs:state.runState57,turn:state.turn,mons:state.monsters.map(m=>m.name+":"+m.hp).join()}),clear:()=>{for(const m of state.monsters.slice())OccupancyService.removeMonster(m)},move:(x,y)=>OccupancyService.move(state.player,x,y),spikeCell:()=>{const T=state.branchTerrain105;for(const key of Object.keys(T.surfaces))if(T.surfaces[key]==="thornSpike"&&state.map[+key.split(",")[1]][+key.split(",")[0]]===TT.FLOOR){const[x,y]=key.split(",").map(Number);return{x,y,phase:()=>thornSpikePhase(x,y)}}return null},dmg:(m,n)=>damageEntity(m,n,state.player),kill:m=>{m.hp=0;killMonster(m)}};';
+const bridge = 'globalThis.th={vis:()=>VisibilityService.compute(),canStand:(m,x,y)=>PlacementService.canPlaceEntity(m,x,y),state:()=>state,build:buildBranch,TT,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),near:n=>spawnNamed(n,{x:state.player.x,y:state.player.y},{placementMode:"local",origin:state.player,radius:6}),turn:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"test"}),flags:()=>({dead:state.dead,victory:state.victory,gen:state.generationInProgress57,rs:state.runState57,turn:state.turn,mons:state.monsters.map(m=>m.name+":"+m.hp).join()}),clear:()=>{for(const m of state.monsters.slice())OccupancyService.removeMonster(m)},move:(x,y)=>OccupancyService.move(state.player,x,y),spikeCell:()=>{const T=state.branchTerrain105;for(const key of Object.keys(T.surfaces))if(T.surfaces[key]==="thornSpike"&&state.map[+key.split(",")[1]][+key.split(",")[0]]===TT.FLOOR){const[x,y]=key.split(",").map(Number);return{x,y,phase:()=>thornSpikePhase(x,y)}}return null},dmg:(m,n)=>damageEntity(m,n,state.player),kill:m=>{m.hp=0;killMonster(m)}};';
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 try {
@@ -33,7 +33,7 @@ try {
         r.eggs = Math.max(r.eggs, S.monsters.filter(m => m.combatFixture54 === 'mantisEgg').length);
         r.hatched = Math.max(r.hatched, S.monsters.filter(m => m.name === '독거미').length);
         S.player.hp = 1e6;
-        const d = Math.max(Math.abs(b.x - S.player.x), Math.abs(b.y - S.player.y)); if (d <= 1) th.move(S.player.x - 3 >= 5 ? S.player.x - 3 : S.player.x + 3, S.player.y);
+        const d = Math.max(Math.abs(b.x - S.player.x), Math.abs(b.y - S.player.y)); if (d <= 1) { const lo = a.x - 1, hi = a.x + 6, tx = b.x - 3 >= lo ? b.x - 3 : b.x + 3 <= hi ? b.x + 3 : b.x - 2; th.move(tx, a.y); th.vis() }
       }
       // behaviours, one by one, in the same lane
       const lane = (n, dx = 1) => { th.clear(); S = th.state(); th.move(a.x, a.y); const m = th.sp(n, a.x + dx, a.y); if (m) { m.alerted = true; m.moundSeen105 = undefined } return m };
