@@ -612,7 +612,7 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  T.forest.sort((a,b)=>a.y-b.y||a.x-b.x);
  // ---- portals and arrival
  const portal=(id,p,to,arrival,label)=>{setTerrainTile58(m,p.x,p.y,TT.PORTAL);ter.surfaces[k(p.x,p.y)]='thornMoss';state.branchPortals105.push({id,kind:'branch',...p,to,arrival,label})};
- if(!L2){portal('up',up,level===1?'stockade:2':`thorn:${level-1}`,level===1?'black':'down',level===1?'산채 2층으로':`${def.name} ${level-1}층으로`);
+ if(!L2){portal('up',up,level===1?'main:11':`thorn:${level-1}`,level===1?'thorn':'down',level===1?'만루 11층으로':`${def.name} ${level-1}층으로`);
   if(level<def.count)portal('down',down,`thorn:${level+1}`,'up',`${def.name} ${level+1}층`)}
  else if(T.start&&!PATCH)portal('up',{x:CX,y:CY-3},'thorn:1','down',`${def.name} 1층으로`);
  Object.assign(state.player,up);state.fixedStart={...up};const way=L2?up:down;state.fixedExit={...way};state.stairs={...way};

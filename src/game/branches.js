@@ -277,19 +277,41 @@ function branchHeight(x,y){return state?.branchTerrain105?.heights?.[y]?.[x]??0}
 function branchWorldKey(){const b=state.branchContext105;return b?`${b.id}:${b.level}`:`main:${state.floor}`}
 function branchSnapshot(){const raw=GameState.project({...state,branchWorld105:undefined});branchPackPage(raw);delete raw.branchWorld105;for(const f of BRANCH_RUN_FIELDS105)delete raw[f];return branchEncodePage(raw)}
 function branchCarry(){return carryRunState57()}
+// the forest has crept up to its door: a few bramble clumps and moss stains round the entrance, nothing more
+function thornEntranceDecor(p){
+ state.decor=state.decor||[];let n=0;
+ for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+  const x=p.x+dx,y=p.y+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(!d||!terrainSurface58(state.map[y]?.[x])||state.map[y][x]===TT.PORTAL||OccupancyService.isOccupied(x,y)||state.items.some(i=>i.x===x&&i.y===y))continue;
+  const h=(x*73856093^y*19349663^(state.floor||0)*83492791)>>>0,roll=h%100;
+  if(roll<(d<=1?30:d===2?42:24)){state.decor.push({x,y,kind:'thornEdge105',layer:'ground',v:h%7,moss:roll%2===0});n++}
+ }
+ return n;
+}
+// floor 11 is crossed by ferry rafts: whatever lies behind a raft's far dock still counts as reachable ground
+function thornRaftReach(cells){
+ const rafts=state.rafts||[];let grew=true;
+ while(grew){grew=false;
+  for(const r of rafts){const docks=[{x:r.x,y:r.min-1},{x:r.x,y:r.max+1}],have=docks.filter(d=>cells.has(k(d.x,d.y)));
+   if(have.length!==1)continue;const far=docks.find(d=>!cells.has(k(d.x,d.y)));if(!ReachabilityService.playerTerrainPassable(far.x,far.y,{unlock:true}))continue;
+   for(const key of ReachabilityService.playerSearch(far,{unlock:true,openBoss:true}).cells)cells.add(key);grew=true}}
+ return cells;
+}
 function branchEntrance({required=true}={}){
  if(!state||state.branchContext105)return false;state.branchPortals105=state.branchPortals105||[];
- const id={2:'canal',3:'granary',7:'stockade',9:'palace',12:'dojo',14:'mirror',16:'citadel'}[state.floor];if(!id||state.artifactDungeon46||state.shopIntermission?.active)return false;if(state.branchPortals105.some(p=>p.id===id)){branchEntrancePending(id,false);return true;}
- const cells=ReachabilityService.playerSearch(state.player,{unlock:true,openBoss:true}).cells,candidates=[],waterCells=[];if(id==='canal')for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(terrainBaseTile58(x,y)===TT.WATER)waterCells.push({x,y});
+ const id={2:'canal',3:'granary',7:'stockade',9:'palace',11:'thorn',12:'dojo',14:'mirror',16:'citadel'}[state.floor];if(!id||state.artifactDungeon46||state.shopIntermission?.active)return false;if(state.branchPortals105.some(p=>p.id===id)){branchEntrancePending(id,false);return true;}
+ const cells=ReachabilityService.playerSearch(state.player,{unlock:true,openBoss:true}).cells,candidates=[],waterCells=[];
+ if(id==='thorn')thornRaftReach(cells);
+if(id==='canal')for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(terrainBaseTile58(x,y)===TT.WATER)waterCells.push({x,y});
  for(const key of cells){const[x,y]=key.split(',').map(Number);if((!terrainSurface58(state.map[y][x])||[TT.WATER,TT.VOID,TT.LAVA,TT.MERCURY].includes(state.map[y][x]))||OccupancyService.isOccupied(x,y)||state.items.some(i=>i.x===x&&i.y===y)||Math.max(Math.abs(x-state.stairs.x),Math.abs(y-state.stairs.y))<4)continue;
  const waterDist=id==='canal'?Math.min(...waterCells.map(q=>Math.max(Math.abs(q.x-x),Math.abs(q.y-y)))):0,walls=DIRS4.filter(([dx,dy])=>tileBlocksSight(state.map[y+dy]?.[x+dx])).length;
  if(!DIRS4.some(([dx,dy])=>ReachabilityService.playerTerrainPassable(x+dx,y+dy)&&!OccupancyService.isOccupied(x+dx,y+dy)))continue;
  const rr=(state.rooms||[]).find(r=>x>r.x&&y>r.y&&x<r.x+r.w-1&&y<r.y+r.h-1);
- if(id==='canal'&&waterDist>3)continue;if(id==='granary'&&!rr)continue;
+ if(id==='canal'&&waterDist>3)continue;if(id==='granary'&&!rr)continue;if(id==='thorn'){let open=0;for(let oy=-2;oy<=2;oy++)for(let ox=-2;ox<=2;ox++)if(terrainSurface58(state.map[y+oy]?.[x+ox])&&!OccupancyService.isOccupied(x+ox,y+oy))open++;if(open<9)continue}
  // a floor may name the spots its canal entrance belongs on (the great well's islet)
- candidates.push({x,y,room:rr,score:-waterDist*100+walls*8+Math.min(24,Math.abs(x-state.player.x)+Math.abs(y-state.player.y))+(id==='canal'&&state.floor2Choice63?.canalSpots?.some(q=>q.x===x&&q.y===y)?10000:0)});}
+ candidates.push({x,y,room:rr,score:-waterDist*100+walls*8+Math.min(24,Math.abs(x-state.player.x)+Math.abs(y-state.player.y))+(id==='thorn'?(x/COLS+y/ROWS)*4000:0)+(id==='canal'&&state.floor2Choice63?.canalSpots?.some(q=>q.x===x&&q.y===y)?10000:0)});}
  candidates.sort((a,b)=>b.score-a.score||a.y-b.y||a.x-b.x);const p=id==='citadel'?citadelEntranceRoom(required):id==='palace'?palaceEntranceRoom(candidates):candidates[0];if(!p){if(required)throw Error(`branch entrance unavailable: ${id}`);branchEntrancePending(id,true);return false;}branchEntrancePending(id,false);
  setTerrainTile58(state.map,p.x,p.y,TT.PORTAL);state.branchPortals105=[{id,kind:'entry',x:p.x,y:p.y,to:`${id}:1`,arrival:'up',label:`${BRANCH_DEFS105[id].name} 입구`}];
+ if(id==='thorn')thornEntranceDecor(p);
  if(p.room){p.room.branchEntrance105=id;state.featureRooms=state.featureRooms||[];state.featureRooms.push({...p.room,name:`${BRANCH_DEFS105[id].name} 출입실`,branchEntrance105:true});}
  return true;
 }
@@ -1514,7 +1536,7 @@ const n=nodes[b.node],s=black&&b.summit?'ironstone':'wood';for(let y=b.y;y<b.y+b
  const portal=(pid,q,to,arrival,label)=>{put(q.x,q.y,TT.PORTAL,t.surfaces[k(q.x,q.y)]||'stone',t.heights[q.y][q.x]);state.branchPortals105.push({id:pid,kind:'branch',...q,to,arrival,label})};
  portal('up',up,level>1?`${id}:1`:black?'stockade:2':'main:7',level>1?'down':black?'black':'stockade',level>1?`${def.name} 1층으로`:black?'산채 2층으로':'만루 7층으로');
  if(black&&level===1&&state.branchWorld105.blackReturn105)Object.assign(state.branchPortals105[0],state.branchWorld105.blackReturn105);
- if(level===1)portal('down',down,`${id}:2`,'up',`${def.name} 2층으로`);else if(!black){let h=0;for(const ch of String(state.runId984||state.runId||''))h=(h*31+ch.charCodeAt(0))>>>0;if(h%100<25)portal('black',down,'thorn:1','thorn','가시숲 입구');else portal('black',down,'black:1','up','흑산채 입구')}
+ if(level===1)portal('down',down,`${id}:2`,'up',`${def.name} 2층으로`);else if(!black)portal('black',down,'black:1','up','흑산채 입구');
  Object.assign(state.player,up);state.fixedStart={...up};state.fixedExit={...down};
  if(id==='stockade'&&level===2)mineEnsureEntrance({required:true});
  const traversal=ReachabilityService.playerSearch(up,{unlock:true}),reach=traversal.cells;
@@ -2864,7 +2886,7 @@ const BRANCH_DEFS105=Object.freeze({
  mine:{name:'광산',count:2,parent:7,parentBranch:'stockade',parentLevel:2,titles:['등롱 갱도','꺼져 가는 심부'],color:'#d3a46b'},
  black:{name:'흑산채',count:2,parent:7,parentBranch:'stockade',parentLevel:2,titles:['고목 능선','흑기 정상성'],color:'#ac8eae'},
  mirror:{name:'천면경탑',count:3,parent:14,climbs105:true,titles:['반영 회랑','어긋난 난간','파경대'],color:'#b4c1c7'},
- thorn:{name:'가시숲',count:3,parent:7,parentBranch:'stockade',parentLevel:2,titles:['굽이치는 가시길','가시 미궁','둥지 대굴'],color:'#9b7fc4'}
+ thorn:{name:'가시숲',count:3,parent:11,titles:['굽이치는 가시길','가시 미궁','둥지 대굴'],color:'#9b7fc4'}
 });
 function produceWallMaterials105(world=state,reset=false){
  if(!world?.map?.length)return;
