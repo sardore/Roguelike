@@ -14,6 +14,7 @@ const bridge = `globalThis.ds={
  mons:()=>state.monsters,
  clearWinner:()=>{DEBUG_BATTLE57.winner=null},
  round:()=>debugBattleRound57(),
+ packRun:()=>{ds.arena();const host=ds.place('모기',10,14,'A');ds.dummy(15,14,'B');let peak=1;for(let i=0;i<120;i++){for(const m of state.monsters)if(m.callPack105)m.nextPackTurn105=0;ds.round();peak=Math.max(peak,state.monsters.filter(m=>m.hp>0&&m.name==='모기').length)}return{peak,calledByChild:state.monsters.some(m=>m.summonKin105&&m.nextPackTurn105>0)}},
  summon:m=>summonAround(m,'모기',2,6),
  reinforce:b=>bushReinforce(b,3),
  kill:m=>{m.hp=0;killMonster(m)},
@@ -45,6 +46,7 @@ try {
       ds.arena(); const bush = ds.place('벌레덤불', 10, 14, 'A'); const mos = ds.place('모기', 12, 14, 'A'); ds.dummy(40, 14, 'B');
       r.summoned = ds.summon(mos) + (ds.reinforce(bush) ? 1 : 0); ds.round();
       r.kin = ds.mons().filter(m => m.summonKin105 && m.hp > 0).map(m => m.name + ':' + m.debugSide57).join();
+      r.pack = ds.packRun();
     } catch (e) { r.fail.push(String(e && e.stack || e).slice(0, 400)) }
     return r;
   });
@@ -57,6 +59,9 @@ try {
   assert.equal(out.winnerWithHatch, null, '부화체가 남았는데 전투가 끝났다 ' + out.winnerWithHatch);
   assert.ok(out.summoned >= 2, '소환이 일어나지 않았다 ' + out.summoned);
   for (const t of out.kin.split(',').filter(Boolean)) assert.ok(t.endsWith(':A'), '소환체가 소환자와 다른 편 ' + out.kin);
+  assert.ok(out.pack.peak >= 2, '숙주 모기가 무리를 부르지 않았다');
+  assert.ok(out.pack.peak <= 7, '모기가 무한증식한다 최대 ' + out.pack.peak);
+  assert.equal(out.pack.calledByChild, false, '소환된 모기가 다시 무리를 불렀다');
   assert.equal(errors.length, 0, errors.join('|'));
   console.log('debug-summon-side: ok');
 } finally { await browser.close(); }

@@ -2585,13 +2585,13 @@ function bushReinforce(bush,max){
  const m=scaledMonster(ordinaryEnemyPick(defs),branchCombatFloor()),q=PlacementService.findMonster(m,{placementMode:'local',origin:bush,radius:3});if(!q)return false;
  m.x=q.x;m.y=q.y;m.spawnProvenance57='natural-reentry';m.branch105='thorn';m.alerted=false;m.summonKin105=owner;m.rewardPolicy57={xp:true,drops:false,kills:true};inheritCombatFaction57(m,bush);OccupancyService.addMonster(m);burst(m.x,m.y,'#8ab36b',8,.6);return true}
 function periodicSummon(m,d){
- const rule=m.periodicSummon105||m.bugBush105;if(!rule||!m.alerted&&d>10||d>10||state.turn<(m.nextPeriodicTurn105||0)||m.skillSeal105>0)return false;
+ const rule=m.periodicSummon105||m.bugBush105;if(!rule||m.summonKin105||!m.alerted&&d>10||d>10||state.turn<(m.nextPeriodicTurn105||0)||m.skillSeal105>0)return false;
  m.nextPeriodicTurn105=state.turn+rule.cooldown;
  if(m.bugBush105){if(!bushReinforce(m,rule.max))return false;addLog(`${m.name}에서 무언가 기어 나왔다.`);return true}
  if(!summonAround(m,rule.name,rule.count,rule.max))return false;
  addLog(`${m.name}에서 ${rule.name}이(가) 쏟아져 나왔다.`);return true}
 function callPack(m,d){
- const rule=m.callPack105;if(!rule||!m.alerted||d>8||state.turn<(m.nextPackTurn105||0)||m.skillSeal105>0)return false;
+ const rule=m.callPack105;if(!rule||m.summonKin105||!(m.alerted||state.debugBattle57)||d>8||state.turn<(m.nextPackTurn105||0)||m.skillSeal105>0)return false;
  m.nextPackTurn105=state.turn+rule.cooldown;if(!summonAround(m,rule.name,rule.count,rule.max))return false;
  floatText(m.x,m.y,'무리!','#d8b0b8',10);addLog(`${m.name}가 무리를 불러 모았다.`);return true}
 function selfPower(m,d){
@@ -2697,6 +2697,8 @@ function debugBattleRound57(){
    const targets=state.monsters.filter(t=>combatTargetValid57(mon,t)).sort((a,c)=>entityDistance57(mon,a)-entityDistance57(mon,c));
    const target=priorityCoreTarget(mon)||targets.find(t=>actorDetectedTarget57(mon,t,80))||targets[0];if(!target){resolveMonsterTargetTurn57(mon,null,schedule);continue}
 
+   if(mon.callPack105&&callPack(mon,entityDistance57(mon,target)))continue;
+   if(mon.antMound105&&moundTurn(mon,target,entityDistance57(mon,target)))continue;
    resolveMonsterTargetTurn57(mon,target,schedule);
    }
   }
