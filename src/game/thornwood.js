@@ -23,7 +23,7 @@ function thornZoneAt(x,y,T){
 // ---- floor 2: an endless-looking forest. Far from the middle the world is silently rebuilt around the player: the patch of forest in view
 //      is copied to the centre of a freshly generated map, so nothing visible changes while everything beyond it does.
 const THORN_ZONE_OF_THEME={blood:4,fungus:2,web:3};
-const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall'||sf==='thornPave'||sf==='thornSpike'||sf==='hallSpike'||sf==='hallInlay';
+const isHallSurf=sf=>sf==='rotPlank'||sf==='rotWall'||sf==='hallFloor'||sf==='hallWall'||sf==='thornPave'||sf==='thornSpike'||sf==='hallSpike'||sf==='hallInlay'||String(sf).startsWith('bigSpike');
 // ---- the field (floor 2): a procedural world sampled at (x,y)+offset, after the Abyss of Dungeon Crawl: a Voronoi net of cells whose borders are the
 //      trails (so every trail joins another and nothing is sealed), each cell its own kind of ground, and rivers that run along the edges of a larger net.
 function thornHash(x,y,s){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177))>>>0;h=Math.imul(h^(h>>>13),1103515245)>>>0;return(h^(h>>>16))>>>0}
@@ -59,7 +59,7 @@ function thornCapturePatch(){
  for(let pass=0;pass<3;pass++)for(const b of boxes)if(b.x<=x1&&b.x+b.w-1>=x0&&b.y<=y1&&b.y+b.h-1>=y0){x0=Math.max(3,Math.min(x0,b.x));y0=Math.max(3,Math.min(y0,b.y));x1=Math.min(THORN_W-4,Math.max(x1,b.x+b.w-1));y1=Math.min(THORN_H-4,Math.max(y1,b.y+b.h-1))}
  x0=Math.max(x0,p.x-30);x1=Math.min(x1,p.x+30);y0=Math.max(y0,p.y-30);y1=Math.min(y1,p.y+30);
  const inb=(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1,cells=[];
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const key=x+','+y;cells.push({x,y,t:m[y][x],s:ter.surfaces[key],z:thornZoneAt(x,y,T),p:T.props[key]||null,b:T.bushes[key]||null,br:T.bridges[key]?1:0,d:T.deco[key]||null})}
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const key=x+','+y;cells.push({x,y,t:m[y][x],s:ter.surfaces[key],z:thornZoneAt(x,y,T),p:T.props[key]||null,cd:T.cauldrons?.[key]||null,ul:state.terrainReactions105?.unlit?.[key]?1:0,b:T.bushes[key]||null,br:T.bridges[key]?1:0,d:T.deco[key]||null})}
  const rec=(list,test)=>list.filter(test).map(r=>structuredClone(r));
  const inRec=r=>inb(r.x,r.y)||inb(r.cx??r.x,r.cy??r.y);
  const seen=[];for(const key of state.seen){const[x,y]=key.split(',').map(Number);if(inb(x,y))seen.push(key)}
@@ -98,9 +98,9 @@ function thornBushCut(x,y,act){
  commitPlayerAction57(act,1);return true}
 function thornSpikeHazard(){
  if(state?.branchContext105?.id!=='thorn'||state.dead||state.branchContext105.level===3)return;const ter=state.branchTerrain105;if(!ter?.thorn105)return;
- const up=(x,y)=>(ter.surfaces[k(x,y)]==='thornSpike'||ter.surfaces[k(x,y)]==='hallSpike')&&thornSpikePhase(x,y)===2,p=state.player;
- if(up(p.x,p.y)){const d=damageEntity(p,4);if(d>0)floatText(p.x,p.y,'-'+d,'#d86a7a',13);applyHostileStatus('bleed',2,1,{});impact(p.x,p.y,(THORN_SPIKE_COL[thornZoneAt(p.x,p.y,ter.thorn105)]||THORN_SPIKE_COL[0])[0],6);addLog('바닥에서 가시가 솟아 몸을 꿰뚫었다.');if(p.hp<=0)die('가시 함정')}
- for(const m of state.monsters.slice()){if(m.hp<=0||m.flying||m.combatFixture54||!up(m.x,m.y))continue;const d=damageEntity(m,5);if(d>0)floatText(m.x,m.y,'-'+d,'#d86a7a',11);if(m.hp<=0)killMonster(m)}}
+ const up=(x,y)=>{const sf=ter.surfaces[k(x,y)];if(sf==='thornSpike'||sf==='hallSpike')return thornSpikePhase(x,y)===2;const o=thornBigSpikeOrigin(x,y);return !!o&&thornSpikePhase(o.x,o.y)===2},big=(x,y)=>!!thornBigSpikeOrigin(x,y),p=state.player;
+ if(up(p.x,p.y)){const b=big(p.x,p.y),d=damageEntity(p,b?9:4);if(d>0)floatText(p.x,p.y,'-'+d,'#d86a7a',13);applyHostileStatus('bleed',b?4:2,1,{});impact(p.x,p.y,(THORN_SPIKE_COL[thornZoneAt(p.x,p.y,ter.thorn105)]||THORN_SPIKE_COL[0])[0],6);addLog(big(p.x,p.y)?'바닥에서 커다란 가시가 솟아 몸을 깊이 꿰뚫었다.':'바닥에서 가시가 솟아 몸을 꿰뚫었다.');if(p.hp<=0)die('가시 함정')}
+ for(const m of state.monsters.slice()){if(m.hp<=0||m.flying||m.combatFixture54||!up(m.x,m.y))continue;const d=damageEntity(m,big(m.x,m.y)?12:5);if(d>0)floatText(m.x,m.y,'-'+d,'#d86a7a',11);if(m.hp<=0)killMonster(m)}}
 function thornBushHazard(){
  if(state?.branchContext105?.id!=='thorn'||state.dead)return;const T=state.branchTerrain105.thorn105,p=state.player;if(!T)return;
  for(const[dx,dy]of DIRS8){const x=p.x+dx,y=p.y+dy;if(T.bushes[k(x,y)]!=='red'||state.map[y]?.[x]!==TT.HEDGE)continue;
@@ -108,21 +108,50 @@ function thornBushHazard(){
 function thornRosterDefs(){
  const lv=state.branchContext105?.level||1,names=lv===1?THORN_ROSTER.map(r=>r[0]):lv===3?THORN_ROSTER3.map(r=>r[0]):['쐐기벌레','모기','알벌레','철갑충','병갑충','매미 허물','독거미','거대 거미','분홍거미','검은 뱀','푸른가시뱀','가루나방','독꽃'];
  return names.map(n=>MONSTERS.find(d=>d.name===n)).filter(Boolean)}
+
+// ---- the cauldrons of the forest: a real hearth-pot (lit, or put out until fire is brought back), brewed once from the remains of the forest's own creatures
+const THORN_REMAIN_OF=Object.freeze({'모기':'모기 날개','큰사마귀':'사마귀 낫조각','독가스 덩굴':'포자 줄기','환각 포자초':'포자 줄기','실명 안개초':'포자 줄기','푸른가시뱀':'푸른 비늘','가루나방':'나방 가루','알벌레':'고치 실뭉치','쐐기벌레':'쐐기 허물','벌레덤불':'덤불 마디','병갑충':'썩은 껍질','개미':'개미 턱','독개미':'개미 턱','불개미':'개미 턱','말벌':'말벌 침','전기말벌':'말벌 침','매미 허물':'허물 조각','철갑충':'철갑 껍데기'});
+const THORN_BREW_LIMIT=4;
+function thornCauldronAt(x,y){const T=state?.branchContext105?.id==='thorn'?state.branchTerrain105?.thorn105:null;return T?.cauldrons?.[k(x,y)]||null}
+function thornRemainDrop(mon){
+ const name=THORN_REMAIN_OF[mon.name];if(!name||mon.combatFixture54)return;
+ if(state.branchContext105?.id!=='thorn')return;
+ if(mon.name!=='큰사마귀'&&globalThis.__MANRU_RANDOM57__()>=.24)return;
+ const proto=itemPrototype(name);if(!proto)return;const n=mon.name==='큰사마귀'?3:1;
+ PlacementService.placeItem({...clone(proto),count:n},{x:mon.x,y:mon.y},{requireReachable:false});floatText(mon.x,mon.y,name,'#d8c89a',9)}
+// what the pot gives: the remains pull toward their own potion; most of what comes out is a vial of the forest, the rest an ordinary one
+const THORN_POTION_OF=Object.freeze({blood:'thorn_blood',fungus:'thorn_fungus',web:'thorn_web',thorn:'thorn_thorn',rot:'thorn_rot',honey:'thorn_honey',shell:'thorn_shell'});
+function thornBrew(sel){
+ const weights={};for(const v of sel){const t=v.item.thornRemain105;if(t)weights[t]=(weights[t]||0)+1}
+ const themes=Object.keys(weights),rnd=globalThis.__MANRU_RANDOM57__;let potion=null;
+ if(themes.length&&rnd()<.72){let r=rnd()*themes.reduce((a,t)=>a+weights[t]+.6,0);let pick=themes[0];for(const t of themes){if((r-=weights[t]+.6)<0){pick=t;break}}potion=THORN_POTION_OF[pick]}
+ else{const pool=['heal_small','heal_small','heal_medium','cleanse','focus','makgeolli','smoke'];potion=pool[Math.floor(rnd()*pool.length)]}
+ const def=(window.MANRU_POTIONS||[]).find(q=>q.potionKind===potion)||(window.MANRU_POTIONS||[]).find(q=>q.potionKind==='heal_small');
+ return{...clone(def),count:1}}
+// what each forest vial does when thrown: damage, its element, and the sickness it leaves
+const THORN_POTION_FX=Object.freeze({
+ blood:{col:'#a8283a',dmg:6,el:'fire',st:[['bleed',4]],say:'출혈'},
+ fungus:{col:'#3fb8a0',dmg:4,el:'grass',st:[['poison',5]],say:'중독'},
+ web:{col:'#c8c4d8',dmg:3,el:'earth',st:[['weaken',3],['stun',1]],say:'약화와 경직'},
+ thorn:{col:'#8d63c8',dmg:5,el:'earth',st:[['bleed',3],['weaken',2]],say:'출혈과 약화'},
+ rot:{col:'#8a8a3a',dmg:3,el:'grass',st:[['illness',4]],say:'중병'},
+ honey:{col:'#e0a838',dmg:2,el:'fire',st:[['blind',4]],say:'실명'},
+ shell:{col:'#cbb98f',dmg:4,el:'earth',st:[['skillSeal',4]],say:'기봉인'}});
 function thornPotionThrow(item,tx,ty){
- const p=state.player,theme=item.thornPotion105,col={blood:'#a8283a',fungus:'#3fb8a0',web:'#c8c4d8'}[theme];
- if(tx===p.x&&ty===p.y){const def=RELICS.find(r=>r.thornTheme105===theme);state.player.relic={...clone(def),count:1,identified:true};thornRun().theme=theme;thornRun().n=0;burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,def.name,col,12);addLog(`${item.name}을 표식에 발랐다. ${def.name}으로 바뀌었다. 가시숲 2층의 숲이 새 기운에 끌린다.`);globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(state.player.relic);return}
+ const p=state.player,theme=item.thornPotion105,fx=THORN_POTION_FX[theme],col=fx.col;
+ if(tx===p.x&&ty===p.y){const def=RELICS.find(r=>r.thornTheme105===theme);if(!def){toast('이 진액은 표식에 바를 수 없다. 던질 곳을 고르시오.');return}state.player.relic={...clone(def),count:1,identified:true};thornRun().theme=theme;thornRun().n=0;burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,def.name,col,12);identifyItem(item,'표식에 발라 확인');addLog(`${item.name}을 표식에 발랐다. ${def.name}으로 바뀌었다. 가시숲 2층의 숲이 새 기운에 끌린다.`);globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(state.player.relic);return}
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const m=findMonsterAt(tx+dx,ty+dy);if(!m||m.hp<=0||!isHostileTarget57(m))continue;
-  const dealt=damageEntity(m,theme==='blood'?6:theme==='fungus'?4:3,state.player,theme==='blood'?'fire':theme==='fungus'?'grass':'earth');if(dealt>0)floatText(m.x,m.y,'-'+dealt,col,12);
-  if(m.hp>0){if(theme==='blood')applyCombatStatus(m,'bleed',4,1,{source:state.player});else if(theme==='fungus')applyCombatStatus(m,'poison',5,1,{source:state.player});else{applyCombatStatus(m,'weaken',3,1,{source:state.player});applyCombatStatus(m,'stun',1,1,{source:state.player})}}
+  const dealt=damageEntity(m,fx.dmg,state.player,fx.el);if(dealt>0)floatText(m.x,m.y,'-'+dealt,col,12);
+  if(m.hp>0)for(const[st,turns]of fx.st)applyCombatStatus(m,st,turns,1,{source:state.player});
   if(m.hp<=0)killMonster(m)}
- identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 3×3에 ${theme==='blood'?'출혈':theme==='fungus'?'중독':'약화와 경직'}.`);
+ identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 3×3에 ${fx.say}.`);
 }
 function buildThornwood(level){
  const ter=state.branchTerrain105,m=state.map,def=BRANCH_DEFS105.thorn,W=COLS,H=ROWS;
  if(W!==THORN_W||H!==THORN_H)throw Error('Thornwood map size');
  state.keyPlan96=null;state.floor2Choice63=null;state.generationInProgress57=true;state.rafts=[];
  const rnd=()=>globalThis.__MANRU_RANDOM57__(),ri=(a,b)=>Math.floor(rnd()*(b-a+1))+a,pick=list=>list[ri(0,list.length-1)],clampi=(v,a,b)=>Math.max(a,Math.min(b,v));
- const T=ter.thorn105={version:2,threeZones:level===1,zoneSeed:ri(1,9999),up:null,bushes:{},bridges:{},ox:0,oy:0,level,nests:[],cabins:[],clearings:[],halls:[],spirals:[],rafts:[],bigs:[],start:null,plugs:[],backPaths:[],forest:[],props:{},deco:{},lights:[],shortcuts:[]};
+ const T=ter.thorn105={version:2,threeZones:level===1,zoneSeed:ri(1,9999),up:null,bushes:{},bridges:{},ox:0,oy:0,level,nests:[],cabins:[],clearings:[],halls:[],spirals:[],rafts:[],bigs:[],start:null,plugs:[],backPaths:[],forest:[],props:{},deco:{},lights:[],shortcuts:[],cauldrons:{}};
  // a tree, a bush or a piece of furniture is an overlay that needs ground under it, like the mountain builder does
  const put=(x,y,tile,s)=>{if(x<1||y<1||x>=W-1||y>=H-1)return false;if(tile===TT.WINDOW)setTerrainTile58(m,x,y,TT.WALL);else if(terrainLayerCatalog58().overlays.has(tile)&&!terrainSurface58(terrainBaseTile58(x,y)))setTerrainTile58(m,x,y,TT.FLOOR);setTerrainTile58(m,x,y,tile);ter.surfaces[k(x,y)]=s;delete ter.props[k(x,y)];return true};
  const isWall=(x,y)=>m[y]?.[x]===TT.WALL;
@@ -143,7 +172,7 @@ function buildThornwood(level){
  const ovl=terrainLayerCatalog58().overlays;
  const pasteTile=(x,y,t,sf)=>{if(t===TT.RAFT)setTerrainTile58(m,x,y,TT.WATER);else if(t===TT.WINDOW)setTerrainTile58(m,x,y,TT.WALL);else if(ovl.has(t)&&!terrainSurface58(terrainBaseTile58(x,y)))setTerrainTile58(m,x,y,TT.FLOOR);setTerrainTile58(m,x,y,t);ter.surfaces[k(x,y)]=sf};
  if(L2&&PATCH){const{dx,dy}=PATCH.shift,bx=PATCH.box,sh=(r,keys)=>thornShiftObj(r,dx,dy,keys);fz={x0:bx.x0+dx,y0:bx.y0+dy,x1:bx.x1+dx,y1:bx.y1+dy};
-  for(const c of PATCH.cells){const x=c.x+dx,y=c.y+dy,key=k(x,y);pasteTile(x,y,c.t,c.s);reserved.add(key);if(c.p)T.props[key]=c.p;if(c.b)T.bushes[key]=c.b;if(c.br)T.bridges[key]=true;if(c.d)T.deco[key]=c.d;
+  for(const c of PATCH.cells){const x=c.x+dx,y=c.y+dy,key=k(x,y);pasteTile(x,y,c.t,c.s);reserved.add(key);if(c.p)T.props[key]=c.p;if(c.cd){T.cauldrons[key]={...c.cd};if(c.ul)state.terrainReactions105.unlit[key]=true}if(c.b)T.bushes[key]=c.b;if(c.br)T.bridges[key]=true;if(c.d)T.deco[key]=c.d;
    if((x===fz.x0||x===fz.x1||y===fz.y0||y===fz.y1)&&(c.t===TT.FLOOR||c.t===TT.DOOR))openings.push({x,y})}
   for(const c of PATCH.cabins)T.cabins.push({...sh(c,['x','y','cx','cy']),door:sh(c.door,['x','y']),...(c.cells?{cells:c.cells.map(([x,y])=>[x+dx,y+dy])}:{}),old:true});
   for(const c of PATCH.clearings)T.clearings.push({...sh(c,['x','y']),old:true});
@@ -438,7 +467,7 @@ function buildThornwood(level){
   const out=c.door.y>c.cy?1:-1,rowNext=c.door.y-out,pieces=['bed','table','shelf','cauldron'].sort(()=>rnd()-.5),spots=[];
   if(c.cells){for(const[xx,yy]of c.cells){if(Math.abs(xx-c.door.x)+Math.abs(yy-c.door.y)<=3||(xx===c.cx&&yy===c.cy))continue;if(near4(xx,yy,TT.WALL))spots.push({x:xx,y:yy})}}else
   for(let yy=c.y+1;yy<c.y+c.h-1;yy++)for(let xx=c.x+1;xx<c.x+c.w-1;xx++){if(Math.abs(xx-c.door.x)<=1&&(yy===rowNext||Math.abs(yy-c.door.y)<=2))continue;if(xx===c.door.x)continue;if(near4(xx,yy,TT.WALL))spots.push({x:xx,y:yy})}
-  spots.sort(()=>rnd()-.5);for(const kind of pieces){const sp=spots.find(q=>placed.every(o=>Math.abs(o.x-q.x)+Math.abs(o.y-q.y)>1));if(!sp)break;const ok=kind==='shelf'?furniture(sp.x,sp.y,TT.RACK,true):prop(sp.x,sp.y,kind,null,true);if(ok){placed.push(sp);if(kind==='cauldron')T.lights.push({x:sp.x,y:sp.y,color:'#86e07a',r:3,power:.2})}}
+  spots.sort(()=>rnd()-.5);for(const kind of pieces){const sp=spots.find(q=>placed.every(o=>Math.abs(o.x-q.x)+Math.abs(o.y-q.y)>1));if(!sp)break;const ok=kind==='shelf'?furniture(sp.x,sp.y,TT.RACK,true):kind==='cauldron'?furniture(sp.x,sp.y,TT.COOKPOT,true):prop(sp.x,sp.y,kind,null,true);if(ok){placed.push(sp);if(kind==='cauldron'){const key=k(sp.x,sp.y);T.cauldrons[key]={used:false};if(rnd()<.35)state.terrainReactions105.unlit[key]=true}}}
  }
  for(const h of T.halls){if(h.old)continue;prop(h.x,h.y,'well',null,true);for(const[dx,dy]of[[3,3],[-3,-3],[3,-3],[-3,3]])lampAt(h.x+dx,h.y+dy,false);
   for(let i=0;i<8;i++){const a=i*.785+.4;if(rnd()<.65)prop(h.x+Math.round(Math.cos(a)*2.6),h.y+Math.round(Math.sin(a)*2.6),rnd()<.7?'stump':'log',null)}}
@@ -448,10 +477,16 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
   const patch=thornNoise(x*1.0,y*1.0,9,T.zoneSeed+5)>.76;if(rnd()>(patch?.18:.005))continue;
   const kind=pick((DECO[zoneAt(x,y)]||DECO[0]).flatMap(([n,w])=>Array(w).fill(n)));if(kind==='web'&&!near4(x,y,TT.WALL))continue;T.deco[key]=kind;if(kind==='mushrooms'&&T.lights.length<110&&rnd()<.3)T.lights.push({x,y,color:'#7fd6ff',r:2.6,power:.14})}
 // ---- thorn traps: small plates of spikes set into the trails (floors 1 and 2)
- if(level<3){const nTrap=level===1?9:12,okCell=(x,y)=>{const key=k(x,y);return m[y]?.[x]===TT.FLOOR&&floor.has(key)&&!inFz(x,y)&&!T.bridges[key]&&!T.deco[key]&&!T.props[key]&&!T.bushes[key]&&(ter.surfaces[key]==='thornTrail'||ter.surfaces[key]==='thornMoss')&&Math.hypot(x-up.x,y-up.y)>10&&Math.hypot(x-down.x,y-down.y)>6};
+ if(level<3){const nTrap=level===1?30:12,okCell=(x,y)=>{const key=k(x,y);return m[y]?.[x]===TT.FLOOR&&floor.has(key)&&!inFz(x,y)&&!T.bridges[key]&&!T.deco[key]&&!T.props[key]&&!T.bushes[key]&&(ter.surfaces[key]==='thornTrail'||ter.surfaces[key]==='thornMoss')&&Math.hypot(x-up.x,y-up.y)>10&&Math.hypot(x-down.x,y-down.y)>6};
   const cand=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(q=>okCell(q.x,q.y));
-  for(let n=0;n<nTrap&&cand.length;n++){const c=cand.splice(ri(0,cand.length-1),1)[0],shape=pick([[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0]]]);
-   for(const[dx,dy]of shape)if(okCell(c.x+dx,c.y+dy)){ter.surfaces[k(c.x+dx,c.y+dy)]='thornSpike'}}}
+  // the big ones first: a 2x2 slab of great thorns, drawn as four quarters of one picture (bigSpike0..3 = top-left, top-right, bottom-left, bottom-right)
+  const nBig=level===1?6:7;
+  for(let n=0,tries=0;n<nBig&&tries<400;tries++){const c=cand[ri(0,cand.length-1)];if(!c)break;const cells=[[0,0],[1,0],[0,1],[1,1]];if(!cells.every(([dx,dy])=>okCell(c.x+dx,c.y+dy)))continue;
+   cells.forEach(([dx,dy],i)=>{ter.surfaces[k(c.x+dx,c.y+dy)]='bigSpike'+(dy*2+dx)});n++}
+  // the small plates sit mostly along the sides of the trails, where the forest presses in, and every so often right in the way
+  const edge=q=>near4(q.x,q.y,TT.GARDEN_TREE)||near4(q.x,q.y,TT.WALL),edgeCand=cand.filter(q=>edge(q)&&ter.surfaces[k(q.x,q.y)]==='thornTrail');
+  for(let n=0;n<nTrap&&cand.length;n++){const pool=edgeCand.length&&rnd()<.78?edgeCand:cand,c=pool.splice(ri(0,pool.length-1),1)[0];if(!c)continue;const shape=pick([[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]]]);
+   for(const[dx,dy]of shape)if(okCell(c.x+dx,c.y+dy)&&!String(ter.surfaces[k(c.x+dx,c.y+dy)]).startsWith('bigSpike')){ter.surfaces[k(c.x+dx,c.y+dy)]='thornSpike'}}}
 // ---- the forest: tall trees stand only where their crown (the rectangle above the trunk) covers nothing but forest, so a trail, a
  //      cabin or a lantern is never hidden; low undergrowth sprites hug the trails instead. Sizes, shapes and mirroring vary widely.
  const depth=new Int8Array(W*H).fill(-1),queue=[];

@@ -1,0 +1,67 @@
+// Run after npm run build:qa. 가시숲 솥(불 연출·꺼진 솥·한 번뿐), 유해 드랍과 진액 제작, 전용 약병 외형, 큰 가시 함정
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
+import { launch, openSession, startRun, dismissModals } from './harness.mjs';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const bridge = 'globalThis.tc={state:()=>state,build:buildBranch,TT,open:openCooking,V57,cookSel:cookSelected,known:isPotionKnownByPlayer,K:ensureKnowledge56,app:app56,proto:itemPrototype,give:giveItem,kill:killMonster,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),unlit:terrainUnlit105,spikeHaz:thornSpikeHazard,big:thornBigSpikeOrigin,phase:thornSpikePhase,throwFx:thornPotionThrow,potDef:k=>window.MANRU_POTIONS.find(p=>p.potionKind===k),bottle:thornBottleCanvas};';
+const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
+const browser = await launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.route('**/scripts/10-runtime.js', r => r.fulfill({ contentType: 'text/javascript', body: runtime }));
+  const s = await openSession(browser, path.join(repo, 'dist-qa'), { context: ctx, seed: 91 });
+  const errors = []; s.page.on('pageerror', e => errors.push(e.message)); s.page.on('console', c => { if (c.type() === 'error') console.log('CONSOLE', c.text().slice(0, 300)) });
+  await startRun(s, 'swordsman'); await dismissModals(s);
+  const out = await s.page.evaluate(() => {
+    const r = { fail: [] }; const st = tc.state(); st.tutorialEntry60 = { completed: true }; st.branchWorld105 = { version: 1, pages: {} }; st.runId984 = 'cauldron';
+    try {
+      const { TT } = tc; let lit = 0, unlit = 0, pots = [];
+      for (let n = 0; n < 6; n++) { tc.build('thorn', 1); const S = tc.state(), T = S.branchTerrain105.thorn105;
+        for (const key of Object.keys(T.cauldrons)) { const [x, y] = key.split(',').map(Number); if (S.map[y][x] !== TT.COOKPOT) r.fail.push('솥이 솥 칸이 아님'); if (tc.unlit(x, y)) unlit++; else lit++; pots.push({ x, y }) } }
+      r.lit = lit; r.unlit = unlit;
+      // a lit cauldron: open it with remains, brew once, and it is spent
+      tc.build('thorn', 1); let S = tc.state(), T = S.branchTerrain105.thorn105;
+      const key = Object.keys(T.cauldrons).find(q => { const [x, y] = q.split(',').map(Number); return !tc.unlit(x, y) });
+      if (!key) { r.fail.push('불 켜진 솥 없음'); return r }
+      const [cx, cy] = key.split(',').map(Number);
+      { const spot = [[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dy]) => ({ x: cx+dx, y: cy+dy })).find(q => S.map[q.y][q.x] === TT.FLOOR); if (spot) { S.player.x = spot.x; S.player.y = spot.y } }
+      S.player.inventory = S.player.inventory.filter(i => i.type !== 'ingredient');
+      for (const nm of ['모기 날개', '쐐기 허물', '썩은 껍질', '말벌 침']) tc.give({ ...tc.proto(nm), count: 2 });
+      r.opened = tc.open(cx, cy) !== false && tc.V57.cookOpen; r.source = tc.V57.cookSource;
+      const inv = S.player.inventory; tc.V57.selected.clear(); inv.forEach((it, i) => { if (it.thornRemain105 && tc.V57.selected.size < 3) tc.V57.selected.add(i) });
+      const before = inv.filter(i => i.type === 'potion').length; r.brewed = tc.cookSel(); r.used = T.cauldrons[key].used;
+      r.gotPotion = S.player.inventory.filter(i => i.type === 'potion').length > before || S.player.inventory.some(i => i.type === 'potion' && /진액|비약|막걸리|물약|연막|정화|집중/.test(i.name) );
+      tc.V57.cookOpen = false; const again = tc.open(cx, cy); r.denied = again === false;
+      // vial looks: seven forest potions, seven different shapes of their own, shuffled per run
+      const K = tc.K(), kinds = window.MANRU_POTIONS.filter(p => p.thornPotion105).map(p => p.potionKind); r.nKinds = kinds.length;
+      const ids = kinds.map(k => K.potionMap[k]); r.distinct = new Set(ids).size; r.allThorn = ids.every(i => String(i).startsWith('thorn'));
+      r.designs = kinds.map(k => tc.app({ type: 'potion', potionKind: k }).design).filter(Boolean).length;
+      const unk = { ...tc.potDef('thorn_rot'), count: 1 }; r.unknownBefore = !tc.known(unk);
+      r.canvasOk = ['ring', 'cap', 'web', 'moss', 'comb', 'husk', 'drop'].every(d => tc.bottle(d, '#888', '#ccc').width === 32);
+      // remains drop from the forest's own creatures
+      let drops = 0; for (let i = 0; i < 80 && drops < 1; i++) { const m = tc.sp('모기', S.player.x + 1, S.player.y); if (!m) continue; const n0 = S.items.filter(q => q.thornRemain105).length; tc.kill(m); drops += S.items.filter(q => q.thornRemain105).length - n0 } r.drops = drops;
+      // great spike slabs exist, and fire harder
+      tc.build('thorn', 1); S = tc.state(); let slabs = 0, found = null;
+      for (let y = 1; y < S.map.length - 1; y++) for (let x = 1; x < S.map[0].length - 1; x++) { const o = tc.big(x, y); if (o && o.i === 0) { slabs++; found = found || { x, y } } }
+      r.slabs = slabs; let small = 0; for (const sf of Object.values(S.branchTerrain105.surfaces)) if (sf === 'thornSpike') small++; r.smallSpikes = small;
+    } catch (e) { r.fail.push(String(e && e.stack || e).slice(0, 400)) }
+    return r;
+  });
+  console.log(JSON.stringify(out));
+  assert.equal(out.fail.length, 0, out.fail.join('|'));
+  assert.ok(out.lit > 0 && out.unlit > 0, '솥 중 일부는 불이 꺼진 채 생성 ' + out.lit + '/' + out.unlit);
+  assert.ok(out.opened && out.source === 'thorn', '솥 열기');
+  assert.ok(out.brewed && out.used, '유해로 진액 제작');
+  assert.ok(out.denied, '한 번 쓰면 솥 물이 사라져 다시 못 씀');
+  assert.equal(out.nKinds, 7); assert.equal(out.distinct, 7, '전용 외형 7종이 서로 다름'); assert.ok(out.allThorn, '전용 외형만 사용'); assert.equal(out.designs, 7);
+  assert.ok(out.unknownBefore, '전용 물약도 미감정에서 시작'); assert.ok(out.canvasOk);
+  assert.ok(out.drops >= 1, '유해 드랍');
+  assert.ok(out.slabs >= 1, '큰 가시 함정');
+  assert.ok(out.smallSpikes > 30, '작은 가시 함정 빈도 ' + out.smallSpikes);
+  assert.equal(errors.length, 0, errors.join('|'));
+  console.log('thorncauldron: ok');
+} finally { await browser.close(); }
