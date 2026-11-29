@@ -302,27 +302,45 @@ function throwFood(tx,ty){
 const cookingPanel=document.createElement('div');
 function isPotionKindVisible(item){return item?.type!=='potion'||(item.potionKind==='mine_fire105'&&item.identified===true)||!!state?.knowledge56?.potionKnown?.[item.potionKind]}
 function cookingName(item){if(item?.type==='potion'&&!isPotionKindVisible(item))return POTION_LOOK[item.appearance56]||'미확인 약병';return item?.name||'물품'}
-function eligibleCooking(){return state.player.inventory.map((item,idx)=>({item,idx})).filter(v=>V57.cookSource==='thorn'?!!v.item.thornRemain105:v.item.mineItem105!=='stone'&&(v.item.type==='food'||v.item.type==='ingredient'||['fire','mine_fire105','heal_small'].includes(v.item.potionKind)))}
+function eligibleCooking(){return state.player.inventory.map((item,idx)=>({item,idx})).filter(v=>v.item.mineItem105!=='stone'&&(v.item.type==='food'||v.item.type==='ingredient'||['fire','mine_fire105','heal_small'].includes(v.item.potionKind)))}
 function selectedCooking(){return [...V57.selected].map(idx=>({idx,item:state.player.inventory[idx]})).filter(v=>v.item)}
 function matchRecipe(items){return FOOD_RECIPES.find(r=>{if(r.stations&&!r.stations.includes(V57.cookSource))return false;const keys=items.map(v=>{const key=ingredientKey57(v.item);return Object.keys(r.alternatives||{}).find(base=>r.alternatives[base].includes(key))||key}).sort((a,b)=>a.localeCompare(b,'ko'));return r.ingredients.slice().sort((a,b)=>a.localeCompare(b,'ko')).join('|')===keys.join('|')})||null}
-function openCooking(x,y){if(!gameplayUiOpen57())return false;const tile=state?.map[y]?.[x],station={map:state?.map,x,y,tile},thornPot=thornCauldronAt(x,y);if(thornPot?.used){toast('솥의 물이 말라 있다. 더는 우러날 것이 없다.');return false;}if(!cookingFireAvailable105(station)){toast('불씨가 꺼져 있다. 불속성으로 다시 지펴야 한다.');return false;}if(!state)return;ensureFoodState();cancelAutoWalk();if(inventoryOpen)closeInventory();if(typeof closeMobileDrawer==='function')closeMobileDrawer();if(typeof closeInspect==='function')closeInspect();V57.cookStation=station;V57.cookSource=thornPot?'thorn':tile===TT.BRAZIER?'brazier':'pot';V57.selected.clear();V57.cookOpen=true;cookingPanel.classList.add('show');document.body.classList.toggle('ux-modal-open',activeGameplayPanels57().length>0);renderCooking()}
+function openCooking(x,y){if(!gameplayUiOpen57())return false;const tile=state?.map[y]?.[x],station={map:state?.map,x,y,tile};if(!cookingFireAvailable105(station)){toast('불씨가 꺼져 있다. 불속성으로 다시 지펴야 한다.');return false;}if(!state)return;ensureFoodState();cancelAutoWalk();if(inventoryOpen)closeInventory();if(typeof closeMobileDrawer==='function')closeMobileDrawer();if(typeof closeInspect==='function')closeInspect();V57.cookStation=station;V57.cookSource=tile===TT.BRAZIER?'brazier':'pot';V57.selected.clear();V57.cookOpen=true;cookingPanel.classList.add('show');document.body.classList.toggle('ux-modal-open',activeGameplayPanels57().length>0);renderCooking()}
 function closeCooking(){V57.cookOpen=false;V57.cookStation=null;V57.selected.clear();cookingPanel.classList.remove('show');document.body.classList.toggle('ux-modal-open',activeGameplayPanels57().length>0)}
 function consumeCookingSelection(sel){for(const {idx} of [...sel].sort((a,b)=>b.idx-a.idx)){const it=state.player.inventory[idx];if(!it)continue;consumeItemQuantity(it)}}
-function thornCook(sel){
+// ---- the forest's cauldron has nothing to do with cooking: its own sheet, its own list (only remains), its own rule (one brew, then dry)
+const THORN_POT={open:false,station:null,selected:new Set()};
+const thornPotPanel=document.createElement('div');
+function thornPotItems(){return state.player.inventory.map((item,idx)=>({item,idx})).filter(v=>v.item.thornRemain105)}
+function openThornPot(x,y){
+ if(!gameplayUiOpen57())return false;const pot=thornCauldronAt(x,y),tile=state?.map[y]?.[x],station={map:state?.map,x,y,tile};
+ if(pot?.used){toast('솥의 물이 말라 있다. 더는 우러날 것이 없다.');return false}
+ if(!cookingFireAvailable105(station)){toast('불씨가 꺼져 있다. 불속성으로 다시 지펴야 한다.');return false}
+ cancelAutoWalk();if(inventoryOpen)closeInventory();if(typeof closeMobileDrawer==='function')closeMobileDrawer();if(typeof closeInspect==='function')closeInspect();
+ THORN_POT.station=station;THORN_POT.selected.clear();THORN_POT.open=true;thornPotPanel.classList.add('show');document.body.classList.toggle('ux-modal-open',activeGameplayPanels57().length>0);renderThornPot()}
+function closeThornPot(){THORN_POT.open=false;THORN_POT.station=null;THORN_POT.selected.clear();thornPotPanel.classList.remove('show');document.body.classList.toggle('ux-modal-open',activeGameplayPanels57().length>0)}
+function renderThornPot(){
+ const list=thornPotItems(),sel=[...THORN_POT.selected].filter(i=>state.player.inventory[i]?.thornRemain105);THORN_POT.selected=new Set(sel);
+ document.getElementById('thornPotPreview105').innerHTML=list.length?(sel.length<2?`유해를 두 가지 이상, 최대 ${THORN_BREW_LIMIT}종 고르시오.`:'유해가 우러난다. 무엇이 나올지는 끓여 봐야 안다. 솥의 물은 한 번뿐이다.'):'넣을 유해가 없다. 가시숲의 생물을 쓰러뜨리면 가끔 유해가 나온다.';
+ const inv=document.getElementById('thornPotInv105');
+ inv.innerHTML=list.length?list.map(({item,idx})=>`<button class="cookItem57 ${THORN_POT.selected.has(idx)?'sel':''}" data-thornpot105="${idx}">${typeof vfIconHtml==='function'?vfIconHtml(item,'small'):''}<b>${item.name}</b><span>${item.count||1}개</span></button>`).join(''):'<div style="grid-column:1/-1;padding:24px;text-align:center;color:#7e674e">유해가 없다.</div>';
+ inv.querySelectorAll('[data-thornpot105]').forEach(b=>b.onclick=()=>{const idx=+b.dataset.thornpot105;if(THORN_POT.selected.has(idx))THORN_POT.selected.delete(idx);else if(THORN_POT.selected.size<THORN_BREW_LIMIT)THORN_POT.selected.add(idx);else toast(`유해는 최대 ${THORN_BREW_LIMIT}종까지 넣을 수 있다.`);renderThornPot()})}
+function thornPotBrew(){
+ const action=playerAction57('cook',{uiOwner:'thornPot105'});if(!action.ok)return false;
+ if(!THORN_POT.open||!cookingFireAvailable105(THORN_POT.station)){toast('솥의 불씨가 꺼져 있다.');return false}
+ const sel=[...THORN_POT.selected].map(idx=>({idx,item:state.player.inventory[idx]})).filter(v=>v.item?.thornRemain105);
  if(sel.length<2){toast('유해를 두 가지 이상 넣어야 우러난다.');return false}
- const pot=thornCauldronAt(V57.cookStation.x,V57.cookStation.y);if(!pot||pot.used){toast('솥의 물이 말라 있다.');return false}
+ const pot=thornCauldronAt(THORN_POT.station.x,THORN_POT.station.y);if(!pot||pot.used){toast('솥의 물이 말라 있다.');return false}
  const result=thornBrew(sel);consumeCookingSelection(sel);pot.used=true;
  if(result.type==='potion')identifyItem(result,'');
- giveItem(result);closeCooking();burst(state.player.x,state.player.y,'#8fd070',18,.8);
+ giveItem(result);closeThornPot();burst(state.player.x,state.player.y,'#8fd070',18,.8);
  addLog(`솥이 끓어올랐다. ${result.name} 한 병이 우러났다. 솥의 물은 이제 바닥났다.`);
- globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"cookSelected57"}).value;
- return true;
-}
+ globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"thornPotBrew"}).value;
+ return true}
 function cookSelected(){
  const action=playerAction57('cook',{uiOwner:'cook57'});if(!action.ok)return false;
  if(!V57.cookOpen||!cookingFireAvailable105(V57.cookStation)){toast('조리할 불씨가 꺼져 있다.');return false;}
  const sel=selectedCooking();if(!sel.length){toast('재료를 고르시오.');return false;}
- if(V57.cookSource==='thorn')return thornCook(sel);
  if(sel.length>COOKING_INGREDIENT_LIMIT57){toast(`재료는 최대 ${COOKING_INGREDIENT_LIMIT57}종까지 넣을 수 있다.`);return false;}
  const rec=matchRecipe(sel),proto=itemPrototype(rec?.name||'검게 탄 숯');if(!proto)return false;
  const result={...clone(proto),count:rec?.yield||1},first=rec&&!state.cookbook57[rec.id];
@@ -1331,6 +1349,12 @@ function createCookingPanel(){
   cookingPanel.id='cook57';
   cookingPanel.innerHTML=`<div class="cookSheet57"><span class="uiCorners63" aria-hidden="true"></span><div class="cookHead57"><div><h2>비방 조리</h2><small id="cookStation57">솥에서 재료를 실험한다.</small></div><button class="uxClose" id="cookClose57" aria-label="닫기">×</button></div><div class="cookPreview57" id="cookPreview57">재료를 최대 ${COOKING_INGREDIENT_LIMIT57}종 고르시오.</div><div class="cookBody57"><div class="cookInv57" id="cookInv57"></div><section class="cookBook57"><h3>조리 도감</h3><div id="cookBookList57"></div></section></div><div class="cookFoot57"><button id="cookClear57">선택 해제</button><button class="primary" id="cookDo57">조리</button></div></div>`;
   document.body.appendChild(cookingPanel);
+  thornPotPanel.id='thornPot105';
+  thornPotPanel.innerHTML=`<div class="cookSheet57"><span class="uiCorners63" aria-hidden="true"></span><div class="cookHead57"><div><h2>가시숲 솥</h2><small>숲 생물의 유해를 끓여 진액을 우려낸다 · 솥의 물은 한 번뿐</small></div><button class="uxClose" id="thornPotClose105" aria-label="닫기">×</button></div><div class="cookPreview57" id="thornPotPreview105"></div><div class="cookBody57"><div class="cookInv57" id="thornPotInv105"></div></div><div class="cookFoot57"><button id="thornPotClear105">선택 해제</button><button class="primary" id="thornPotDo105">끓이기</button></div></div>`;
+  document.body.appendChild(thornPotPanel);
+  thornPotPanel.querySelector('#thornPotClose105').onclick=e=>{e.preventDefault();e.stopPropagation();closeThornPot()};
+  thornPotPanel.querySelector('#thornPotClear105').onclick=()=>{THORN_POT.selected.clear();renderThornPot()};
+  thornPotPanel.querySelector('#thornPotDo105').onclick=e=>{e.preventDefault();thornPotBrew()};
   cookingPanel.querySelector('#cookClose57').onclick=e=>{e.preventDefault();e.stopPropagation();closeCooking()};
   cookingPanel.querySelector('#cookClear57').onclick=()=>{V57.selected.clear();renderCooking()};
   cookingPanel.querySelector('#cookDo57').onclick=ActionDispatcher.handleEvent;

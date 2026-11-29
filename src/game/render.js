@@ -4662,6 +4662,52 @@ function drawFood(q,it){
   line(q,24,16,24,10,'#8f7440',2);ell(q,'#d4b574',24,9,3,2);line(q,22,9,19,7,'#c9ab6a',1);line(q,26,9,29,7,'#c9ab6a',1);
   for(const [x,y]of[[9,20],[38,24],[11,38]])itemArtDot(q,x,y,'#c99bd6');
  }
+ else if(n==='쐐기 허물'){
+  // a curled, bristling caterpillar husk: pale ridged segments in an arc, each tufted with dark spines
+  for(const [x,y,r] of [[14,30,5.6],[19,24,6],[25,20,6.2],[31,19,5.8],[36,22,5]]){
+   for(let a=-2;a<=2;a++){const ang=-Math.PI/2+a*.55;line(q,x+Math.cos(ang)*r*.8,y+Math.sin(ang)*r*.8,x+Math.cos(ang)*(r+4.5),y+Math.sin(ang)*(r+4.5),'#3a2e1c',1.3)}
+   ell(q,'#2a2216',x+.6,y+.9,r+1,r+1);ell(q,'#cdbf8f',x,y,r,r);ell(q,'#ebe0b4',x-r*.3,y-r*.35,r*.5,r*.4);line(q,x-r*.7,y+r*.1,x+r*.7,y-r*.1,'#8f7e52',1)}
+  ell(q,'#2a2216',11,33,3.2,3.2);ell(q,'#a89868',11,33,2.4,2.4);itemArtDot(q,10,32,'#1a140c');
+ }
+ else if(n==='포자 줄기'){
+  // a dry grey-green stalk bowed under a cracked spore sac that leaks yellow dust
+  line(q,24,41,22,29,'#1c2a1e',5);line(q,24,41,22,29,'#7e9a72',3);line(q,23,36,17,31,'#7e9a72',2);line(q,24,33,31,29,'#6a8660',2);
+  ell(q,'#1c2a1e',22,22,9.5,8.5);ell(q,'#a8b878',22,22,8.5,7.5);ell(q,'#cdd8a0',19,19,4.4,3.4);
+  line(q,18,18,23,25,'#4a5a34',1);line(q,26,17,24,24,'#4a5a34',1);
+  for(const [x,y,r] of [[33,16,1.8],[36,21,1.4],[31,10,1.5],[13,12,1.4],[27,7,1.2],[38,13,1.1]])ell(q,'#e6e48a',x,y,r,r);
+ }
+ else if(n==='나방 가루'){
+  // a pinch of lilac scale-dust heaped on a torn wing-scrap, glittering
+  poly(q,'#2a2433',[[9,34],[13,20],[24,13],[36,19],[40,32],[30,39],[16,40]]);poly(q,'#5c5470',[[11,33],[15,22],[24,16],[34,21],[38,31],[29,37],[17,38]]);
+  for(const [x1,y1,x2,y2] of [[24,16,18,35],[24,16,24,37],[24,16,32,34],[24,16,13,27],[24,16,36,26]])line(q,x1,y1,x2,y2,'#8a80a6',1);
+  ell(q,'#443a5c',25,34,11,5);ell(q,'#cbbfe8',25,32,10,4.6);ell(q,'#e8e0fa',22,30,5.5,2.4);
+  for(const [x,y] of [[16,26],[33,25],[29,19],[20,22],[36,33],[12,34]])itemArtDot(q,x,y,'#fff6ff');
+ }
+ else if(n==='말벌 침'){
+  // a long, curved stinger on its small venom sac, a bead of amber at the tip
+  poly(q,'#2a1c0c',[[10,40],[7,33],[12,22],[22,12],[34,6],[40,6],[36,11],[28,17],[20,26],[17,36]]);
+  poly(q,'#d7a038',[[11,38],[10,33],[14,24],[23,15],[34,8],[37,8],[32,13],[25,19],[18,28],[16,35]]);
+  line(q,13,30,22,17,'#f4d890',1.2);
+  ell(q,'#2a1c0c',12,38,7.5,5.5);ell(q,'#8a5a1c',12,38,6.4,4.6);ell(q,'#e0a838',10,36,3.2,2);
+  ell(q,'#2a1c0c',41,11,2.2,3.2);ell(q,'#f0b84a',41,11,1.4,2.4);
+ }
+ else if(n==='개미 턱'){
+  // a pair of dark mandibles hooked toward each other, saw-edged on the inside
+  for(const sx of [-1,1]){const T=x=>24+sx*x;
+   poly(q,'#2a0f08',[[T(2),40],[T(9),34],[T(12),22],[T(8),11],[T(3),6],[T(5),14],[T(5),24],[T(1),32]]);
+   poly(q,'#8a3a1c',[[T(3),38],[T(8),33],[T(10.4),22],[T(7),12],[T(4.4),9],[T(5.4),16],[T(5.4),25],[T(2),31]]);
+   for(const y of [14,19,24,29])poly(q,'#e8c8a0',[[T(5.2),y],[T(1.6),y+1.6],[T(5.2),y+3]]);
+   line(q,T(9),30,T(10.4),20,'#c8683a',1)}
+  ell(q,'#2a0f08',24,40,7,3.4);ell(q,'#6a2a14',24,39.4,5.6,2.4);
+ }
+ else if(n==='허물 조각'){
+  // a translucent amber shard of a cast shell: ridged, glassy, with a bright edge
+  poly(q,'#3a2c14',[[8,30],[12,16],[24,7],[37,12],[41,26],[34,38],[18,40]]);
+  poly(q,'#c9a85a',[[10,29],[14,18],[24,10],[35,14],[39,25],[33,36],[19,38]]);
+  poly(q,'#ecd48c',[[14,24],[17,17],[24,13],[31,15],[27,22],[20,27]]);
+  for(const y of [20,25,30,34])line(q,13+(y-20)*.2,y,36-(y-20)*.2,y-1.2,'#a98a42',.9);
+  poly(q,'#fff2c0',[[17,16],[24,11],[22,15],[18,18]]);
+ }
  else if(n==='깨끗한 물'||n==='빙결액'){outlineRect(q,15,9,18,30,'#7a8a89');rect(q,17,15,14,20,n==='빙결액'?'#a9d6df':'#77b7c3');rect(q,20,7,8,6,'#76563c');rect(q,19,17,3,14,'rgba(255,255,255,.35)');if(n==='빙결액')poly(q,'#e5f7f3',[[24,16],[28,23],[24,30],[20,23]])}
  else {outlineRect(q,10,16,28,20,'#6d4e35');rect(q,13,13,22,8,'#d5b47a');rect(q,16,22,16,8,'#709b4d')}
 }

@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = 'globalThis.tc={state:()=>state,build:buildBranch,TT,open:openCooking,V57,cookSel:cookSelected,known:isPotionKnownByPlayer,K:ensureKnowledge56,app:app56,proto:itemPrototype,give:giveItem,kill:killMonster,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),unlit:terrainUnlit105,spikeHaz:thornSpikeHazard,big:thornBigSpikeOrigin,phase:thornSpikePhase,throwFx:thornPotionThrow,brew:thornBrew,drink,advance:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"t"}),run:thornRun,potDef:k=>window.MANRU_POTIONS.find(p=>p.potionKind===k),bottle:thornBottleCanvas};';
+const bridge = 'globalThis.tc={state:()=>state,build:buildBranch,TT,open:openThornPot,V57:THORN_POT,COOK:V57,cookSel:thornPotBrew,panel:()=>document.getElementById("thornPot105"),known:isPotionKnownByPlayer,K:ensureKnowledge56,app:app56,proto:itemPrototype,give:giveItem,kill:killMonster,sp:(n,x,y)=>spawnNamed(n,{x,y},{placementMode:"exact"}),unlit:terrainUnlit105,spikeHaz:thornSpikeHazard,big:thornBigSpikeOrigin,phase:thornSpikePhase,throwFx:thornPotionThrow,brew:thornBrew,drink,advance:()=>globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"t"}),run:thornRun,potDef:k=>window.MANRU_POTIONS.find(p=>p.potionKind===k),bottle:thornBottleCanvas};';
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 try {
@@ -31,11 +31,11 @@ try {
       { const spot = [[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dy]) => ({ x: cx+dx, y: cy+dy })).find(q => S.map[q.y][q.x] === TT.FLOOR); if (spot) { S.player.x = spot.x; S.player.y = spot.y } }
       S.player.inventory = S.player.inventory.filter(i => i.type !== 'ingredient');
       for (const nm of ['쐐기 허물', '포자 줄기', '말벌 침', '개미 턱']) tc.give({ ...tc.proto(nm), count: 2 });
-      r.opened = tc.open(cx, cy) !== false && tc.V57.cookOpen; r.source = tc.V57.cookSource;
+      r.opened = tc.open(cx, cy) !== false && tc.V57.open; r.cookingSheetClosed = !tc.COOK.cookOpen; { const pn = tc.panel(); r.ownPanel = !!pn && pn.classList.contains('show') && !pn.querySelector('#cookBookList57') && !/비방|조리 도감/.test(pn.textContent) }
       const inv = S.player.inventory; tc.V57.selected.clear(); inv.forEach((it, i) => { if (it.thornRemain105 && tc.V57.selected.size < 3) tc.V57.selected.add(i) });
       const before = inv.filter(i => i.type === 'potion').length; r.brewed = tc.cookSel(); r.used = T.cauldrons[key].used;
       r.gotPotion = S.player.inventory.filter(i => i.type === 'potion').length > before || S.player.inventory.some(i => i.type === 'potion' && /진액|비약|막걸리|물약|연막|정화|집중/.test(i.name) );
-      tc.V57.cookOpen = false; const again = tc.open(cx, cy); r.denied = again === false;
+      tc.V57.open = false; const again = tc.open(cx, cy); r.denied = again === false;
       // vial looks: seven forest potions, seven different shapes of their own, shuffled per run
       const K = tc.K(), kinds = window.MANRU_POTIONS.filter(p => p.thornPotion105).map(p => p.potionKind); r.nKinds = kinds.length;
       const ids = kinds.map(k => K.potionMap[k]); r.distinct = new Set(ids).size; r.allThorn = ids.every(i => String(i).startsWith('thorn'));
@@ -65,7 +65,7 @@ try {
   console.log(JSON.stringify(out));
   assert.equal(out.fail.length, 0, out.fail.join('|'));
   assert.ok(out.lit > 0 && out.unlit > 0, '솥 중 일부는 불이 꺼진 채 생성 ' + out.lit + '/' + out.unlit);
-  assert.ok(out.opened && out.source === 'thorn', '솥 열기');
+  assert.ok(out.opened && out.cookingSheetClosed && out.ownPanel, '가시숲 솥은 조리창과 완전히 분리된 자기 창을 연다');
   assert.ok(out.brewed && out.used, '유해로 진액 제작');
   assert.ok(out.denied, '한 번 쓰면 솥 물이 사라져 다시 못 씀');
   assert.equal(out.nKinds, 9); assert.equal(out.distinct, 9, '전용 외형 7종이 서로 다름'); assert.ok(out.allThorn, '전용 외형만 사용'); assert.equal(out.designs, 9);

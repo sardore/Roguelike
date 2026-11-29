@@ -2927,6 +2927,7 @@ function bumpTileAction(x,y,opts={}){
   }
   // Stations and deliberate containers remain walk-only interactions. Forced/teleport landing never opens a UI or loots a station for the player.
   if(active&&tile===TT.COOKPOT){const feed=citadelFeedAt(x,y);if(feed)return citadelFeedUse(feed)}
+  if(active&&tile===TT.COOKPOT&&thornCauldronAt(x,y)){openThornPot(x,y);return true;}
   if(active&&(tile===TT.BRAZIER||tile===TT.COOKPOT)){openCooking(x,y);return true;}
   if(tile===TT.RUMOR){const record=state.branchTerrain105?.citadel105?.features105?.find(f=>f.x===x&&f.y===y&&f.theme==='archive');if(record&&state.branchContext105?.id==='citadel'){const district=CITADEL_TOWERS[record.tower105].district105,release=CITADEL_RELEASES.find(r=>CITADEL_TOWERS[r.tower].district105===district&&r.key!=='central-shortcut');addLog(release?`성채 기록: ${CITADEL_TOWERS[release.tower].name} ${release.level}층에서 ${release.targetLevel}층 ${release.label}의 걸쇠를 풀 수 있다.`:'성채 기록: 동쪽 상층 연결교를 따라 중앙탑 4층에 진입한 뒤 최하층으로 내려가라.');addLog('미궁 기록: 세 걸쇠의 순서는 자유다. 두 등불은 불로 켜고, 동쪽 바위는 옆 피난길에서 돌을 던져 풀어라. 내측 철창은 빠르지만 5턴 뒤 닫힌다.');}else rumorEvent();setTerrainTile58(state.map,x,y,TT.FLOOR);return true;}
   if(tile===TT.TRAP){trapEvent(x,y);return true;}
