@@ -11,7 +11,7 @@ const THORN_W=121,THORN_H=129,THORN_SIZE=Object.freeze([THORN_W,THORN_H]);
 // floor 3 is a tall narrow band, smaller than floor 1: spider country below the split, burrows above it, the great chamber at the very top
 const THORN3_SPLIT=72,THORN3_HALF=23;
 // every rebuilt stretch of the endless floor is worth this fraction of the one before it (creatures' xp and drops, and what lies on the ground)
-const THORN_YIELD_DECAY=.85;
+const THORN_YIELD_DECAY=.93;
 const THORN_ROSTER=Object.freeze([['쐐기벌레',6],['벌레덤불',3],['독가스 덩굴',3],['독꽃',2],['독거미',3],['모기',2]]);
 // floor 3: spider country in the lower stretch, ants and centipedes in the burrow above; the earth-fist beasts are rare
 const THORN_ROSTER3_SPIDER=Object.freeze([['독거미',4],['거대 거미',3],['분홍거미',3],['어미거미',1],['가루나방',3],['독꽃',2],['모기',3],['철갑충',2]]);

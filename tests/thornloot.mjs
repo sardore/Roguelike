@@ -39,7 +39,7 @@ try {
       const y0 = S.monsters.filter(m => m.thornYield105 != null).length; r.yield0 = y0; r.items0 = S.items.filter(i => !i.thornRewardFor105).length;
       for (let i = 0; i < 6; i++) tl.recenter(true);
       S = tl.state(); const ys = S.monsters.filter(m => m.thornYield105 != null).map(m => m.thornYield105); r.yieldMin = ys.length ? Math.min(...ys) : 1; r.yieldN = ys.length; r.gen = tl.run().gen; r.items1 = S.items.filter(i => !i.thornRewardFor105).length;
-      const sample = S.monsters.find(m => m.thornYield105 != null && m.thornYield105 < .5 && m.xp > 0); r.sampleXp = sample ? [sample.xp, sample.rewardPolicy57 && sample.rewardPolicy57.xp] : null;
+      const sample = S.monsters.find(m => m.thornYield105 != null && m.thornYield105 < .7 && m.xp > 0); r.sampleXp = sample ? [sample.xp, sample.rewardPolicy57 && sample.rewardPolicy57.xp] : null;
       // ---- coming up from floor 3 brings the great halls much faster
       const count = dir => { tl.build('thorn', 2); tl.state().player.relic = { ...tl.relicOf('web'), count: 1 }; tl.run().dir = dir; let n = 0; for (let k = 0; k < 6; k++) { const before = new Set(tl.state().branchTerrain105.thorn105.bigs.map(b => b.id)); tl.recenter(true); n += tl.state().branchTerrain105.thorn105.bigs.filter(b => !before.has(b.id) && !b.side).length } return n };
       r.upBigs = count('up'); r.downBigs = count('down');
@@ -53,7 +53,7 @@ try {
   for (const need of ['가시망토:1', '목령부적:3']) assert.ok(out.drop.includes(need), '큰사마귀 드랍 ' + need + ' / ' + out.drop.join(','));
   assert.ok(out.drop.filter(n => /주먹밥|육포|국밥|엿/.test(n)).length >= 3, '음식 몇 가지');
   assert.ok(out.items1 <= out.items0, `바닥 드랍도 줄어든다 ${out.items0} -> ${out.items1}`);
-  assert.ok(out.gen >= 4 && out.yieldMin < 0.5 && Math.abs(out.yieldMin - Math.pow(0.85, out.gen)) < 0.02, `새로 만든 숲의 적은 보상이 기하급수로 줄되 완만하다 ${out.yieldMin} (세대 ${out.gen})`);
+  assert.ok(out.gen >= 4 && out.yieldMin < 0.7 && Math.abs(out.yieldMin - Math.pow(0.93, out.gen)) < 0.02, `새로 만든 숲의 적은 보상이 기하급수로 줄되 완만하다 ${out.yieldMin} (세대 ${out.gen})`);
   assert.ok(out.sampleXp, '경험치가 줄어든 적이 있다');
   assert.ok(out.upBigs >= out.downBigs * 1.6, `올라올 때 큰 건물이 더 빨리 나온다 ${out.upBigs}/${out.downBigs}`);
   assert.equal(errors.length, 0, errors.join('|'));
