@@ -496,9 +496,7 @@ const DECO={0:[['flowers',5],['ferns',4],['mushrooms',2]],1:[['puddle',4],['mush
  for(const p of bonus){if(reach.has(k(p.x,p.y))&&m[p.y][p.x]===TT.FLOOR)dropFloorLoot(p)}
  for(const p of islandLoot)if(m[p.y][p.x]===TT.FLOOR){if(rnd()<.7)dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:ri(1,2)},p,{requireReachable:false})}
  const open=[...floor].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}}).filter(p=>m[p.y][p.x]===TT.FLOOR&&!T.bridges[k(p.x,p.y)]&&reach.has(k(p.x,p.y))&&!portalNear(p));
- // the forest breeds hardier things than the insects of the upper floors: floor 1 a little tougher, floor 2 and 3 properly dangerous
- const HARD=level===1?{hp:1.35,atk:1.2,def:1}:level===2?{hp:2,atk:1.55,def:1.5}:{hp:2.5,atk:1.8,def:1.8};
- const spawn=(name,p)=>{const mon=spawnNamed(name,p,{placementMode:'exact',provenance:'subbranch-random-v3'});if(mon){mon.branch105='thorn';if(!mon.thornHard105){mon.thornHard105=true;const f=HARD;mon.maxHp=Math.round(mon.maxHp*f.hp);mon.hp=mon.maxHp;mon.atk=Math.round(mon.atk*f.atk);mon.def=Math.round((mon.def||0)*f.def+(level>1?1:0))}}return mon};
+ const spawn=(name,p)=>{const mon=spawnNamed(name,p,{placementMode:'exact',provenance:'subbranch-random-v3'});if(mon)mon.branch105='thorn';return mon};
  if(!L2){for(const[name,count]of level===3?THORN_ROSTER3:THORN_ROSTER)for(let n=0;n<Math.ceil(count*(level===3?1.6:1.7))&&open.length;n++)spawn(name,open.splice(ri(0,open.length-1),1)[0]);
   if(level===1){const wc=[...water].map(key=>{const[x,y]=key.split(',').map(Number);return{x,y}});for(let n=0;n<2&&wc.length;n++)spawn('검은소금쟁이',wc.splice(ri(0,wc.length-1),1)[0])}
   if(level===3){ // the great mantis lies in the farthest clearing, with the eggs of its brood about it
