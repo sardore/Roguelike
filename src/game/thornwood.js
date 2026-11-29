@@ -99,7 +99,8 @@ function thornRecenter(force=false){
  const b=state?.branchContext105;if(!b||b.id!=='thorn'||b.level!==2||state.dead||state.victory||state.generationInProgress57)return false;
  const T=state.branchTerrain105?.thorn105,p=state.player;if(!T)return false;
  const far=Math.max(Math.abs(p.x-(THORN_W>>1)),Math.abs(p.y-(THORN_H>>1)))>=34;
- const keyChanged=!!T.rewardKey&&T.rewardKey!==thornRewardKey();if(!force&&((!far&&!keyChanged)||state.floorTurn-(T.lastRecenter||-99)<12))return false;
+ const keyChanged=(!!T.rewardKey&&T.rewardKey!==thornRewardKey())||(!!T.markTheme&&!!p.relic?.thornTheme105&&T.markTheme!==p.relic.thornTheme105); // a mark lost, or re-coloured by a vial, calls for a forest built round the new colour
+ if(!force&&((!far&&!keyChanged)||state.floorTurn-(T.lastRecenter||-99)<12))return false;
  const patch=thornCapturePatch(),transaction=captureGenerationSnapshot();
  try{globalThis.__THORN_PATCH105__=patch;buildBranch('thorn',2);thornRestorePatch(patch);
   state.branchTerrain105.thorn105.lastRecenter=state.floorTurn;
@@ -363,8 +364,10 @@ function buildThornwood(level){
  if(L2){let placedAny=false;
   // several great halls per stretch of forest: on a fresh forest three (two of the worn mark's own theme), after a rebuild two, and the mark's theme is nearly certain
   const upWay=run.dir==='up',rounds=upWay?(!PATCH?6:4):(!PATCH?3:2); // coming back up from floor 3 the halls come much faster
-  for(let rep=0;rep<rounds;rep++){const want=!PATCH||upWay||rnd()<Math.min(.97,.7+.25*run.miss);if(!want)continue;
-   const grand=run.bigs%3===2,own=!PATCH?(rep<(upWay?4:2)):rnd()<(upWay?.92:.8),th=!PATCH?(own?(run.dir==='up'?3:4):0):run.theme?(own?THORN_ZONE_OF_THEME[run.theme]:0):(own?4:0),gaps=[];
+  for(let rep=0;rep<rounds;rep++){const want=!PATCH||upWay||rep===0||rnd()<Math.min(.97,.7+.25*run.miss);if(!want)continue;
+   // the first hall of every rebuild is always of the worn mark's own theme and is set a fair walk out from where the player stands; the rest fall anywhere
+   const grand=run.bigs%3===2,own=!PATCH?(rep<(upWay?4:2)):(rep===0||rnd()<(upWay?.92:.8)),th=!PATCH?(own?(run.dir==='up'?3:4):0):run.theme?(own?THORN_ZONE_OF_THEME[run.theme]:0):(own?4:0),gaps=[];
+   if(own){const lo=PATCH?32:22,hi=PATCH?52:44;for(let n=0;n<500;n++){const a=rnd()*Math.PI*2,rr=ri(lo,hi),k2=Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));gaps.push([Math.max(14,Math.min(W-15,Math.round(CX+Math.cos(a)*rr/k2))),Math.max(14,Math.min(H-15,Math.round(CY+Math.sin(a)*rr/k2)))])}}
    for(let n=0;n<700;n++)gaps.push([ri(14,W-15),ri(14,H-15)]);
    let placed=false;for(let i=0;i<gaps.length&&!placed;i++)placed=buildBig(gaps[i][0],gaps[i][1],th,grand&&i<250,i>=350);if(placed)placedAny=true}
   run.miss=placedAny?0:run.miss+1}
@@ -515,7 +518,7 @@ function buildThornwood(level){
   let zs='';for(let i=0;i<zm.length;i+=8192)zs+=String.fromCharCode(...Array.from(zm.subarray(i,i+8192),v=>v+48));T.zoneMap=zs;
   // what each great hall holds right now: stairs or two vials, set by theme and direction of travel; with no mark left at all, the mark of the hall's own theme instead
   const POT=window.MANRU_POTIONS||[],rewardKey=PATCH?thornRewardKey():run.dir+':1',hasMark=rewardKey.endsWith(':1'); // a fresh forest hands over its first mark at the start, so its halls count as held
-  T.rewardKey=rewardKey;
+  T.rewardKey=rewardKey;T.markTheme=state.player.relic?.thornTheme105||(PATCH?'':run.dir==='up'?'web':'blood');
   for(const b of T.bigs){if(b.side||b.dirGiven===rewardKey)continue;b.dirGiven=rewardKey;const r=b.reward;
    for(let i=state.items.length-1;i>=0;i--)if(state.items[i].thornRewardFor105===b.id)state.items.splice(i,1);
    state.branchPortals105=state.branchPortals105.filter(q=>q.bigId!==b.id);if(m[r.y][r.x]===TT.PORTAL)setTerrainTile58(m,r.x,r.y,TT.FLOOR);
