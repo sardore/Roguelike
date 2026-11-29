@@ -309,8 +309,11 @@ function baneOnHurt(source,amount){
 }
 function baneOnKill(mon){
   const p=state?.player;if(!p||p.hp<=0||!mon||mon.curseMirror991||baneCount('mirror_image')<=0)return;
-  const echo=spawnMonster({x:mon.x,y:mon.y},false,{provenance:'curse'});if(!echo)return;
-  Object.assign(echo,{name:`거울상 ${mon.name}`,curseMirror991:true,alerted:true,mirrorLife991:4,hp:Math.max(3,Math.round((mon.maxHp||10)*.6)),maxHp:Math.max(3,Math.round((mon.maxHp||10)*.6))});
+  // the reflection is the very enemy that fell, in whatever dungeon it fell: never a fresh roll from the main floors' roster
+  if(mon.boss||mon.miniBoss||mon.fixed||mon.summonOnly57||mon.combatFixture54||mon.treeMimic105||mon.hiveTree105||mon.antMound105)return;
+  const echo=spawnNamed(mon.name,{x:mon.x,y:mon.y},{placementMode:'local',origin:{x:mon.x,y:mon.y},radius:2,provenance:'curse',legendDungeon47:mon.legendDungeon47});if(!echo)return;
+  if(mon.branch105)echo.branch105=mon.branch105;
+  Object.assign(echo,{curseMirror991:true,alerted:true,mirrorLife991:4,hp:Math.max(3,Math.round((mon.maxHp||10)*.6)),maxHp:Math.max(3,Math.round((mon.maxHp||10)*.6)),rewardPolicy57:{xp:false,drops:false,kills:false}});
   charmFx(echo.x,echo.y,'거울상',CURSE_FX.mirror,2);addLog('거울상: 쓰러진 적의 반영이 일어나 나를 쫓는다.');
 }
 // A mirror image fades after four turns.
