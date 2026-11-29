@@ -1004,7 +1004,7 @@ function mountainHiveDamaged(mon){
  // Identity is local to a saved branch page; no transient counter or extra global state.
  const owner=mon.hiveOwner105||(mon.hiveOwner105=branchWorldKey()+':hive:'+mon.x+','+mon.y);
  if(state.monsters.filter(m=>m.hp>0&&m.hiveOwner105===owner).length>=(mon.hiveCap105||4))return;
- for(const[dx,dy]of DIRS8){const def=MONSTERS.find(d=>d.name===(mon.hiveSpecies105||'벌떼'));if(!def)return null;const bee=scaledMonster(def,mon.debugFloor57||branchCombatFloor());Object.assign(bee,{x:mon.x+dx,y:mon.y+dy,hiveOwner105:owner,alerted:true,spawnProvenance57:'summon'});inheritCombatFaction57(bee,mon);if(!PlacementService.monsterCanStand(bee,bee.x,bee.y)||!OccupancyService.addMonster(bee))continue;playSummonArrival(mon,bee);floatText(mon.x,mon.y,mon.hiveSpecies105?mon.hiveSpecies105+'!':'벌떼!','#e4bd65',11);return bee;}
+ for(const[dx,dy]of DIRS8){const def=MONSTERS.find(d=>d.name===(mon.hiveSpecies105||'벌떼'));if(!def)return null;const bee=scaledMonster(def,mon.debugFloor57||branchCombatFloor());if(mon.hiveSpecies105)applySummonSpec(bee);Object.assign(bee,{x:mon.x+dx,y:mon.y+dy,hiveOwner105:owner,alerted:true,spawnProvenance57:'summon'});inheritCombatFaction57(bee,mon);if(!PlacementService.monsterCanStand(bee,bee.x,bee.y)||!OccupancyService.addMonster(bee))continue;playSummonArrival(mon,bee);floatText(mon.x,mon.y,mon.hiveSpecies105?mon.hiveSpecies105+'!':'벌떼!','#e4bd65',11);return bee;}
 }
 function mountainOutdoor(pos){return !!state?.branchTerrain105?.mountainVersion105&&!state.branchTerrain105.buildings.some(b=>pos.x>b.x&&pos.y>b.y&&pos.x<b.x+b.w-1&&pos.y<b.y+b.h-1)}
 function paintStockadeSummit(b,put,height){
