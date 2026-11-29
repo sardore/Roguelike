@@ -2842,9 +2842,9 @@ const ACTOR_SPEC={
   '알벌레':{a:'grub',c:'#d8cf9a',h:'#efe8bc',ac:'#7a6e3a'},
   '벌레 알':{a:'egg',c:'#d8d0a0',h:'#f4eec8',ac:'#8a7e4a'},
   '사마귀 알':{a:'egg',c:'#c9d6a0',h:'#eef4c8',ac:'#6f8a3a'},
-  '독가스 덩굴':{a:'gas_vine',c:'#4d7a3a',h:'#8fc26a',ac:'#d6e88a'},
-  '환각 포자초':{a:'gas_spore',c:'#6a4a7a',h:'#b98ac8',ac:'#f0c8f4'},
-  '실명 안개초':{a:'gas_mist',c:'#8b93a0',h:'#d4dae4',ac:'#c8d0dc'},
+  '독가스 덩굴':{a:'gas_vine',c:'#3c6a26',h:'#7aa84a',ac:'#e6ff6a'},
+  '환각 포자초':{a:'gas_spore',c:'#5a2f78',h:'#a064c0',ac:'#ff5ad8'},
+  '실명 안개초':{a:'gas_mist',c:'#6e7684',h:'#b8c0cc',ac:'#c8d0dc'},
   '철갑충':{a:'beetle',c:'#34423c',h:'#5e7468',ac:'#d9c27a'},
   '병갑충':{a:'beetle_horn',c:'#4a382c',h:'#8a6a4a',ac:'#e0c27a'},
   '개미굴':{a:'mound',c:'#7a5c3c',h:'#a88458',ac:'#3a2f2a'},
@@ -2860,7 +2860,7 @@ const ACTOR_SPEC={
   '가루나방':{a:'moth',c:'#8a8472',h:'#d8d2bc',ac:'#c8a0d8'},
   '검은소금쟁이':{a:'strider',c:'#252c38',h:'#4a5666',ac:'#9ad0e8'},
   '벌레덤불':{a:'bugbush',c:'#3c4c2e',h:'#5c7040',ac:'#d8e890'},
-  '큰사마귀':{a:'mantis',c:'#4f8a3a',h:'#8fc460',ac:'#f0f0a0',resolution:1.7},
+  '큰사마귀':{a:'mantis',c:'#3d7a2c',h:'#6fa243',ac:'#ff5a1f',resolution:1.7},
   '객잔 쥐':{a:'rat',c:'#766858',h:'#ad9170',ac:'#cf5d5d'},
   '취객':{a:'drunk',c:'#765644',h:'#b18a63',ac:'#c8614f'},
   '객잔 경비병':{a:'inn_guard',c:'#5c4838',h:'#9f7652',ac:'#d2a45f'},
@@ -3737,49 +3737,57 @@ break;}
   case'moth':{shadow1012(q,16,33,18);for(const sx of[-1,1]){pR9(q,hi,[[16,17+b],[16+sx*14,6+b],[16+sx*15,18+b],[16+sx*8,24+b]]);pR9(q,base,[[16,18+b],[16+sx*12,12+b],[16+sx*12,20+b],[16+sx*6,23+b]],null);eR9(q,16+sx*9,15+b,2.2,2.2,ac,null)}eR9(q,16,19+b,2.6,6,base);eR9(q,16,12+b,2.4,2.4,hi);lR9(q,15,11+b,12,5,ac,1);lR9(q,17,11+b,20,5,ac,1);break}
   case'strider':{shadow1012(q,16,33,24);eR9(q,16,20+b,4,3,base);eR9(q,16,16+b,2.5,2.5,hi);for(const sx of[-1,1]){lR9(q,16+sx*3,19+b,16+sx*12,14+b,base,1.2);lR9(q,16+sx*12,14+b,16+sx*15,22,base,1);lR9(q,16+sx*3,21+b,16+sx*13,26+b,base,1.2);lR9(q,16+sx*13,26+b,16+sx*14,31,base,1);eR9(q,16+sx*15,31,3,1,'rgba(160,210,230,.45)',null)}eyePairR9(q,15,17,15+b,ac);break}
   case'bugbush':{shadow1012(q,16,33,24);for(const[x,y,r]of[[9,24,7],[22,24,7],[16,19,8],[12,14,6],[21,15,6]])eR9(q,x,y,r,r*.85,base);for(const[x,y,r]of[[11,20,4],[20,18,4],[16,12,3]])eR9(q,x,y,r,r*.8,hi,null);for(const[x,y]of[[10,22],[20,18],[14,27],[23,25],[16,14],[8,28]]){eR9(q,x,y+b,1.5,1.2,ac,null);lR9(q,x-2,y-1+b,x+2,y-1+b,'#222',.7)}break}
-  case'mantis':{shadow1012(q,16,33,27);const dk='#17240f',gold=ac;
-   // folded wings: two long veined blades lying along the back
-   q.globalAlpha=.62;pR9(q,hi,[[16,14+b],[6,16+b],[2,29],[10,32],[16,27]],null);pR9(q,hi,[[16,14+b],[26,16+b],[30,29],[22,32],[16,27]],null);q.globalAlpha=1;
-   for(const sx of[-1,1]){lR9(q,16+sx*1,17+b,16+sx*9,28,dk,.5);lR9(q,16+sx*2,16+b,16+sx*12,24,dk,.5);lR9(q,16+sx*3,17+b,16+sx*12,29,dk,.4)}
-   // long banded abdomen
-   pR9(q,base,[[12.5,20],[19.5,20],[20.5,27],[16,32.5],[11.5,27]]);for(const y of[23,25.4,27.8,30])lR9(q,12.4+(y-23)*.12,y,19.6-(y-23)*.12,y,dk,.7);
-   // the four walking legs, jointed
-   for(const sx of[-1,1]){lR9(q,16+sx*2.6,22,16+sx*10,25,dk,2);lR9(q,16+sx*10,25,16+sx*12.5,32,dk,1.5);lR9(q,16+sx*2.6,25,16+sx*8,29.5,dk,1.8);lR9(q,16+sx*8,29.5,16+sx*10,32.5,dk,1.3)}
-   // narrow thorax
-   pR9(q,base,[[13.4,10+b],[18.6,10+b],[19.2,22],[12.8,22]]);lR9(q,16,11+b,16,21,hi,1.2);
-   // the raptorial forelegs: a thick upper arm, then a long serrated blade folded back on itself
+  case'mantis':{shadow1012(q,16,33,27);const dk='#0e1a0a',deep='#244a1a',bone='#e6dfc0',eye='#ff5a1f';
+   // dark folded wing-cases lying along the back, ribbed like old leather
+   q.globalAlpha=.8;pR9(q,deep,[[16,14+b],[6,17+b],[1.5,29],[10,32.5],[16,27]],null);pR9(q,deep,[[16,14+b],[26,17+b],[30.5,29],[22,32.5],[16,27]],null);q.globalAlpha=1;
+   for(const sx of[-1,1])for(let i=0;i<5;i++)lR9(q,16+sx*(1+i*.4),16+b+i*.6,16+sx*(8.6+i*.9),26.4+i*.9,dk,.55);
+   // spiked, banded abdomen
+   pR9(q,base,[[12.4,20],[19.6,20],[20.8,27],[16,33],[11.2,27]]);for(const y of[23,25.4,27.8,30.2]){lR9(q,12.2+(y-23)*.1,y,19.8-(y-23)*.1,y,dk,.8);pR9(q,bone,[[16,y-.2],[14.9,y+1.4],[17.1,y+1.4]],null)}
+   // jointed, barbed walking legs
+   for(const sx of[-1,1]){lR9(q,16+sx*2.6,22,16+sx*10.4,24.6,dk,2.2);lR9(q,16+sx*10.4,24.6,16+sx*13,32.4,dk,1.6);pR9(q,bone,[[16+sx*10.4,23.2],[16+sx*12.4,22],[16+sx*11.6,24.8]],null);lR9(q,16+sx*2.6,25,16+sx*8.4,29.6,dk,2);lR9(q,16+sx*8.4,29.6,16+sx*10.4,33,dk,1.4)}
+   // armoured thorax with a bony ridge
+   pR9(q,base,[[13.2,9.6+b],[18.8,9.6+b],[19.6,22],[12.4,22]]);lR9(q,16,10.6+b,16,21.4,deep,1.6);for(let y=12;y<21;y+=2.4)pR9(q,bone,[[16,y+b],[14.9,y+1.5+b],[17.1,y+1.5+b]],null);
+   // the raptorial forelegs: barbed upper arm, then a long blade with a row of fangs folded back on it
    for(const sx of[-1,1]){
-    pR9(q,base,[[16+sx*2.6,13+b],[16+sx*5.2,10.4+b],[16+sx*13.2,4.4+b],[16+sx*14,8+b],[16+sx*6.4,15.4+b]]);
-    pR9(q,hi,[[16+sx*13.2,4.4+b],[16+sx*16,9.5+b],[16+sx*14.2,18+b],[16+sx*9.6,23.5],[16+sx*10.6,16.6+b],[16+sx*12,10.4+b]]);
-    for(let u=0;u<5;u++){const x=16+sx*(11.8-u*.55),y=11+b+u*2.6;pR9(q,gold,[[x,y],[x-sx*2.4,y+1.3],[x,y+2.5]],null)}
-    lR9(q,16+sx*14.6,6.5+b,16+sx*15,15+b,'#ffffd0',.8)}
-   // wedge head with great compound eyes, jaws and feelers
-   pR9(q,hi,[[10.6,2.6+b],[21.4,2.6+b],[19.6,11+b],[16,14.4+b],[12.4,11+b]]);
-   for(const sx of[-1,1]){eR9(q,16+sx*4.7,6.4+b,3.2,3.9,dk);eR9(q,16+sx*4.7,6.5+b,2.3,3,gold);eR9(q,16+sx*4.7,6.9+b,1,1.7,dk,null);eR9(q,16+sx*4.1,5.4+b,.7,.7,'#fff',null);lR9(q,16+sx*1.6,12+b,16+sx*2.2,15+b,dk,1);lR9(q,16+sx*3,2.8+b,16+sx*7,-1.2+b,dk,.7)}
+    pR9(q,base,[[16+sx*2.4,13+b],[16+sx*5,9.6+b],[16+sx*13.6,3.6+b],[16+sx*14.6,7.6+b],[16+sx*6.4,15.6+b]]);
+    for(const[u,v]of[[.3,0],[.55,0],[.8,0]])pR9(q,bone,[[16+sx*(5+u*8.6),9.6-u*6+b],[16+sx*(5+u*8.6)+sx*.3,6.6-u*6+b],[16+sx*(5+u*8.6)+sx*1.8,9.8-u*6+b]],null);
+    pR9(q,deep,[[16+sx*13.6,3.6+b],[16+sx*16.6,9+b],[16+sx*14.8,18.6+b],[16+sx*9.4,25],[16+sx*10.6,17+b],[16+sx*12.2,10+b]]);
+    for(let u=0;u<7;u++){const x=16+sx*(12.2-u*.45),y=10.4+b+u*2.2;pR9(q,bone,[[x,y],[x-sx*2.9,y+1.3],[x-sx*.3,y+2.6]],null)}
+    lR9(q,16+sx*15.4,5.4+b,16+sx*15.9,15.6+b,'#c8d89a',.8)}
+   // a narrow, angular head: heavy brow, burning slit eyes, long jaws, whip-like feelers
+   pR9(q,deep,[[9.6,1.8+b],[22.4,1.8+b],[20.4,9.6+b],[16,15.6+b],[11.6,9.6+b]]);pR9(q,base,[[11,3.4+b],[21,3.4+b],[19,9.6+b],[16,14+b],[13,9.6+b]],null);
+   for(const sx of[-1,1]){pR9(q,dk,[[16+sx*1.4,3+b],[16+sx*7.2,4+b],[16+sx*5.4,9.4+b],[16+sx*2.4,7.6+b]]);pR9(q,eye,[[16+sx*3,5+b],[16+sx*6.4,5.2+b],[16+sx*5.2,8+b]],null);lR9(q,16+sx*4.7,5.2+b,16+sx*4.7,7.8+b,dk,.8);
+    pR9(q,bone,[[16+sx*1.3,12.4+b],[16+sx*3.6,15.4+b],[16+sx*2.2,16.6+b],[16+sx*.6,14.4+b]],null);lR9(q,16+sx*2.6,2.2+b,16+sx*8,-2+b,dk,.7)}
    break}
-  case'gas_vine':{shadow1012(q,16,33,22);const dk='#1c2f14',gas='rgba(190,235,120,';
-   // a coiled stalk with two leaves, ending in a swollen pod that seeps gas through slits
-   q.strokeStyle=dk;q.lineWidth=4.2;q.lineCap='round';q.beginPath();q.moveTo(16,32);q.bezierCurveTo(9,28,22,26,16,21);q.stroke();q.strokeStyle=base;q.lineWidth=2.6;q.beginPath();q.moveTo(16,32);q.bezierCurveTo(9,28,22,26,16,21);q.stroke();
-   pR9(q,base,[[13,28],[5,24],[4,29],[11,31]]);pR9(q,base,[[18,26],[27,21],[28,27],[20,29]]);lR9(q,12,29,6,26,hi,.8);lR9(q,19,27,26,24,hi,.8);
-   eR9(q,16,16+b,7.6,6.6,dk);eR9(q,16,16+b,6.6,5.6,base);eR9(q,13.6,14.4+b,3.4,2.4,hi,null);
-   for(let i=-2;i<=2;i++)lR9(q,16+i*2.6,18.6+b,16+i*1.9,21.2+b,dk,.8);
-   for(const[x,y]of[[12.6,10.6],[16,9.6],[19.4,10.6]]){eR9(q,x,y+b,1.5,1,dk,null);eR9(q,x,y+b,.7,.4,ac,null)}
-   q.fillStyle=gas+'.55)';for(const[x,y,r]of[[12,6.4,2.6],[19,4.6,3.2],[15.6,2.4,2.2],[22.6,8.2,1.8],[9,3,1.5]]){q.beginPath();q.arc(x,y-b*.5,r,0,6.3);q.fill()}
+  case'gas_vine':{shadow1012(q,16,33,23);const dk='#12200c',bone='#cfd69a',gas='rgba(150,215,70,';
+   // thorned, knotted stalk gripping the ground, topped by a hunched pod with a jagged toothed maw
+   for(const sx of[-1,1]){q.strokeStyle=dk;q.lineWidth=2.4;q.lineCap='round';q.beginPath();q.moveTo(16,31);q.quadraticCurveTo(16+sx*7,31,16+sx*11,27);q.stroke()}
+   q.strokeStyle=dk;q.lineWidth=5.2;q.beginPath();q.moveTo(16,32);q.bezierCurveTo(8,28,23,25,16,19);q.stroke();q.strokeStyle=base;q.lineWidth=3.2;q.beginPath();q.moveTo(16,32);q.bezierCurveTo(8,28,23,25,16,19);q.stroke();
+   for(const[x,y,d]of[[11.4,28.4,-1],[19.6,26.2,1],[13.2,23.6,-1],[18.8,21,1]])pR9(q,bone,[[x,y],[x+d*3.4,y-1.2],[x+d*.4,y-3]],null);
+   pR9(q,dk,[[7.4,17+b],[9,9.8+b],[16,6.4+b],[23,9.8+b],[24.6,17+b],[20,21+b],[12,21+b]]);pR9(q,base,[[8.8,16.6+b],[10.2,10.8+b],[16,8+b],[21.8,10.8+b],[23.2,16.6+b],[19.4,19.8+b],[12.6,19.8+b]],null);
+   pR9(q,'#1a2a10',[[9.6,13.2+b],[16,11+b],[22.4,13.2+b],[20.4,15.6+b],[16,14.2+b],[11.6,15.6+b]]);
+   for(let i=0;i<5;i++){const x=10.8+i*2.6;pR9(q,bone,[[x,13.2-(i%2?.2:.8)+b],[x+1.3,15.8+b],[x+2.4,13.2-(i%2?.2:.8)+b]],null)}
+   eR9(q,16,13.4+b,1.6,.8,'#e6ff6a',null);
+   for(const x of[10.8,21.2])pR9(q,bone,[[x,10+b],[x+(x<16?-1.6:1.6),5.4+b],[x+(x<16?1.4:-1.4),9+b]],null);
+   q.fillStyle=gas+'.5)';for(const[x,y,r]of[[12,6,2.6],[19.6,4,3.2],[15.6,1.6,2.2],[24,7,1.8],[8,3.4,1.5]]){q.beginPath();q.arc(x,y-b*.5,r,0,6.3);q.fill()}
    break}
-  case'gas_spore':{shadow1012(q,16,33,22);const dk='#241830';
-   // a broad dark cap on a pale stem, glowing spots on it, gills beneath and spores adrift
-   pR9(q,'#e8d8e8',[[13.4,18+b],[18.6,18+b],[19.4,31],[12.6,31]]);for(const y of[22,26])lR9(q,13,y,19,y,'#b89ac0',.7);
-   eR9(q,16,13+b,12,7.4,dk);eR9(q,16,12.6+b,11,6.4,base);pR9(q,dk,[[5,15+b],[27,15+b],[24,18.6+b],[8,18.6+b]],null);
-   for(let i=0;i<7;i++)lR9(q,8.6+i*2.5,15.4+b,9.4+i*2.3,18.2+b,'#c8a0d4',.6);
-   for(const[x,y,r]of[[10,11,1.8],[15,8.4,1.5],[21,10.4,1.9],[17,13,1.2],[24,13.6,1.1]]){eR9(q,x,y+b,r+.8,r+.8,hi,null);eR9(q,x,y+b,r,r,ac,null)}
-   q.fillStyle='rgba(240,200,250,.7)';for(const[x,y]of[[6,5],[12,2],[19,3],[26,6],[9,9],[23,1]]){q.beginPath();q.arc(x,y-b,.9,0,6.3);q.fill()}
+  case'gas_spore':{shadow1012(q,16,33,23);const dk='#140a1e',glow='#ff5ad8';
+   // a twisted pale stem rooted in a mat of grasping hyphae, a swollen cap bristling with ridges, studded with glowing eye-spots
+   for(const sx of[-1,1]){lR9(q,16,31,16+sx*10,30.4,'#8a6a98',1.2);lR9(q,16,31,16+sx*7,27.6,'#8a6a98',1)}
+   q.strokeStyle='#241530';q.lineWidth=5.6;q.lineCap='round';q.beginPath();q.moveTo(16,32);q.bezierCurveTo(21,27,10,24,16,18.6);q.stroke();q.strokeStyle='#cdbbd6';q.lineWidth=3.6;q.beginPath();q.moveTo(16,32);q.bezierCurveTo(21,27,10,24,16,18.6);q.stroke();
+   pR9(q,dk,[[2.8,17+b],[4.6,9.6+b],[10,5+b],[16,3.4+b],[22,5+b],[27.4,9.6+b],[29.2,17+b],[24,20.4+b],[16,19+b],[8,20.4+b]]);
+   pR9(q,base,[[4.6,16.6+b],[6,10.6+b],[10.6,6.6+b],[16,5.2+b],[21.4,6.6+b],[26,10.6+b],[27.4,16.6+b],[16,17.6+b]],null);
+   for(let i=0;i<8;i++){const x=6+i*2.9;lR9(q,x,17.2+b,x+(x<16?-.6:.6),20+b,glow,.7)}
+   lR9(q,6,12+b,26,12+b,dk,.0);for(const[x,y,r]of[[9.6,11.4,1.9],[16,8.4,2.3],[22.6,11.2,2],[13,14,1.2],[19.6,14.4,1.2]]){eR9(q,x,y+b,r+.9,r*.8+.9,dk,null);eR9(q,x,y+b,r,r*.8,glow,null);eR9(q,x,y+b,r*.35,r*.7,dk,null)}
+   q.fillStyle='rgba(255,140,235,.75)';for(const[x,y]of[[5,4],[11,1.4],[20,2],[27,5],[8,8],[24,0.6]]){q.beginPath();q.arc(x,y-b,.9,0,6.3);q.fill()}
    break}
-  case'gas_mist':{shadow1012(q,16,33,22);const dk='#272c36';
-   // a cluster of pale puffballs on grey stalks, breathing out a low fog
-   for(const[x,y,w]of[[9,27,1.4],[16,29,1.8],[23,26,1.4]])lR9(q,x,y,x+(x<16?-.6:x>16?.6:0),y-8,dk,w);
-   for(const[x,y,r]of[[16,13,8],[8.6,17,5.4],[23.6,16.6,5.8]]){eR9(q,x,y+b*.6,r+1,r+1,dk);eR9(q,x,y+b*.6,r,r,base);eR9(q,x-r*.28,y-r*.3+b*.6,r*.5,r*.4,hi,null)}
-   for(const[x,y]of[[16,9],[12,14],[19,15],[8,16],[23,15]])eR9(q,x,y+b*.6,.9,.9,dk,null);
-   q.fillStyle='rgba(215,222,232,.4)';for(const[x,y,r]of[[5,28,3.4],[14,31,3.8],[24,29,3.4],[29,24,2.2],[2,22,2]]){q.beginPath();q.ellipse(x,y,r*1.6,r*.7,0,0,6.3);q.fill()}
+  case'gas_mist':{shadow1012(q,16,33,23);const dk='#14171e',spike='#e9edf2';
+   // a cluster of grey spore-pods bristling with long white spines, venting a low pale fog
+   for(const[x,y]of[[9,28],[16,30],[23,27]])lR9(q,x,y,x+(x<16?-1:x>16?1:0),y-7,dk,2);
+   for(const[x,y,r]of[[16,14,7.4],[8.4,19,5],[23.8,18.4,5.4]]){
+    for(let i=0;i<12;i++){const a=i*Math.PI/6+(x*.1),x1=x+Math.cos(a)*r*.9,y1=y+Math.sin(a)*r*.9+b*.5,x2=x+Math.cos(a)*(r+5.4),y2=y+Math.sin(a)*(r+5.4)+b*.5;if(y2>31)continue;pR9(q,spike,[[x1-Math.sin(a)*.9,y1+Math.cos(a)*.9],[x2,y2],[x1+Math.sin(a)*.9,y1-Math.cos(a)*.9]],dk)}
+    eR9(q,x,y+b*.5,r+1,r+1,dk);eR9(q,x,y+b*.5,r,r,base);eR9(q,x-r*.3,y-r*.34+b*.5,r*.42,r*.34,hi,null);eR9(q,x,y+b*.5,r*.28,r*.28,dk,null)}
+   q.fillStyle='rgba(205,214,226,.42)';for(const[x,y,r]of[[5,29,3.4],[14,31.4,3.8],[24,30,3.4],[29,25,2.2],[2,24,2]]){q.beginPath();q.ellipse(x,y,r*1.6,r*.7,0,0,6.3);q.fill()}
    break}
   case'spider':{shadow1012(q,16,33,28);for(const [x1,y1,x2,y2]of[[11,19,1,10],[10,22,0,19],[11,26,1,32],[21,19,31,10],[22,22,32,19],[21,26,31,32],[13,18,5,4],[19,18,27,4]])lR9(q,x1,y1+b,x2,y2+b,hi,2);eR9(q,16,22+b,10,8,base);eR9(q,16,13+b,6,5,hi);for(const[x,y]of[[13,11],[17,10],[20,13],[15,15]])eye1012(q,x,y+b,ac);break}
   case'reaper':{shadow1012(q,16,33,22);pR9(q,base,[[8,15+b],[16,9+b],[24,15+b],[27,30+b],[20,28+b],[16,34],[12,28+b],[5,30+b]]);eR9(q,16,11+b,4,4,'#7f9382');pR9(q,'#27372e',[[5,9+b],[16,4+b],[27,9+b],[23,11+b],[9,11+b]],null);eyePairR9(q,14,18,11+b,ac);lR9(q,25,29,29,8,'#b7c5aa',2);pR9(q,'#cdd7bd',[[29,7],[24,9],[29,11],[32,10]],null);q.globalAlpha=.35;glowR9(q,16,19,10,'rgba(160,210,170,.45)');q.globalAlpha=1;break}
