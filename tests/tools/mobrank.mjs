@@ -12,6 +12,7 @@ import { launch, openSession, startRun, dismissModals } from '../harness.mjs';
 const arg = (name, dflt) => { const a = process.argv.find(x => x.startsWith('--' + name + '=')); return a ? a.split('=')[1] : dflt };
 const FLOOR = Number(arg('floor', 24)), WORKERS = Number(arg('workers', 4)), LIMIT = Number(arg('limit', 0)), CAP = Number(arg('cap', 600));
 const REDO = arg('redo', '');
+const FOCUS = arg('focus', '');
 const OUT = arg('out', path.join(process.cwd(), 'mobrank-result.json'));
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const bridge = `globalThis.mr=(()=>{
@@ -39,22 +40,27 @@ const bridge = `globalThis.mr=(()=>{
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 
+// 한 페이지에서 오래 이어 돌리면 판 사이에 상태가 쌓여 결과가 흔들린다(처음 돌렸을 때 천수 아수라가 단독 실행보다 크게 낮게 나왔다).
+// 그래서 SEG판마다 새 페이지를 열어 처음 상태에서 다시 시작한다.
+const SEG = Number(arg('seg', 150));
 async function worker(id, pairs, report) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  await ctx.route('**/scripts/10-runtime.js', r => r.fulfill({ contentType: 'text/javascript', body: runtime }));
-  const s = await openSession(browser, path.join(repo, 'dist-qa'), { context: ctx, seed: 100 + id });
-  s.page.on('pageerror', () => {});
-  await startRun(s, 'swordsman'); await dismissModals(s);
-  await s.page.evaluate(() => mr.init());
   const out = [];
-  const CHUNK = 20;
-  for (let k = 0; k < pairs.length; k += CHUNK) {
-    const part = pairs.slice(k, k + CHUNK);
-    const res = await s.page.evaluate(([part, floor, cap]) => part.map(([i, j]) => { try { return mr.duel(i, j, floor, cap) } catch (e) { return { w: 'E', err: String(e && e.message || e).slice(0, 120) } } }), [part, FLOOR, CAP]);
-    res.forEach((r, n) => out.push({ i: part[n][0], j: part[n][1], ...r }));
-    report(out.length);
+  for (let base = 0; base < pairs.length; base += SEG) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.route('**/scripts/10-runtime.js', r => r.fulfill({ contentType: 'text/javascript', body: runtime }));
+    const s = await openSession(browser, path.join(repo, 'dist-qa'), { context: ctx, seed: 100 + id });
+    s.page.on('pageerror', () => {});
+    await startRun(s, 'swordsman'); await dismissModals(s);
+    await s.page.evaluate(() => mr.init());
+    const seg = pairs.slice(base, base + SEG);
+    for (let k = 0; k < seg.length; k += 25) {
+      const part = seg.slice(k, k + 25);
+      const res = await s.page.evaluate(([part, floor, cap]) => part.map(([i, j]) => { try { return mr.duel(i, j, floor, cap) } catch (e) { return { w: 'E', err: String(e && e.message || e).slice(0, 120) } } }), [part, FLOOR, CAP]);
+      res.forEach((r, n) => out.push({ i: part[n][0], j: part[n][1], ...r }));
+      report(out.length);
+    }
+    await ctx.close();
   }
-  await ctx.close();
   return out;
 }
 
@@ -70,6 +76,7 @@ try {
   console.log(`몹 ${list.length}종 · ${FLOOR}층 · 쌍 ${list.length * (list.length - 1)}판(자리 교대 포함)`);
   let keep = [];
   const pairs = []; if (REDO) { const prev = JSON.parse(fs.readFileSync(REDO, 'utf8')); keep = prev.results.filter(r => r.w !== 'E' && r.w !== 'X'); for (const r of prev.results) if (r.w === 'E' || r.w === 'X') pairs.push([r.i, r.j]) } else for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) { pairs.push([list[a].i, list[b].i]); pairs.push([list[b].i, list[a].i]) }
+  if (FOCUS) { const idx = new Set(list.filter(m => m.name === FOCUS).map(m => m.i)); for (let n = pairs.length - 1; n >= 0; n--) if (!idx.has(pairs[n][0]) && !idx.has(pairs[n][1])) pairs.splice(n, 1) }
   // 한 일꾼에 몰리지 않게 섞어 나눈다(긴 싸움이 한쪽에 쏠리지 않도록).
   const shards = Array.from({ length: WORKERS }, () => []); pairs.forEach((p, n) => shards[(n * 7919) % WORKERS].push(p));
   const t0 = Date.now(); const done = Array(WORKERS).fill(0);
