@@ -461,6 +461,10 @@ function applyPlayerPostHitR(target,w,range){
   if(state.playerAttackOutcome57?.damage>0)applyWideWeaponHit(state.player,target,w,range,getStats().atk);
 }
 function adjacentAttackTargetR(){if(!state)return null;const p=state.player,forced=state._forcedAdjacentTargetR8;state._forcedAdjacentTargetR8=null;if(forced&&isThreatVisibleToPlayer(forced)&&entityDistance57(forced,p)<=1)return forced;return selectFacingAdjacentTarget57(state.monsters.filter(isThreatVisibleToPlayer),(a,b)=>(b.boss?1:0)-(a.boss?1:0)||(b.alerted?1:0)-(a.alerted?1:0))}
+// 속성 무기로 사거리 안을 훑을 때 문·물 같은 지형이 먼저 걸려도, 그 너머(시선이 이어지는 곳)에 적이 있으면 지형이 아니라 적을 친다.
+function hostileBeyondInReach(p,f,from,range){
+ for(let j=from+1;j<=range;j++){const x=p.x+f.x*j,y=p.y+f.y*j;if(x<0||y<0||x>=COLS||y>=ROWS)return false;const mon=findMonsterAt(x,y);if(isEntityObservableToPlayer57(mon))return isHostileTarget57(mon);if(tileBlocksSight(state.map[y][x]))return false}
+ return false}
 function basicAttack(){
   const act=playerAction57('attack',{stunMessage:'몸이 굳어 공격하지 못했다.'});if(!act.ok)return !!act.consumed;const p=state.player
   const w=p.weapon||{},ranged=!!(w.ranged||w.kind==='bow'),f=p.facing||{x:0,y:-1},range=weaponRange();
@@ -473,7 +477,7 @@ function basicAttack(){
   if(target){last=entityClosestCellTo57(target,p)||{x:target.x,y:target.y};const fx=Math.sign(last.x-p.x),fy=Math.sign(last.y-p.y);if(fx||fy)p.facing={x:fx,y:fy}}
   else if(ranged){target=bestRangedTargetR();if(!target){state._activeAmmo967=null;toast(`사거리 ${range}칸 안에 사격 가능한 적이 없다.`);return false}last=entityClosestCellTo57(target,p)||{x:target.x,y:target.y};p.facing={x:Math.sign(last.x-p.x),y:Math.sign(last.y-p.y)}}
   else if(w.cornerHit&&(target=cornerTargetR())){last=entityClosestCellTo57(target,p)||{x:target.x,y:target.y};p.facing={x:Math.sign(last.x-p.x),y:Math.sign(last.y-p.y)}}
-  else for(let i=1;i<=range;i++){const x=p.x+f.x*i,y=p.y+f.y*i;if(x<0||y<0||x>=COLS||y>=ROWS)break;last={x,y};const mon=findMonsterAt(x,y);if(isEntityObservableToPlayer57(mon)){if(isHostileTarget57(mon))target=mon;break}if(state.map[y][x]===TT.JAR){const q={type:'jar',x,y,hp:1,maxHp:1};if(combatTerrainTargetCheckR8(q,range).ok)target=q;break;}if(weaponElement105(w)&&elementalWorldTarget105(x,y)){const q={type:'terrain',x,y,hp:1,maxHp:1};if(combatTerrainTargetCheckR8(q,range).ok)target=q;break;}if(tileBlocksSight(state.map[y][x])&&!w.cornerHit)break}
+  else for(let i=1;i<=range;i++){const x=p.x+f.x*i,y=p.y+f.y*i;if(x<0||y<0||x>=COLS||y>=ROWS)break;last={x,y};const mon=findMonsterAt(x,y);if(isEntityObservableToPlayer57(mon)){if(isHostileTarget57(mon))target=mon;break}if(state.map[y][x]===TT.JAR){const q={type:'jar',x,y,hp:1,maxHp:1};if(combatTerrainTargetCheckR8(q,range).ok)target=q;break;}if(weaponElement105(w)&&elementalWorldTarget105(x,y)&&!hostileBeyondInReach(p,f,i,range)){const q={type:'terrain',x,y,hp:1,maxHp:1};if(combatTerrainTargetCheckR8(q,range).ok)target=q;break;}if(tileBlocksSight(state.map[y][x])&&!w.cornerHit)break}
   // What is cut or broken by walking into it (a table, a screen, a hedge, bamboo) is broken by a blow too: the same function does both (bumpBlockedTile)
   if(!target&&!ranged&&!manual){const bx=p.x+f.x,by=p.y+f.y,bt=state.map?.[by]?.[bx];if([TT.TABLE,TT.SCREEN,TT.HEDGE,TT.BAMBOO].includes(bt))return bumpBlockedTile(bx,by,act)}
   const wasStealthed=state.status.stealth>0;
