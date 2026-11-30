@@ -1644,7 +1644,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(mon.bloodDrain105)add('blood-drain','피 빨기','血','공격 적중 시',`입힌 피해의 ${Math.round(mon.bloodDrain105*100)}%만큼 스스로 회복한다. 이미 다쳐 있을 때만 회복한다.`,'brawl','지속');
     if(mon.callPack105){const c=mon.callPack105;add('call-pack','무리 부르기','群',`적을 알아본 뒤 8칸 안 · 재사용 ${c.cooldown}턴 · 최대 ${c.max}마리`,`${withJosa57(c.name,'을/를')} ${c.count}마리 불러 모은다. 불려 나온 ${withJosa57(c.name,'은/는')} 다시 무리를 부르지 못한다.`,'constitution','지속')}
     if(mon.deathEggs105){const d=mon.deathEggs105;add('death-eggs','알 흩뿌리기','卵',`사망 시 · ${d.count}개`,`쓰러지면 주변에 벌레 알을 ${d.count}개 흩뿌린다. 알은 4턴 뒤 터져 주변 3×3에 피해 3을 주고 ${withJosa57(d.hatch,'을/를')} 깨운다. 알을 먼저 부수면 그 자리에서 터진다.`,'constitution','지속')}
-    if(mon.selfPower105){const q=mon.selfPower105;add('self-power','괴력','力',`적을 알아본 뒤 4칸 안 · ${q.turns}턴 · 재사용 ${q.cooldown}턴`,'스스로 괴력을 얻는다. 괴력: ATK +2 · DEF +7 · 매턴 최대 HP 2% 회복 · 행동력 ×1.5. 끝나면 같은 시간 실명·배탈에 빠진다.','strong')}
+    if(mon.selfPower105){const q=mon.selfPower105;add('self-power','괴력','力',`적을 알아본 뒤 4칸 안 · ${q.depthTurns?combatDepth(mon):q.turns}턴 · 재사용 ${q.cooldown}턴`,'스스로 괴력을 얻는다. 괴력: ATK +2 · DEF +7 · 매턴 최대 HP 2% 회복 · 행동력 ×1.5. 끝나면 같은 시간 실명·배탈에 빠진다.','strong')}
     if(mon.antMound105){const a=mon.antMound105;add('ant-mound','개미떼 쏟아내기','蟻',`적을 알아보고 ${a.wait}턴 뒤 또는 맞을 때 · ${a.every}턴마다`,`흙더미로 위장해 있다가 형체를 드러내며 ${a.ant} ${a.count}마리를 쏟아낸다. 이후 10칸 안에서 ${a.every}턴마다 ${withJosa57(a.ant,'을/를')} ${a.again}마리씩 더 내보낸다. 한 굴이 거느리는 수는 최대 ${a.count+2}마리다.`,'constitution','지속')}
     if(mon.combatFixture54==='mantisEgg'){const hatch=mon.hatch105||'독거미';add('egg-burst','터지는 알','卵',`${mon.fuse105??4}턴 뒤`,`시간이 다하면 터져 주변 3×3에 피해 ${mon.blast105??7}을 주고 ${withJosa57(hatch,'을/를')} 깨운다. 먼저 부수면 그 자리에서 터진다.`,'constitution','지속')}
     if(mon.hiveTree105&&mon.hiveSpecies105){const cap=mon.hiveCap105||4,w=mon.periodicSummon105;add('hive-hit',mon.hiveSpecies105+' 분출','蜂',`피해를 받을 때 · 한 번에 1마리 · 최대 ${cap}마리`,`맞을 때마다 주변 빈칸에 ${withJosa57(mon.hiveSpecies105,'을/를')} 한 마리 부른다. 이 나무에서 나온 ${withJosa57(mon.hiveSpecies105,'이/가')} 이미 ${cap}마리면 더 나오지 않는다. 마지막 일격에도 발동할 수 있다.`,'constitution','지속');if(w)add('hive-wasps',w.name+' 풀어 놓기','蜂',`${w.cooldown}턴마다 · ${w.count}마리 · 최대 ${w.max}마리`,`적이 보이지 않아도, 마주친 일이 없어도 일정한 주기로 ${withJosa57(w.name,'을/를')} 한 마리씩 풀어 놓는다. 풀려난 ${withJosa57(w.name,'은/는')} 곧바로 적을 찾아 날아온다.`,'constitution','지속')}
@@ -2620,7 +2620,7 @@ function callPack(m,d){
  floatText(m.x,m.y,'무리!','#d8b0b8',10);addLog(`${withJosa57(m.name,'이/가')} 무리를 불러 모았다.`);return true}
 function selfPower(m,d){
  const rule=m.selfPower105;if(!rule||!m.alerted||d>4||state.turn<(m.nextSelfPowerTurn105||0))return false;
- if(!grantMonsterPower(m,rule.turns))return false;m.nextSelfPowerTurn105=state.turn+rule.cooldown;floatText(m.x,m.y,'괴력','#ffdc8a',10);impact(m.x,m.y,'#ffdc8a',4);return true}
+ if(!grantMonsterPower(m,rule.depthTurns?combatDepth(m):rule.turns))return false;m.nextSelfPowerTurn105=state.turn+rule.cooldown;floatText(m.x,m.y,'괴력','#ffdc8a',10);impact(m.x,m.y,'#ffdc8a',4);return true}
 function thornBurstDamaged(mon,source){
  const rule=mon.thornBurst105;if(!rule||mon.thornBurstTurn105===state.turn||!source||!state.monsters.includes(mon))return;mon.thornBurstTurn105=state.turn;
  const cells=intentCells(mon.x,mon.y,1),effect=effectSource57(mon);elementAttackFx105('grass',cells,{x:mon.x,y:mon.y});burst(mon.x,mon.y,'#9bd06a',14,.9);floatText(mon.x,mon.y,'가시!','#cfe8a0',10);
