@@ -4505,6 +4505,13 @@ function drawCloak(q,it){
  else if(st==='shield'){poly(q,hi,[[24,15],[32,18],[30,29],[24,35],[18,29],[16,18]]);poly(q,shade(base,-25),[[24,18],[29,20],[28,28],[24,32],[20,28],[19,20]])}
  else if(st==='mirror'){ell(q,'#d9e4df',24,24,8,10);ell(q,'#758a91',24,24,5,7);rect(q,21,33,6,3,'#b18c5d')}
  else if(st==='flame'){poly(q,'#d96335',[[24,13],[30,24],[26,22],[31,35],[24,30],[18,36],[19,25],[15,26]]);poly(q,'#f2b04e',[[24,19],[27,26],[24,25],[26,31],[22,29],[21,24]])}
+ else if(st==='thorn'){
+  // 큰사마귀의 가시 돋친 외피: 어깨와 등줄기를 따라 보라 줄기가 뻗고, 창백한 가시가 어긋나게 솟아 있다
+  for(const[x0,y0,x1,y1]of[[17,13,24,38],[31,13,24,36],[24,12,24,34]])line(q,x0,y0,x1,y1,'#2d1d40',2);
+  for(const[x0,y0,x1,y1]of[[17,13,24,38],[31,13,24,36],[24,12,24,34]])line(q,x0,y0,x1,y1,'#5c3d86',1);
+  for(const[x,y,d]of[[19,19,-1],[21,26,-1],[22,33,-1],[29,18,1],[27,25,1],[26,31,1],[24,17,1],[24,24,-1]])poly(q,'#e2d3f2',[[x,y],[x+d*6,y-3],[x+d,y+4]]);
+  for(const d of[-1,1]){poly(q,'#e2d3f2',[[24+d*9,8],[24+d*15,3],[24+d*12,11]]);poly(q,'#9c7ccb',[[24+d*10,9],[24+d*14,5],[24+d*12,11]])}
+ }
  else if(st==='seal'){outlineRect(q,18,17,12,15,'#c9b36d');rect(q,21,20,6,9,'#e0ce91');line(q,24,20,24,28,'#7a4736',1)}
 }
 function drawRelic(q,it){
@@ -7092,7 +7099,7 @@ const doorPos1006=(x,y)=>state?.keyPlan96?.doors?.find(q=>q.x===x&&q.y===y&&q.op
 const px1012=(q,x,y,c)=>{q.fillStyle=c;q.fillRect(x,y,1,1)};
 function dir1012(m,player=false){if(player){const f=state?.player?.facing||{x:0,y:1};return Math.abs(f.x)>Math.abs(f.y)?(f.x<0?'left':'right'):(f.y<0?'up':'down')}const t=m?.attackTarget,dx=t?Math.sign(t.x-m.x):0,dy=t?Math.sign(t.y-m.y):0;return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
 const ARMOR_STYLE={'경량복':'light','강화 가죽 갑옷':'leather','철제 흉갑':'breast','관원용 두정갑':'dujeong','총사령관 황금갑':'gold'};
-const CLOAK_EMBLEM={'질긴 가죽망토':'stitch','바람막이망토':'wind','여행자망토':'pocket','두꺼운 면망토':'quilt','암영망토':'eye','축지망토':'dash','자력망토':'magnet','무술망토':'knot','보호망토':'shield','반사망토':'mirror','용암망토':'flame','면역망토':'seal'};
+const CLOAK_EMBLEM={'질긴 가죽망토':'stitch','바람막이망토':'wind','여행자망토':'pocket','두꺼운 면망토':'quilt','암영망토':'eye','축지망토':'dash','자력망토':'magnet','무술망토':'knot','보호망토':'shield','반사망토':'mirror','용암망토':'flame','면역망토':'seal','가시망토':'thorn'};
 function polyPlanter105(q,c,ps){q.fillStyle=c;q.beginPath();ps.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();q.fill();}
   function syncFloor23Gate60(){const q=state.floor23;if(state.floor!==23||!q)return false;for(const c of q.gateCells||[])setTerrainTile58(state.map,c.x,c.y,q.centerUnlocked?TT.DRAWBRIDGE_DOWN:TT.WALL);return true}
   function materializeFloor23Reveal60(sw){
