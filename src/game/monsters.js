@@ -1276,7 +1276,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     '성채 비행 감시자':['alarm','주변 적을 깨우고 층수만큼의 턴 동안 괴력을 부여하며, 목표를 지정해 모든 적에게 플레이어의 위치를 알리는 경보기'],
     '공허 가오리':['swoop','직선으로 급강하해 밀쳐내는 공허 유격수'],
     '차원 포식자':['blinkPunisher','점멸 착지점을 감지해 기력을 뜯어먹는 매복자'],
-    '천수 아수라':['asura','여러 팔로 연타를 퍼붓고 아수라장을 펼쳐 영역 밖 직접 공격을 무효로 만든다. 영역 밖의 적에게는 성광을 실은 다완 투척이 쏟아진다'],
+    '천수 아수라':['asura','여러 팔로 연타를 퍼붓고 아수라장을 펼쳐 영역 밖 직접 공격을 무효로 만든다. 영역 밖의 적에게는 성광을 실은 다완 투척이 쏟아진다(피해 ×1.5, 성광 속성)'],
     '객잔 경비병':['formation','동료와 인접하면 정면 방어가 강해지는 창벽'],
     '경비 인형 - 보병':['formation','인접한 보병끼리 방어선이 단단해지는 성채 창벽'],
     '떠돌이 도둑':['ambush','선공 후 후퇴해 문과 시야를 다시 이용하는 약탈자'],
@@ -1628,7 +1628,7 @@ function retreatMonster(mon,target=state.player){const p=target,opts=DIRS4.map((
     if(mon.eggLayer105){const d=mon.eggLayer105;add('mantis-egg','알 낳기','卵',`재사용 ${d.cooldown}턴 · 최대 ${d.max}개`,`주변에 알을 ${d.count}개 낳는다. 알은 ${d.fuse}턴 뒤 터져 주변 3×3에 피해 ${d.blast}를 주고 ${d.hatch}를 깨운다. 알을 먼저 부수면 그 자리에서 터진다.`)}
     if(role==='coffin')add('coffin-wall','흑관 융기','棺',`${COFFIN_WALL.range}칸 안 · 직선 시야 · 예고 1턴 · 재사용 ${COFFIN_WALL.cooldown}턴`,`자신과 대상 사이에 관 ${COFFIN_WALL.count}개가 가로로 솟아 겹친 적을 1턴 기절시키고, 2턴 뒤 냉기 폭발과 함께 ${COFFIN_WALL.weakenTurns}턴간 약해진 강시를 깨운다. 한 번에 최대 ${COFFIN_WALL.maxAlive}마리까지만 거느린다.`);
     if(role==='swoop')add('swoop','급강하','翔','3~8칸 · 직선 시야',`${floor>=21?3:2}칸 접근. 붙으면 공격력 +2와 1칸 밀침.`);
-    if(role==='asura'){add('domain','아수라장','界',`반경 ${mon.asuraRadius47||3}칸 · 지속 ${mon.asuraDuration47||5}턴 · 걷힌 뒤 ${mon.asuraCooldown47||6}턴`,'1턴 예고 뒤 발밑에서 원형 영역을 펼친다. 영역 밖에서 시작된 직접 공격은 통하지 않는다. 걷히고 나서 일정 턴이 지나야 다시 펼친다.');add('volley','다완 투척','腕',`아수라장 중 · 영역 밖 · 사거리 ${mon.asuraRange47||9}칸`,'아수라장이 펼쳐진 동안 영역 밖의 적을 겨누어 1턴 예고한 뒤, 성광을 실은 다완을 두 차례 연달아 던진다. 첫 투척이 더 강하고 이어지는 투척은 약하다. 던지고 나면 잠시 굳는다.');}
+    if(role==='asura'){add('domain','아수라장','界',`반경 ${mon.asuraRadius47||3}칸 · 지속 ${mon.asuraDuration47||5}턴`,'1턴 예고 후 영역 밖에서 시작된 직접 공격을 무효화.');add('volley','다완 투척','腕',`아수라장 중 · 영역 밖 · 사거리 ${mon.asuraRange47||9}칸`,'아수라장이 펼쳐진 동안 영역 밖의 적을 겨누어 1턴 예고한 뒤, 성광을 실은 다완을 두 차례 연달아 던진다. 첫 투척이 더 강하고 이어지는 투척은 약하다. 던지고 나면 잠시 굳는다.');}
     const onHit=[['poison','독','毒','중독 4턴 · 32%'],['bleed','출혈','血','출혈 4턴 · 34%'],['web','포획','網','기절 1턴 · 30%'],['heavyHit57','무거운 일격','重','쇠약 3턴 · 28%'],['blind','실명','暗','실명 4턴 · 45%'],['sealSkill','기 봉인','封','기봉인 5턴 · 42%'],['stomachHit','배탈','腹','배탈 4턴 · 40%'],['slow','둔중한 일격','鈍','쇠약 2턴 · 35%']];
     for(const[key,name,seal,meta]of onHit)if(mon[key])add(key,name,seal,'공격 적중 시','기본 '+meta+' 확률. 의지·면역에 따라 감소.','brawl','지속');
     if(mon.summonsVanish)add('summons-vanish','시종의 연명','縛','사망 시','이 개체가 쓰러지면 불려 나온 소환수도 모두 사라진다.','constitution','조건');
