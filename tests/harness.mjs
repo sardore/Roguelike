@@ -119,5 +119,6 @@ export async function snapshot(s) {
 }
 
 export async function storageDump(s) {
-  return s.page.evaluate(() => Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)]));
+  // the save's write time is the wall clock (see snapshot above): blank it so identical seeded runs dump identical text
+  return s.page.evaluate(() => Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k).replace(/"saveWrittenAt1004":\d+/g, '"saveWrittenAt1004":0')]));
 }

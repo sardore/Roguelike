@@ -113,7 +113,7 @@ const listenerLog = (s) => s.page.evaluate(() => (window.__listenerLog || []).jo
 async function inputState(s) {
   return s.page.evaluate(() => {
     const env = window.__MANRU_RELEASE__.snapshot();
-    if (env) delete env.savedAt;
+    if (env) { delete env.savedAt; if (env.state) delete env.state.saveWrittenAt1004; }
     // pointer timestamps are real time, so inertia drifts by a fraction of a pixel between runs: record the camera coarsely
     const c0 = globalThis.__MANRU_CAMERA_STATE12__?.snapshot?.();
     const q = (v) => Math.round(v / 32);
@@ -316,7 +316,7 @@ export const scenarios = {
           const st = env.state;
           const hist = {};
           for (const row of st.map) for (const t of row) hist[t] = (hist[t] || 0) + 1;
-          delete env.savedAt;
+          delete env.savedAt; if (env.state) delete env.state.saveWrittenAt1004;
           const next = [Math.random(), Math.random(), Math.random()];
           return JSON.stringify({
             floor, rng: st.generationRngAuditR59, next, hist,
@@ -330,7 +330,7 @@ export const scenarios = {
       out[`genprint.${name}`] = rows.join('\n');
       out[`genprint.${name}.full`] = await s.page.evaluate(() => {
         const env = window.__MANRU_RELEASE__.snapshot();
-        delete env.savedAt;
+        delete env.savedAt; if (env.state) delete env.state.saveWrittenAt1004;
         return JSON.stringify(env);
       });
       out[`genprint.${name}.stages`] = JSON.stringify(await s.page.evaluate(() => globalThis.__MANRU_GENERATION_R18__.stages()));
