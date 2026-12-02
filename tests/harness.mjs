@@ -112,10 +112,14 @@ export async function snapshot(s) {
     const env = window.__MANRU_RELEASE__.snapshot();
     if (!env) return null;
     delete env.savedAt;
+    // The save's own write time is the wall clock (Date.now at autosave), which can land one millisecond apart between identical seeded runs.
+    if (env.state) delete env.state.saveWrittenAt1004;
     return JSON.stringify(env);
   });
 }
 
 export async function storageDump(s) {
-  return s.page.evaluate(() => Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)]));
+  // the debug log's events differ between the QA and the single-file build (spectate connect lines), so only its presence is compared;
+  // the save's write time is the wall clock (see snapshot above): blank it so identical seeded runs dump identical text
+  return s.page.evaluate(() => Object.keys(localStorage).sort().map((k) => [k, k === 'manruDebugLog' ? '' : localStorage.getItem(k).replace(/"saveWrittenAt1004":\d+/g, '"saveWrittenAt1004":0')]));
 }
