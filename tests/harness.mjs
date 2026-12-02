@@ -119,6 +119,7 @@ export async function snapshot(s) {
 }
 
 export async function storageDump(s) {
+  // the debug log's events differ between the QA and the single-file build (spectate connect lines), so only its presence is compared;
   // the save's write time is the wall clock (see snapshot above): blank it so identical seeded runs dump identical text
-  return s.page.evaluate(() => Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k).replace(/"saveWrittenAt1004":\d+/g, '"saveWrittenAt1004":0')]));
+  return s.page.evaluate(() => Object.keys(localStorage).sort().map((k) => [k, k === 'manruDebugLog' ? '' : localStorage.getItem(k).replace(/"saveWrittenAt1004":\d+/g, '"saveWrittenAt1004":0')]));
 }
