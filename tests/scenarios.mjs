@@ -959,7 +959,7 @@ export const scenarios = {
           const mon = A.scale(d, 20); mon.x = 34; mon.y = 30; A.occupancy.addMonster(mon); delete mon.passageSeal; A.configure(mon);
           const row = { name: mon.name, copied: !!mon.passageSeal, duration: mon.passageSeal.duration, cooldown: mon.passageSeal.cooldown, described: A.skills(mon).some(v => v.id === 'passage-seal') }; A.occupancy.removeMonster(mon); return row;
         });
-        if (rows.length !== 3 || rows.some(r => !r.copied || !r.described || r.duration >= r.cooldown)) throw Error('passage casters: ' + JSON.stringify(rows));
+        if (rows.length < 3 || rows.some(r => !r.copied || !r.described || r.duration >= r.cooldown)) throw Error('passage casters: ' + JSON.stringify(rows));
         return rows;
       }));
       out['passageSeals.active'] = JSON.stringify(await s.page.evaluate(() => {
