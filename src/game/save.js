@@ -90,32 +90,10 @@ function projectGameState(source=state,tokens=null){
   compactSummonSave(plain);
   branchPackWorld(plain);return plain;
 }
-function migrateThornPotions105(world){
-  if(!world||typeof world!=='object')return 0;
-  const convert=list=>{
-    if(!Array.isArray(list))return 0;
-    let changed=0;
-    for(let i=0;i<list.length;i++){
-      const old=list[i];if(!old?.thornPotion105)continue;
-      const replacement=itemPrototype('소회복 비약');if(!replacement)throw Error('Missing small healing potion prototype');
-      list[i]={...replacement,count:Math.max(1,Number.isSafeInteger(old.count)?old.count:1)};
-      for(const key of ['x','y','placement57'])if(old[key]!==undefined)list[i][key]=old[key];
-      changed++;
-    }
-    return changed;
-  };
-  let total=convert(world.player?.inventory)+convert(world.items);
-  for(const entry of world.pendingGroundItems57||[])if(entry?.item)total+=convert([entry.item]);
-  for(const page of Object.values(world.branchWorld105?.pages||{})){
-    total+=convert(page?.player?.inventory)+convert(page?.items);
-    for(const entry of page?.pendingGroundItems57||[])if(entry?.item)total+=convert([entry.item]);
-  }
-  return total;
-}
 function migrateGameState(candidate){
   if(!candidate||typeof candidate!=='object'||Array.isArray(candidate))throw Error('GameState object required');
   const schema=candidate.saveSchema1004==null?0:Number(candidate.saveSchema1004);if(!Number.isInteger(schema)||schema<0||schema>1)throw Error('Unsupported GameState schema');
-  const migrated=projectGameState(candidate);if(!migrated)throw Error('GameState migration failed');branchPruneWorld(migrated);branchUnpackWorld(migrated);migrateThornPotions105(migrated);initializeMartial(migrated);return migrated;
+  const migrated=projectGameState(candidate);if(!migrated)throw Error('GameState migration failed');branchPruneWorld(migrated);branchUnpackWorld(migrated);initializeMartial(migrated);return migrated;
 }
 const GameState=Object.freeze({
   initialize(source){

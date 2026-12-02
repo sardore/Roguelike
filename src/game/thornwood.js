@@ -160,7 +160,7 @@ function thornBossDrop(mon){
  const spot={x:mon.x,y:mon.y},give=(name,count)=>{const proto=itemPrototype(name);if(proto)PlacementService.placeItem({...clone(proto),count},spot,{requireReachable:false,preferEmpty:false})};
  give('주먹밥',2);give('말린 육포',2);give('식어버린 국밥',1);give('엽전 엿',2);give('막걸리',2);
  {const talisman=globalThis.__MANRU_TALISMAN74_ACTIONS__?.fusionItem?.('f_grass_upgrade');if(talisman)PlacementService.placeItem({...clone(talisman),count:2,identified:true},spot,{requireReachable:false,preferEmpty:false})}
- {const scythe=WEAPONS.find(c=>c.name==='사마귀 낫');if(scythe){const it={...clone(scythe),type:'weapon',count:1};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,spot,{requireReachable:false,preferEmpty:false})}}
+ {const scythe=globalThis.__MANRU_LEGEND47__.defs().find(d=>d.id==='mantis_scythe');if(scythe){const it={...clone(scythe),type:'weapon',count:1};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,spot,{requireReachable:false,preferEmpty:false})}}
  const cloak=CLOAKS.find(c=>c.name==='가시망토');if(cloak){const it={...clone(cloak),count:1,identified:true};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,spot,{requireReachable:false,preferEmpty:false})}
  addLog('큰사마귀가 쓰러지며 낫과 가시 돋친 외피, 먹을 것을 남겼다.')}
 function thornCauldronAt(x,y){const T=state?.branchContext105?.id==='thorn'?state.branchTerrain105?.thorn105:null;return T?.cauldrons?.[k(x,y)]||null}
@@ -547,9 +547,12 @@ function buildThornwood(level){
  for(let i=edge.length-1;i>0;i--){const j=ri(0,i);[edge[i],edge[j]]=[edge[j],edge[i]]}
  const placed=[],spaced=(p,d)=>!placed.some(q=>Math.max(Math.abs(q.x-p.x),Math.abs(q.y-p.y))<d);
  const lampAt=(x,y,force)=>{const[kind,lamp]=lampKind();if(prop(x,y,kind,lamp,force)){placed.push({x,y,lamp:true});return true}return false};
+ // a hall's own lamps stand beside the prize and the door, but in a drawing whose corridor runs there they would plug it and seal the stairs: such a cell is left empty
+ const inLine=(x,y,dx,dy)=>m[y+dy]?.[x+dx]===TT.FLOOR&&m[y-dy]?.[x-dx]===TT.FLOOR&&m[y+dx]?.[x+dy]!==TT.FLOOR&&m[y-dx]?.[x-dy]!==TT.FLOOR;
+ const hallLampAt=(x,y)=>!(inLine(x,y,1,0)||inLine(x,y,0,1))&&lampAt(x,y,true);
  for(const q of L2?[]:[up,down])for(const d of[[2,-2],[2,2],[-2,-2],[-2,2],[3,-1],[3,1]]){if(lampAt(q.x+d[0],q.y+d[1],false))break}
  for(const c of T.cabins){if(c.old)continue;const out=c.door.y>c.cy?1:-1;for(const sx of[-1,1])lampAt(c.door.x+sx,c.door.y+out,true)}
- for(const b of T.bigs){if(b.old)continue;if(b.lamps?.length){for(const l of b.lamps)lampAt(l.x,l.y,true);continue}for(const dx of[-2,2])lampAt(b.reward.x+dx,b.reward.y,true);for(const dx of[-1,1])lampAt(b.door.x+dx,b.door.y-1,true)}
+ for(const b of T.bigs){if(b.old)continue;if(b.lamps?.length){for(const l of b.lamps)lampAt(l.x,l.y,true);continue}for(const dx of[-2,2])hallLampAt(b.reward.x+dx,b.reward.y);for(const dx of[-1,1])hallLampAt(b.door.x+dx,b.door.y-1)}
  if(T.start&&!PATCH){for(const[dx,dy]of[[-3,-2],[3,-2],[-3,2],[3,2],[-1,-2],[1,-2]])lampAt(CX+dx,CY+dy,true);T.deco[k(CX,CY-1)]='firepit'}
  for(const key of Object.keys(T.bridges)){const[x,y]=key.split(',').map(Number);if(rnd()<.35){const c=edge.find(e=>Math.abs(e.x-x)<=3&&Math.abs(e.y-y)<=4&&spaced(e,7));if(c)lampAt(c.x,c.y,false)}}
  let lamps=0;for(const p of edge){if(lamps>46)break;if(spaced(p,10)&&lampAt(p.x,p.y,false))lamps++}
