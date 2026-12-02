@@ -129,7 +129,6 @@ const WEAPONS=[
   {type:'weapon',name:'강철 보검',tier:2,rarity:'rare',atk:4,speed:1.03,range:2,kind:'blade',ability:'없음',desc:'잘 연마되어 푸른 빛이 도는 강철 검입니다.'},
   {type:'weapon',name:'철두창',balance52:true,spearPeriodBalance:true,tier:2,rarity:'rare',atk:3,speed:0.72,range:4,kind:'spear',knockback:1,ability:'밀치기',desc:'창날이 무거워 찌르는 힘이 강력한 창입니다.'},
   {type:'weapon',name:'낫',tier:2,rarity:'rare',atk:3,speed:1.1,range:2,kind:'blade',wide:true,ability:'광역타격',desc:'수풀을 베기 위해 고안된 날카로운 곡선형 칼입니다.'},
-  {type:'weapon',name:'사마귀 낫',tier:3,rarity:'legendary',atk:7,speed:1.0,range:3,kind:'blade',ability:'낫질 폭발',legendaryWeapon47:true,artifactWeapon46:true,artifactId46:'mantis_scythe',upgrade:0,identified:true,curseImmune991:true,vaultOnly:true,desc:'전설의 무기 · 강화 불가. 큰사마귀의 낫을 벼린 변종. 사거리 끝에서 체력이 가득 찬 적을 베면 그 자리에서 대각선 네 방향으로 풀속성 폭발이 터져 3칸 안의 적을 친다. 재사용 4턴.'},
   {type:'weapon',name:'손도끼',tier:2,rarity:'rare',atk:5,speed:0.85,range:1,kind:'blunt',armorPierce:true,breakPower:2,ability:'방어무시 · 파괴',desc:'가구·항아리 같은 장애물을 부수고 구조체 적에게 추가 피해를 줍니다. 문·벽·대나무·생울타리는 파괴할 수 없습니다.'},
   {type:'weapon',name:'병사용 반궁',balance52:true,tier:2,rarity:'rare',atk:2,speed:0.82,range:7,kind:'bow',ranged:true,ability:'원거리',desc:'군에서 정식으로 보급하는 표준형 활입니다.',ammoFamily:'arrow'},
   // 3티어 · 유혹의 내실

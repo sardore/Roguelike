@@ -160,7 +160,7 @@ function thornBossDrop(mon){
  const spot={x:mon.x,y:mon.y},give=(name,count)=>{const proto=itemPrototype(name);if(proto)PlacementService.placeItem({...clone(proto),count},spot,{requireReachable:false,preferEmpty:false})};
  give('주먹밥',2);give('말린 육포',2);give('식어버린 국밥',1);give('엽전 엿',2);give('막걸리',2);
  {const talisman=globalThis.__MANRU_TALISMAN74_ACTIONS__?.fusionItem?.('f_grass_upgrade');if(talisman)PlacementService.placeItem({...clone(talisman),count:2,identified:true},spot,{requireReachable:false,preferEmpty:false})}
- {const scythe=WEAPONS.find(c=>c.name==='사마귀 낫');if(scythe){const it={...clone(scythe),type:'weapon',count:1};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,spot,{requireReachable:false,preferEmpty:false})}}
+ {const scythe=globalThis.__MANRU_LEGEND47__.defs().find(d=>d.id==='mantis_scythe');if(scythe){const it={...clone(scythe),type:'weapon',count:1};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,spot,{requireReachable:false,preferEmpty:false})}}
  const cloak=CLOAKS.find(c=>c.name==='가시망토');if(cloak){const it={...clone(cloak),count:1,identified:true};globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(it);PlacementService.placeItem(it,spot,{requireReachable:false,preferEmpty:false})}
  addLog('큰사마귀가 쓰러지며 낫과 가시 돋친 외피, 먹을 것을 남겼다.')}
 function thornCauldronAt(x,y){const T=state?.branchContext105?.id==='thorn'?state.branchTerrain105?.thorn105:null;return T?.cauldrons?.[k(x,y)]||null}
