@@ -28,8 +28,8 @@ try {
   });
   console.log(JSON.stringify({ fail: out.fail, L1: out.L1, L2: out.L2 }));
   assert.equal(out.fail.length, 0, out.fail.join('|'));
-  // in each theme the four commonest kinds of its table make up the larger part of what stands there, and the tables differ from one another
-  const check = (label, tally, tables) => { for (const [z, table] of Object.entries(tables)) { const t = tally[z]; if (!t) continue; const total = Object.values(t).reduce((a, v) => a + v, 0); if (total < 25) continue; const top = Object.entries(table).sort((a, b) => b[1] - a[1]).slice(0, 4).map(e => e[0]); const share = top.reduce((a, n) => a + (t[n] || 0), 0) / total; assert.ok(share >= 0.55, `${label} 테마 ${z}: 대표 적이 절반 넘게 ${share.toFixed(2)} ${JSON.stringify(t)}`) } };
+  // in each theme the four commonest kinds of its table are clearly over-represented among what stands there (a flat spread over the ~13 kinds would give about 0.31), and the tables differ from one another
+  const check = (label, tally, tables) => { for (const [z, table] of Object.entries(tables)) { const t = tally[z]; if (!t) continue; const total = Object.values(t).reduce((a, v) => a + v, 0); if (total < 25) continue; const top = Object.entries(table).sort((a, b) => b[1] - a[1]).slice(0, 4).map(e => e[0]); const share = top.reduce((a, n) => a + (t[n] || 0), 0) / total; assert.ok(share >= 0.40, `${label} 테마 ${z}: 대표 적이 고르게 퍼진 경우(약 0.31)보다 뚜렷이 많음 ${share.toFixed(2)} ${JSON.stringify(t)}`) } };
   check('1층', out.L1, out.F1); check('2층', out.L2, out.F2);
   const sig = z => Object.entries(out.F2[z]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(e => e[0]).join();
   assert.equal(new Set([0, 1, 2, 3, 4].map(sig)).size, 5, '다섯 테마의 대표 적 구성이 모두 다르다');

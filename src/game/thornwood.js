@@ -547,9 +547,12 @@ function buildThornwood(level){
  for(let i=edge.length-1;i>0;i--){const j=ri(0,i);[edge[i],edge[j]]=[edge[j],edge[i]]}
  const placed=[],spaced=(p,d)=>!placed.some(q=>Math.max(Math.abs(q.x-p.x),Math.abs(q.y-p.y))<d);
  const lampAt=(x,y,force)=>{const[kind,lamp]=lampKind();if(prop(x,y,kind,lamp,force)){placed.push({x,y,lamp:true});return true}return false};
+ // a hall's own lamps stand beside the prize and the door, but in a drawing whose corridor runs there they would plug it and seal the stairs: such a cell is left empty
+ const inLine=(x,y,dx,dy)=>m[y+dy]?.[x+dx]===TT.FLOOR&&m[y-dy]?.[x-dx]===TT.FLOOR&&m[y+dx]?.[x+dy]!==TT.FLOOR&&m[y-dx]?.[x-dy]!==TT.FLOOR;
+ const hallLampAt=(x,y)=>!(inLine(x,y,1,0)||inLine(x,y,0,1))&&lampAt(x,y,true);
  for(const q of L2?[]:[up,down])for(const d of[[2,-2],[2,2],[-2,-2],[-2,2],[3,-1],[3,1]]){if(lampAt(q.x+d[0],q.y+d[1],false))break}
  for(const c of T.cabins){if(c.old)continue;const out=c.door.y>c.cy?1:-1;for(const sx of[-1,1])lampAt(c.door.x+sx,c.door.y+out,true)}
- for(const b of T.bigs){if(b.old)continue;if(b.lamps?.length){for(const l of b.lamps)lampAt(l.x,l.y,true);continue}for(const dx of[-2,2])lampAt(b.reward.x+dx,b.reward.y,true);for(const dx of[-1,1])lampAt(b.door.x+dx,b.door.y-1,true)}
+ for(const b of T.bigs){if(b.old)continue;if(b.lamps?.length){for(const l of b.lamps)lampAt(l.x,l.y,true);continue}for(const dx of[-2,2])hallLampAt(b.reward.x+dx,b.reward.y);for(const dx of[-1,1])hallLampAt(b.door.x+dx,b.door.y-1)}
  if(T.start&&!PATCH){for(const[dx,dy]of[[-3,-2],[3,-2],[-3,2],[3,2],[-1,-2],[1,-2]])lampAt(CX+dx,CY+dy,true);T.deco[k(CX,CY-1)]='firepit'}
  for(const key of Object.keys(T.bridges)){const[x,y]=key.split(',').map(Number);if(rnd()<.35){const c=edge.find(e=>Math.abs(e.x-x)<=3&&Math.abs(e.y-y)<=4&&spaced(e,7));if(c)lampAt(c.x,c.y,false)}}
  let lamps=0;for(const p of edge){if(lamps>46)break;if(spaced(p,10)&&lampAt(p.x,p.y,false))lamps++}
