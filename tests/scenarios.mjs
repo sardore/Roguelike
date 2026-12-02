@@ -3284,6 +3284,7 @@ export const scenarios = {
     await page.reload();
     await page.waitForTimeout(1500);
     out['pwa.offline-title'] = await page.evaluate(() => JSON.stringify({ screen: document.body.dataset.manruScreen, enter: !!document.getElementById('enterBtn'), title: document.title }));
+    await page.evaluate(() => document.getElementById('nickAsk')?.remove()); // the name asked for at launch covers the title when the relay is configured
     await page.click('#enterBtn');
     await page.waitForTimeout(500);
     await page.click('#class-choice-wanderer');
