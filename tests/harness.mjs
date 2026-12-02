@@ -112,6 +112,8 @@ export async function snapshot(s) {
     const env = window.__MANRU_RELEASE__.snapshot();
     if (!env) return null;
     delete env.savedAt;
+    // The save's own write time is the wall clock (Date.now at autosave), which can land one millisecond apart between identical seeded runs.
+    if (env.state) delete env.state.saveWrittenAt1004;
     return JSON.stringify(env);
   });
 }
