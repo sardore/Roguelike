@@ -31,8 +31,8 @@
 
 **처리(사용자 지시)**: render.js의 `drawKit(q)`가 `{r, poly}`(사각형·다각형 채우기)를 돌려준다. 같은 본문의 지역 도우미 31개(26개 선언문)를 `const {r,poly}=drawKit(q)` 형태로 바꿨고 호출처는 건드리지 않았다(`tools/refactor/draw-kit.mjs`; 컨텍스트가 대입되지 않는 const/param이고 도우미보다 먼저 선언된 경우만). sameBody 3 → 0.
 
-## F-18 직업 초상화 함수가 두 벌이다 (ui)
-`classPortrait95`(→`classPortraitCanvas`, 64px 캔버스에 직접 그림)와 `classPortrait1001`(→`classArtSpanHtml`, 스프라이트 시트를 잘라 쓰는 `<span>` HTML), `classPortraitHtml1001`이 함께 있다. 둘 다 호출처가 있어(`refreshClassPortraits95`와 직업 선택 화면) 지우지 않았다. 어느 쪽이 현재 화면에 쓰이는지, 한쪽이 폐기 후보인지 확인이 필요하다.
+## F-18 (해결) 직업 초상화 함수가 한 벌만 남았다 (ui)
+기록 당시에는 `classPortrait95`(→`classPortraitCanvas`, 64px 캔버스에 직접 그림)와 `classPortrait1001`(→`classArtSpanHtml`, 스프라이트 시트를 잘라 쓰는 `<span>` HTML), `classPortraitHtml1001`이 함께 있었다. 이 중 캔버스 쪽 `classPortraitCanvas`와 그것만 부르던 `refreshClassPortraits`(`.vfClassPortrait` 이미지 갱신)는 커밋 `f9240e3`("Timers: …", 2026-10-11)에서 죽은 무동작 호출로 판정되어 이미 삭제됐다(방랑자·호위·검객 3직업만 그리던 손그림 초상화). 지금은 `classPortraitHtml`/`classArtSpanHtml`(ui.js)만 남아 직업 선택 화면에 쓰인다. 확인할 폐기 후보는 없다.
 
 ## F-19 불러오기 때 실행되지 않는 후처리 훅 6개의 실험 결과 (결정 필요)
 초기화 때 `resetLoad`가 불러오기 단계 목록을 비워서, 코드에는 있지만 한 번도 실행되지 않는 `registerLoad` 6개가 있다(`docs/F10_DESIGN.md`). 이것들을 작업용 복사본에서 켜고(`resetLoad`의 목록 비우기만 제거) 켠 빌드와 현재 빌드의 불러오기 결과를 비교했다. 시나리오 `loadhooks`(`tests/scenarios.mjs`): 미감정 약병 3종·부적 3종과 바닥 약병을 가방에 넣고, 몬스터를 조준한 채 저장→불러오기, 그리고 훅이 만들어 주는 필드를 모두 지운 "stripped" 세이브, PC·모바일, 불러온 뒤 입력 60개를 더 재생. V40 세이브 4종은 기존 `saves` 시나리오로 비교했다. 현재 빌드는 두 번 돌려 결과가 같음(결정적)을 확인했다.
