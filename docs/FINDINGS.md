@@ -17,7 +17,7 @@
 | F-10 | 잠긴 문 열쇠 | 열쇠 정보 공급자 `typedKeyMeta96`는 처음에 `keyMeta96`이고, 초기화 중 `setMetaProvider(keyMeta1006)`로 바뀐다. 실제로는 늘 `keyMeta1006`이 쓰인다. 공급자 교체 구조라서 이번에는 그대로 두었다. | 보존 |
 | F-11 | 개량 인장 | 개량 인장(`UPGRADE47`)은 강화부적으로 대체된 뒤에도 4·9·14·19·24층마다 1개씩 배치됐고, 배치 직후 다른 부적으로 바뀌어 의도하지 않은 부적이 추가로 깔렸다. 정의·배치·소모품 목록 등록을 삭제했다. 옛 세이브의 개량 인장·개량 표식을 강화부적으로 바꾸는 이주 코드와 그림은 세이브 호환을 위해 남겼다. 결과: 해당 층의 부적이 1개씩 줄어든다(사용자 허용 변경). | 수정 |
 | F-12 | 도달성 감사 실패 처리 | 수리 루프의 도달성 감사(`mechanicalReachAudit`)가 예외를 던지면 "도달 불가 없음"으로 통과시키던 것을, **실패로 처리**하도록 고쳤다(사용자 결정). 오류를 `console.error`로 남기고 다시 던지면 층 생성 루프(최대 32회)가 그 층을 다시 만들고, 32회를 넘으면 "final connectivity/key progression rejected" 오류로 끝난다. 계측상 한 번도 던진 적이 없어 기존 경로의 동작은 같다(floors·floorsind 일치로 확인). | 수정 |
-| F-13 | 버전 표기 덮어쓰기 | `RELEASE.build`, `document.title`, 하단 버전 표기가 로드 중 20여 번 덮어써지고 마지막 값(`10.0.6`, 창해 용궁)만 남는다. 빈 catch가 있던 3곳은 덮어써지는 죽은 코드라 삭제했고 나머지는 다음 정리에서 한 곳으로 모은다. | 부분 수정 |
+| F-13 | 버전 표기 덮어쓰기 | `RELEASE.build`, `document.title`, 하단 버전 표기가 로드 중 20여 번 덮어써지고 마지막 값만 남던 문제. | **수정**: 빈 catch 3곳 삭제(앞서). 이제 `RELEASE_INFO`(scripts/00-boot-isolation.js)가 제목·모서리 표기·빌드명을 정하고, 세이브 태그 `SAVE_RELEASE_TAG`는 `'v'+RELEASE_INFO.build`, 이어 할 수 있는 세이브 목록 `SAVE_ACCEPTED_VERSIONS`는 같은 상수에서 만든다(`v10.0.6` 문자열이 save.js에 5곳이던 것을 한 곳으로). 설정 패널 CSS의 버전 문구는 JS를 읽을 수 없어 죽은 옛 덮어쓰기 둘(`v9.9.6…`, `v10.0.3`)을 지우고, 빌드(`tools/build.mjs`)가 남은 하나가 `RELEASE_INFO.build`와 같은지 검사한다. `RC.build`('r57 …')는 세이브 봉투의 `build` 필드에 들어가므로 값을 바꾸지 않았다. |
 | F-14 | F-09 회귀 (F1 설정 패널) | F-09 분리(`d9c3770`)가 `__MANRU_RELEASE__.openPanel`을 QA 쪽으로 잘못 옮겨, **출시 빌드에서 F1(설정 패널)이 열리지 않았다.** 입력 라우터가 `const api=globalThis.__MANRU_RELEASE__; api?.openPanel?.()`로 읽는데, 읽기 분석이 같은 이름 `api`를 쓰는 다른 별칭과 섞여 이 읽기를 놓쳤다. QA 빌드에서는 멤버가 있어서 기존 테스트가 통과했다. 수정: 함수와 멤버를 런타임으로 되돌리고(`openReleasePanel`), 재발 방지로 (1) 구조 검사에 `qaLeak` 지표(런타임이 QA 파일에만 있는 이름·멤버·브리지를 읽으면 실패, 별칭은 스코프 기준으로 해석)를 넣고, (2) `release` 시나리오가 F1·H 패널을 열고 닫는지 모든 출시 빌드에서 확인한다. `d9c3770`의 런타임은 새 시나리오에서 실패한다. | 수정 |
 
 ## F-15 의도(intent) 시스템이 두 벌 있다 (monsters.js)
@@ -95,8 +95,8 @@ F-21 테스트를 만들다 확인했다. 로드 중 `refreshContinue`는 네 �
 - 확인: `values` 시나리오에서 바뀐 값은 이 두 집합뿐이다(기준선 `values.empty`/`values.branch` 갱신). `npm test` 나머지 항목은 그대로다.
 - 부수 효과: 이 할당을 기다리느라 spine.js에 묶여 있던 `ASURA_HAZ`, `CITADEL_PROP_TILES`(F-23) 등은 이제 순서 제약이 없다.
 
-## F-25 (미수정) `replaceViewerQuickButton`: 버튼을 복제해 옛 리스너를 떼고 다시 붙인다
-`replaceViewerQuickButton('inv', …)`·`('skill', …)`(input.js)는 모바일 빠른 버튼을 `cloneNode(true)`로 바꿔 끼워 처음 붙은 `pointerup`/`click`/`touchend` 처리기를 없애고 새 처리기를 붙인다. 주석은 "옛 퀵바 클로저가 UI를 열기 전에 자동 이동을 강제로 취소했다"고 한다. 옛 리스너가 붙는 원본 자리를 찾아 거기서 최종 처리기를 붙이는 것이 구조 규칙(덧씌우기 금지)에 맞는 해결이다. 등록 API 표가 아니라 부팅 DOM 연결이라 P3b에서 건드리지 않았고, 부팅 함수화(P4 B)와 함께 본다.
+## F-25 (해결) `replaceViewerQuickButton` 삭제
+`replaceViewerQuickButton('inv'|'skill')`(boot.js 호출, input.js 정의)는 모바일 빠른 버튼을 `cloneNode(true)`로 바꿔 끼워 옛 리스너를 떼고 `pointerup`/`click`/`touchend` 처리기를 따로 붙였다. 그러나 두 버튼의 실제 동작은 이미 뒤이은 `rebindControls`(전체 컨트롤 복제 후 `ClientEnvironment.emit` 연결)와 `bindSkillButton`(짧게=기술창, 길게=무술창)이 정한다. 모바일 세션에서 `inv`·`skill` 버튼을 탭해 삭제 전 빌드와 삭제 후 빌드를 비교했다: 소지품 탭은 둘 다 `#inventory.open`+`ux-modal-open`, 기술 탭은 둘 다 `#skillQuick991.open`으로 같았다. 함수와 호출 두 줄을 지웠다. 달라진 것은 두 버튼에서 사라진 `pointerup`/`click`/`touchend` 리스너 3개씩이라 `input.listeners.*` 기준선 여섯 개를 의도적으로 갱신했다(데스크톱 포함, 버튼은 숨겨져 있어도 DOM에 있다).
 
 ## F-26 (미수정) `TYPED_KEYS96` 상수 이름은 읽히지 않지만 문장을 못 지운다
 `const TYPED_KEYS96=globalThis.__MANRU_TYPED_KEYS__={…}`의 상수 이름은 아무도 읽지 않는다(읽는 곳은 모두 전역 `__MANRU_TYPED_KEYS__`). 이름만 떼어 보았더니 선언이 느슨한 문장이 되어 `spineLooseStatements`가 늘어 게이트가 막았다(되돌림). 이 문장을 special.js로 옮기려면 `let typedKeyMeta96`(문장 안의 함수가 다시 할당)도 같이 옮겨야 한다. 공개 전역을 직접 호출로 바꾸는 별도 정리(P9)에서 함께 본다.

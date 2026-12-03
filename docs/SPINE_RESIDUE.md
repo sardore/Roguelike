@@ -13,7 +13,7 @@
 | CSS 중복 선택자 | 276 묶음 (00-base.css와 15-interface.css에 대부분) | 같은 선택자를 한 곳에 합친다(앞의 것을 덮는 규칙은 순서를 유지해 병합) | 높음. 위와 같은 이유 | 위와 같음 |
 | 타이머 | 40 (`TIMER_AUDIT.md`: 점검에서 연출 후 정리·입력 시간·프레임 루프 등은 정당하다고 분류) | 정당한 것은 유지, 나머지는 소유자의 이벤트로 | 중간. 시점이 바뀌면 입력·연출이 달라진다 | 입력 시나리오·화면 비교. 실제 기기 타이밍은 못 잡는다 |
 | `Object.defineProperty` 6, 별칭 1(`typedKeyMeta96`), `MutationObserver` 1(`killIdentifyBar88`) | 8곳 | 각각 소유자에서 정의 | 낮음~중간 | 해당 시나리오와 화면 비교 |
-| 열린 점검 사항 | F-25(`replaceViewerQuickButton`), F-26(`TYPED_KEYS96`) | `docs/FINDINGS.md` 참고 | 낮음 | |
+| 열린 점검 사항 | F-26(`TYPED_KEYS96`) | `docs/FINDINGS.md` 참고 | 낮음 | |
 | CI 러너 | `ci.yml`이 `ubuntu-24.04`에 고정됨(PR #31) | Playwright를 올려 `ubuntu-latest`에서도 설치되게 하고 고정을 푼다 | 낮음. 테스트 도구 변경이라 스크린샷 기준(글꼴 고정 파일 `tests/fonts`)이 달라지지 않는지 확인해야 한다 | CI 자체 |
 
 순서 제안(병합 후 정한다): ① 접미사 이름 — 동작 변경이 없고 파일 단위로 나뉘어 한 번에 검증 가능 ② boot.js 남은 항목 측정 ③ 타이머·`defineProperty` 등 작은 것 ④ CSS는 마지막, 폰 확인을 단계마다 끼워서.
@@ -141,7 +141,7 @@ P3로 등록 문장과 단계 표가 사라지자 `move-to`가 받아 주는 선
 
 공통 근거: 각 컨테이너를 로드 중에 읽는 곳을 `load-reads.mjs --sites`로 7개 부팅 상황에서 쟀다. 등록 함수(와 qa.js의 공개 문장)만 읽고, 마지막 등록 전에 소비하는 곳은 없다. 그러므로 컨테이너 선언 자리에서 표를 만들어도 달라지는 읽기가 없다. 등록 함수가 하던 중복 id 검사(`throw`)는 없어졌고, id가 겹치지 않음은 `registries` 시나리오가 확인한다(런타임 동작은 같다). 개명(`ACTION_ROUTES5`→`ACTION_ROUTES`, `MANRU_ATTACK_PIPELINE_R`→`ATTACK_PIPELINE`, `MANRU_GENERATION_PIPELINE`→`GENERATION_PIPELINE`, `runAttackStagesR`→`runAttackStages`)은 별도 커밋이다. 기준선 변화: `values.empty`·`values.branch`가 `register` 멤버 삭제(3커밋)와 개명(1커밋)으로 바뀌었고, 전체 1224개 값 스냅샷 비교에서 다른 차이는 없었다.
 
-남은 것: `replaceViewerQuickButton('inv'|'skill')`는 등록 API가 아니라 DOM 버튼을 복제해 옛 리스너를 떼는 부팅 코드라 표가 아니다(F-25). 부팅 함수화(P4 B 단계)·P5(DOM 변수)는 아직 승인 전이다.
+`replaceViewerQuickButton`은 F-25에서 삭제했다. 부팅 함수화(P4 B 단계)·P5(DOM 변수)는 아직 승인 전이다.
 
 ## 느슨한 문장 (이유 P)
 (기록 시점 584개, 선언 1289개 → 2026-10 현재 135개, 선언 13개, 397줄. 파일 이름은 `boot.js`.) 두 수와 spine.js 줄 수는 `npm run check`의 `spineLooseStatements`·`spineDeclarations`·`spineLines`로 세며 늘면 실패한다. 매 푸시의 값은 `docs/PROGRESS.md`에 적는다. 이 문장들은 도메인 이동에서 옮기지 않는다. 마지막 단계에서 매니페스트의 `afterClosure`(부팅)와 `boot.js`로 같은 순서를 유지한 채 묶는다.

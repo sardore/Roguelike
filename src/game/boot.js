@@ -83,8 +83,6 @@ createPotionTargetHud();
 
 RuntimeState.ui.inventory=UX;
 
-  replaceViewerQuickButton('inv',()=>toggleInventory());
-  replaceViewerQuickButton('skill',()=>useClassSkill());
 bindModalSwipeClose();
 
   RuntimeState.turn=TURN_AUDIT5;
