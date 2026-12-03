@@ -956,7 +956,7 @@
     .deathSeal94{white-space:nowrap!important;word-break:keep-all!important;overflow:hidden!important;font-size:calc(32px * var(--ui-font-scale, 1))!important}
     #releasePanel70 .rc70Body>.rc70Section:nth-child(1),#releasePanel70 .rc70Body>.rc70Section:nth-child(2){display:none!important}
     #releasePanel70 .rc70Head small{font-size:0!important}
-    #releasePanel70 .rc70Head small:after{content:'v9.9.6-initial-zoom-100 · 설정 / 진단';font-size:calc(10px * var(--ui-font-scale, 1));color:#8e7354}
+    #releasePanel70 .rc70Head small:after{font-size:calc(10px * var(--ui-font-scale, 1));color:#8e7354}
     .ammo984-icon{position:relative!important;display:inline-block!important;width:28px!important;height:28px!important;transform:rotate(-24deg)}
     .ammo984-icon:before{content:'';position:absolute;left:4px;top:13px;width:18px;height:2px;background:#c9aa73;box-shadow:0 0 1px #000}
     .ammo984-icon:after{content:'';position:absolute;right:2px;top:10px;width:0;height:0;border-left:7px solid #d5c39c;border-top:4px solid transparent;border-bottom:4px solid transparent}
@@ -1104,7 +1104,6 @@
 /* ---- Shared item icons ---- */
       .v1003SharedItemIcon{object-fit:contain!important;image-rendering:pixelated!important;background:transparent!important}
       
-      #releasePanel70 .rc70Head small:after{content:'v10.0.3 · 설정 / 진단'!important}
       #quitHead1003,#quitGame1003{border:2px solid #9a4b3c!important;background:linear-gradient(180deg,#4a1c16,#1d0907)!important;color:#f1c1aa!important;font-weight:900!important;box-shadow:inset 0 0 0 1px #200705,0 0 14px rgba(177,62,42,.18)!important}
       #quitHead1003{margin-left:auto!important;min-width:78px!important;height:36px!important;padding:0 10px!important;font-size:calc(10px * var(--ui-font-scale, 1))!important}.rc70Head #quitHead1003+#rcClose70{margin-left:0!important}
       #quitSection1003{border-color:#71362d!important;background:linear-gradient(180deg,#190b08,#0d0604)!important}.quitRow1003{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center}.quitCopy1003 b{display:block;color:#e3b59d;font-size:calc(11px * var(--ui-font-scale, 1))}.quitCopy1003 small{display:block;margin-top:3px;color:#9d7d70;font-size:calc(10px * var(--ui-font-scale, 1));line-height:1.5}#quitGame1003{height:42px!important}

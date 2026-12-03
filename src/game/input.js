@@ -67,12 +67,6 @@ function attachLongPress(el,fn){
     el.__manruLongPressCleanup=()=>{clear();el.removeEventListener('touchstart',down);el.removeEventListener('touchmove',move);el.removeEventListener('touchend',up);el.removeEventListener('touchcancel',clear);el.removeEventListener('contextmenu',ctx)};
   }
   // Old quickbar closures hard-cancelled auto-walk before opening UI. Replace only viewer buttons.
-  function replaceViewerQuickButton(act,fn){
-    const old=document.querySelector(`#mobileControls [data-act="${act}"]`);if(!old)return;
-    const b=old.cloneNode(true);old.replaceWith(b);let armed=0;
-    const fire=e=>{e?.preventDefault?.();e?.stopPropagation?.();const t=now();if(t<armed)return;armed=t+160;fn()};
-    b.addEventListener('pointerup',fire,{passive:false});b.addEventListener('click',fire,{passive:false});b.addEventListener('touchend',fire,{passive:false});
-  }
   // cheap modal swipe-down close for backpack / drawer / inspect / map.
   function swipeClose(el,fn){if(!el)return;let sy=0,active=false;el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;sy=e.clientY;active=true},{passive:true});el.addEventListener('pointerup',e=>{if(!active)return;active=false;if(e.clientY-sy>90)fn()},{passive:true})}
   function rebindControls(){

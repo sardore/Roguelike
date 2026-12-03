@@ -41,6 +41,11 @@ const html = read(path.join(src, 'index.html'));
   const title = html.match(/<title>([^<]*)<\/title>/);
   if (!info) fail('RELEASE_INFO not found in scripts/00-boot-isolation.js');
   if (!title || title[1] !== info[1]) fail(`index.html <title> (${title && title[1]}) must equal RELEASE_INFO.title (${info[1]})`);
+  // The release panel's CSS corner text cannot read JS, so the build checks that it names the same build.
+  const build = read(path.join(src, 'scripts', '00-boot-isolation.js')).match(/RELEASE_INFO=Object\.freeze\(\{build:'([^']*)'/);
+  const css = read(path.join(src, 'styles', '15-interface.css')).match(/#releasePanel70 \.rc70Head small:after\{content:'v([^ ']*)/);
+  if (!build) fail('RELEASE_INFO.build not found in scripts/00-boot-isolation.js');
+  if (!css || css[1] !== build[1]) fail(`15-interface.css release panel version (${css && css[1]}) must equal RELEASE_INFO.build (${build[1]})`);
 }
 
 // ---------------------------------------------------------------- single HTML

@@ -1,5 +1,7 @@
 /* r46: reusable world-cell target owner. 21F blink is the first consumer; future skills can supply
    their own candidate cells and completion callback without adding another input firewall. */
+// 세이브에 찍히는 빌드 태그와 이어 할 수 있는 이전 태그. 값은 RELEASE_INFO(scripts/00-boot-isolation.js)에서만 정한다.
+const SAVE_RELEASE_TAG='v'+RELEASE_INFO.build,SAVE_ACCEPTED_VERSIONS=Object.freeze(['v10.0.4','v10.0.5',SAVE_RELEASE_TAG]);
 let WORLD_TARGET=null,targetFollowupSuppressUntil=0;
 function worldTargetSnapshot(){if(!WORLD_TARGET)return null;return{kind:WORLD_TARGET.kind,title:WORLD_TARGET.title,text:WORLD_TARGET.text,range:WORLD_TARGET.range,cells:WORLD_TARGET.cells.map(v=>({x:v.x,y:v.y,dx:v.dx,dy:v.dy,dist:v.dist}))}}
 function migrateRetiredItems(run){if(!run?.player)return{inventory:0,ground:0,pending:0};const qty=i=>Math.max(1,Number.isSafeInteger(i?.count)?i.count:1),inv=run.player.inventory||[],ground=run.items||[],pending=run.pendingGroundItems57||[];let inventory=0,world=0,queued=0;run.player.inventory=inv.filter(i=>{if(!retiredPainterItem57(i))return true;inventory+=qty(i);return false});run.items=ground.filter(i=>{if(!retiredPainterItem57(i))return true;world+=qty(i);return false});run.pendingGroundItems57=pending.filter(q=>{if(!retiredPainterItem57(q?.item))return true;queued+=qty(q.item);return false});for(const slot of ['weapon','armor','cloak','relic','trinket'])if(retiredPainterItem57(run.player[slot])){inventory+=qty(run.player[slot]);run.player[slot]=null}RuntimeState.persistence.retiredItemMigration57={version:1,inventory,ground:world,pending:queued,total:inventory+world+queued};return RuntimeState.persistence.retiredItemMigration57}
@@ -83,7 +85,7 @@ function projectGameState(source=state,tokens=null){
   plain.monsters=Array.isArray(plain.monsters)?plain.monsters:[];
   plain.seen=source.seen instanceof Set?[...source.seen]:(Array.isArray(source.seen)?[...source.seen]:[]);
   plain.grassTufts1020=source.grassTufts1020 instanceof Set?[...source.grassTufts1020]:(Array.isArray(source.grassTufts1020)?[...source.grassTufts1020]:[]);
-  plain.saveVersion1004='v10.0.6';plain.saveSchema1004=1;
+  plain.saveVersion1004=SAVE_RELEASE_TAG;plain.saveSchema1004=1;
   plain.saveWrittenAt1004=Number(source.saveWrittenAt1004)||Date.now();plain.saveSeq1004=Number(source.saveSeq1004)||1;
   if(plain.player){delete plain.player.nextAttackAt;delete plain.player.busyUntil}
   for(const m of plain.monsters){delete m.hitUntil;delete m.evadeUntil;delete m.attackUntil;delete m.attackTarget;delete m.hitDir}
@@ -249,7 +251,7 @@ const RunLifecycle={
   generation(){return RuntimeState.lifecycle.generation},
   isCurrent(generation){return generation===RuntimeState.lifecycle.generation},
   accepts(meta){
-    try{if(!meta||(meta.saveVersion1004!=null&&!['v10.0.4','v10.0.5','v10.0.6'].includes(meta.saveVersion1004))||(meta.saveSchema1004!=null&&meta.saveSchema1004!==1)||meta.dead||meta.victory)return false;
+    try{if(!meta||(meta.saveVersion1004!=null&&!SAVE_ACCEPTED_VERSIONS.includes(meta.saveVersion1004))||(meta.saveSchema1004!=null&&meta.saveSchema1004!==1)||meta.dead||meta.victory)return false;
       const migrated=GameState.migrate(meta);RuntimeState.lifecycle.validate(migrated);const save=globalThis.__MANRU_SAVE_SERVICE__,rid=migrated.runId984;
       return !rid||(!save.deadRuns().has(rid)&&save.death()?.runId!==rid&&!(state?.runId984===rid&&(state.dead||state.victory)));
     }catch(error){console.warn('[manru] saved run cannot be continued',error);return false}
@@ -373,7 +375,7 @@ function loadGame(...args){requestGameFullscreen65();return RunLifecycle.runLoad
     const keys=Object.keys(p.account);
     if(keys.length>64||keys.some(k=>!isAccountKey(k)||typeof p.account[k]!=='string'||p.account[k].length>1024*1024))throw new Error('세이브 문자열의 계정 정보가 올바르지 않다.');
     const env=parseEnvelope(p.run);
-    if(env.state?.saveVersion1004&&!['v10.0.4','v10.0.5','v10.0.6'].includes(env.state.saveVersion1004))throw new Error('다른 빌드의 세이브다.');
+    if(env.state?.saveVersion1004&&!SAVE_ACCEPTED_VERSIONS.includes(env.state.saveVersion1004))throw new Error('다른 빌드의 세이브다.');
     return p;
   }
   // account keys are settings and ledgers, not run data: they need no journal (whose recovery only knows the run keys), only a read-back
@@ -428,7 +430,7 @@ function loadGame(...args){requestGameFullscreen65();return RunLifecycle.runLoad
     if(!request?.state&&!raw){toast('v10.0.4에서 이어갈 탐사 기록이 없다.');return false}
     try{
       const env=request?.state?{state:request.state,settings:request.settings||{}}:parseEnvelope(raw),st=env.state;
-      if(st?.saveVersion1004&&!['v10.0.4','v10.0.5','v10.0.6'].includes(st.saveVersion1004))throw new Error('다른 빌드의 세이브다.');
+      if(st?.saveVersion1004&&!SAVE_ACCEPTED_VERSIONS.includes(st.saveVersion1004))throw new Error('다른 빌드의 세이브다.');
       restoreState(st);
       repairRecoveredTalismans();
       migratePalaceSupply();
@@ -447,7 +449,6 @@ function loadGame(...args){requestGameFullscreen65();return RunLifecycle.runLoad
     return n;
   }
   /* ===== MANRU v10.0.4: Nevanda-informed compact heroes r2 / equipment layers / isolated saves ===== */
-  const SAVE_RELEASE_TAG='v10.0.6';
     const SAVE1004='manru1004_active_run';
     const SHADOW='manru1004_active_run_shadow';
     const DEADRUNS='manru1004_dead_runs';

@@ -7,13 +7,13 @@
  "defineProperty": 6,
  "mutationObserver": 1,
  "duplicateSelector": 276,
- "important": 2165,
+ "important": 2164,
  "suffixFunction": 733,
  "emptyCatch": 0,
  "timer": 39,
  "sameBody": 0,
  "qaLeak": 0,
- "spineLines": 386,
+ "spineLines": 384,
  "spineDeclarations": 12,
- "spineLooseStatements": 134
+ "spineLooseStatements": 132
 }
