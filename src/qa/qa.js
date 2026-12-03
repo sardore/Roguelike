@@ -450,7 +450,7 @@ function monsterSprite1011(m){const n=monsterName1011(m),key=`mon|${n}|${m.color
   else if(/공허 가오리/.test(n))drawManta1011(q,m,p);
   else if(/가고일/.test(n))drawGargoyle1011(q,m,p);
   else if(/슬라임|먹물|차원 포식자/.test(n))drawSlime1011(q,m,p);
-  else if(/천수 아수라/.test(n))drawSpiritMonster1011(q,m,p,'angel');
+  else if(/천수 아수라/.test(n)){const art=monsterCanvas(m,0);q.drawImage(art,0,0,HERO_SPRITE_W,HERO_SPRITE_H)}
   else if(/바위괴물|수호상|강철이/.test(n))drawGolem1011(q,m,p);
   else if(/광견 대장|경비견/.test(n))drawHound1011(q,m,p);
   else if(/객잔 쥐|창고 쥐/.test(n))drawRat1011(q,m,p);
