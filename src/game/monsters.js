@@ -2589,9 +2589,10 @@ const THORN_KIN_CAP=24;
 function summonAround(m,name,count,max){
  const owner=m.summonKinId105||(m.summonKinId105=branchWorldKey()+':kin:'+m.x+','+m.y+':'+m.name);
  let live=0,kin=0;for(const x of state.monsters){if(x.hp>0&&x.summonKin105){kin++;if(x.summonKin105===owner)live++}}if(live>=max||kin>=THORN_KIN_CAP)return 0;
- const ring=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx||dy)ring.push({x:m.x+dx,y:m.y+dy,d:Math.max(Math.abs(dx),Math.abs(dy))+globalThis.__MANRU_RANDOM57__()*.5});ring.sort((a,b)=>a.d-b.d);
- let n=0;for(const c of ring){if(n>=count||live+n>=max||kin+n>=THORN_KIN_CAP)break;if(c.x<1||c.y<1||c.x>=COLS-1||c.y>=ROWS-1||OccupancyService.isOccupied(c.x,c.y)||tileBlocks(state.map[c.y][c.x])||!VisibilityService.lineClear(m.x,m.y,c.x,c.y))continue;
-  const mon=spawnNamed(name,{x:c.x,y:c.y},{placementMode:'exact',provenance:'thorn-summon'});if(!mon)continue;if(!PlacementService.canPlaceEntity(mon,c.x,c.y)){OccupancyService.removeMonster(mon);continue}applySummonSpec(mon);mon.summonKin105=owner;mon.alerted=true;mon.branch105='thorn';inheritCombatFaction57(mon,m);burst(c.x,c.y,mon.color||'#cfe8a0',8,.6);n++}
+ // 소환은 공용 경로 summonNear를 지난다(소환몹 약화·전투 편 상속·도착 연출이 모두 거기서 한 번만 적용된다).
+ let n=0;while(n<count&&live+n<max&&kin+n<THORN_KIN_CAP){
+  const mon=summonNear(m,name,{radius:2});if(!mon)break;
+  configureMonsterTraits(mon);mon.summonKin105=owner;mon.alerted=true;mon.branch105='thorn';n++}
  return n}
 // 벌레덤불은 모자란 개체 수를 채우는 자리다: 자연 증원과 같은 방식으로 이 층의 몹 한 마리를 덤불 곁에 내보낸다.
 function bushReinforce(bush,max){
@@ -2683,7 +2684,7 @@ function mantisEggBurst(egg,hatch,fromKill=false){
  elementAttackFx105('earth',cells,{x:egg.x,y:egg.y});burst(egg.x,egg.y,'#e8e0b0',22,1.1);impact(egg.x,egg.y,'#cfe8a0',6);alertNearby(egg.x,egg.y,8,'explosion');
  for(const t of [state.player,...state.monsters]){if(t===egg||t.hp<=0||t.combatFixture54==='mantisEgg'||t.name==='큰사마귀'||t.summonKin105&&egg.summonKin105===t.summonKin105||!factionsHostile57(entityFaction(egg),entityFaction(t))&&t!==state.player)continue;if(!entityFootprintCells57(t).some(p=>cells.some(q=>q.x===p.x&&q.y===p.y)))continue;resolveElementDamage57(t,'earth',egg.blast105??7,{effect,source:'알 폭발',color:'#cfe8a0'})}
  const at={x:egg.x,y:egg.y};if(!fromKill){egg.hp=0;egg.deathProcessed57=true;OccupancyService.removeMonster(egg)}
- if(hatch){const sp=spawnNamed(egg.hatch105||'독거미',at,{placementMode:'local',origin:at,radius:2,provenance:'mantis-hatch'});if(sp){applySummonSpec(sp);inheritCombatFaction57(sp,egg);sp.branch105='thorn';sp.alerted=true}}
+ if(hatch){const sp=summonNear(egg,egg.hatch105||'독거미',{radius:2,vacatedOrigin:true});if(sp){configureMonsterTraits(sp);sp.branch105='thorn';sp.alerted=true}}
 }
 function enemySpecial47(m,target=state.player){
  if((target===state.player&&playerConcealedFrom(m))||!m?.legendMob47||!m.alerted||!combatTargetValid57(m,target)||m.stunned>0||m.skillSeal105>0)return false;const d=entityDistance57(m,target),phase=(m.x*5+m.y*3)%6,skill=m.legendSkill47;
