@@ -1347,10 +1347,10 @@ function createFoodTargetPanel(){
 }
 function createCookingPanel(){
   cookingPanel.id='cook57';
-  cookingPanel.innerHTML=`<div class="cookSheet57"><span class="uiCorners63" aria-hidden="true"></span><div class="cookHead57"><div><h2>비방 조리</h2><small id="cookStation57">솥에서 재료를 실험한다.</small></div><button class="uxClose" id="cookClose57" aria-label="닫기">×</button></div><div class="cookPreview57" id="cookPreview57">재료를 최대 ${COOKING_INGREDIENT_LIMIT57}종 고르시오.</div><div class="cookBody57"><div class="cookInv57" id="cookInv57"></div><section class="cookBook57"><h3>조리 도감</h3><div id="cookBookList57"></div></section></div><div class="cookFoot57"><button id="cookClear57">선택 해제</button><button class="primary" id="cookDo57">조리</button></div></div>`;
+  cookingPanel.innerHTML=`<div class="cookSheet57 uiFrame minor"><div class="cookHead57"><div><h2>비방 조리</h2><small id="cookStation57">솥에서 재료를 실험한다.</small></div><button class="uxClose" id="cookClose57" aria-label="닫기">×</button></div><div class="cookPreview57" id="cookPreview57">재료를 최대 ${COOKING_INGREDIENT_LIMIT57}종 고르시오.</div><div class="cookBody57"><div class="cookInv57" id="cookInv57"></div><section class="cookBook57"><h3>조리 도감</h3><div id="cookBookList57"></div></section></div><div class="cookFoot57"><button id="cookClear57">선택 해제</button><button class="primary" id="cookDo57">조리</button></div></div>`;
   document.body.appendChild(cookingPanel);
   thornPotPanel.id='thornPot105';
-  thornPotPanel.innerHTML=`<div class="cookSheet57"><span class="uiCorners63" aria-hidden="true"></span><div class="cookHead57"><div><h2>가시숲 솥</h2><small>숲 생물의 유해를 끓여 진액을 우려낸다 · 솥의 물은 한 번뿐</small></div><button class="uxClose" id="thornPotClose105" aria-label="닫기">×</button></div><div class="cookPreview57" id="thornPotPreview105"></div><div class="cookBody57"><div class="cookInv57" id="thornPotInv105"></div></div><div class="cookFoot57"><button id="thornPotClear105">선택 해제</button><button class="primary" id="thornPotDo105">끓이기</button></div></div>`;
+  thornPotPanel.innerHTML=`<div class="cookSheet57 uiFrame minor"><div class="cookHead57"><div><h2>가시숲 솥</h2><small>숲 생물의 유해를 끓여 진액을 우려낸다 · 솥의 물은 한 번뿐</small></div><button class="uxClose" id="thornPotClose105" aria-label="닫기">×</button></div><div class="cookPreview57" id="thornPotPreview105"></div><div class="cookBody57"><div class="cookInv57" id="thornPotInv105"></div></div><div class="cookFoot57"><button id="thornPotClear105">선택 해제</button><button class="primary" id="thornPotDo105">끓이기</button></div></div>`;
   document.body.appendChild(thornPotPanel);
   thornPotPanel.querySelector('#thornPotClose105').onclick=e=>{e.preventDefault();e.stopPropagation();closeThornPot()};
   thornPotPanel.querySelector('#thornPotClear105').onclick=()=>{THORN_POT.selected.clear();renderThornPot()};
@@ -1384,13 +1384,13 @@ function createFusionPanel(){
   
   
   fusion.id='fusion74';
-  fusion.innerHTML='<div class="f74sheet"><span class="uiCorners63" aria-hidden="true"></span><div class="f74head"><div><b>부적 합성</b><small>감정된 기본 부적 2장을 태워 제어된 고급 부적으로 만든다.</small></div><button class="uxClose" data-f74close aria-label="닫기">×</button></div><div id="fusion74body"></div></div>';
+  fusion.innerHTML='<div class="f74sheet uiFrame minor"><div class="f74head"><div><b>부적 합성</b><small>감정된 기본 부적 2장을 태워 제어된 고급 부적으로 만든다.</small></div><button class="uxClose" data-f74close aria-label="닫기">×</button></div><div id="fusion74body"></div></div>';
   document.body.appendChild(fusion);
 }
 function setupInfusionPanels(){
     const gearInfusionPanel=document.createElement('div');
   gearInfusionPanel.id='gear74';
-  gearInfusionPanel.innerHTML='<div class="f74sheet"><span class="uiCorners63" aria-hidden="true"></span><div class="f74head"><div><b id="gear74title">장비 선택</b><small id="gear74sub">적용할 장비를 고른다.</small></div><button class="uxClose" data-g74close aria-label="닫기">×</button></div><div id="gear74body"></div></div>';
+  gearInfusionPanel.innerHTML='<div class="f74sheet uiFrame minor"><div class="f74head"><div><b id="gear74title">장비 선택</b><small id="gear74sub">적용할 장비를 고른다.</small></div><button class="uxClose" data-g74close aria-label="닫기">×</button></div><div id="gear74body"></div></div>';
   document.body.appendChild(gearInfusionPanel);
     fusion.querySelector('[data-f74close]').onclick=()=>closeFusion();
   gearInfusionPanel.querySelector('[data-g74close]').onclick=()=>closeGear();
