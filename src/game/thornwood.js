@@ -211,12 +211,21 @@ function thornGlowDrink(item){
 function thornPotionThrow(item,tx,ty){
  const p=state.player,theme=item.thornPotion105,fx=THORN_POTION_FX[theme],col=fx.col;
  if(theme==='mud')return thornMudThrow(item,tx,ty);
- if(tx===p.x&&ty===p.y){const def=RELICS.find(r=>r.thornTheme105===theme);if(!def){toast('이 진액은 표식에 바를 수 없다. 던질 곳을 고르시오.');return}state.player.relic={...clone(def),count:1,identified:true};thornRun().theme=theme;thornRun().n=0;burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,def.name,col,12);identifyItem(item,'표식에 발라 확인');addLog(`${item.name}을 표식에 발랐다. ${def.name}으로 바뀌었다. 가시숲 2층의 숲이 새 기운에 끌린다.`);globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(state.player.relic);return}
+ if(tx===p.x&&ty===p.y){const def=RELICS.find(r=>r.thornTheme105===theme);if(!def){toast('이 진액은 표식에 바를 수 없다. 던질 곳을 고르시오.');return}if(!p.relic?.thornTheme105||p.relic.thornTheme105===theme){toast(p.relic?.thornTheme105?'이미 이 진액이 발린 표식이다.':'끼고 있는 가시 표식이 없다.');return}/* never overwrite a relic that is not a thorn mark, whatever path reaches here */state.player.relic={...clone(def),count:1,identified:true};thornRun().theme=theme;thornRun().n=0;burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,def.name,col,12);identifyItem(item,'표식에 발라 확인');addLog(`${item.name}을 표식에 발랐다. ${def.name}으로 바뀌었다. 가시숲 2층의 숲이 새 기운에 끌린다.`);globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(state.player.relic);return}
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const m=findMonsterAt(tx+dx,ty+dy);if(!m||m.hp<=0||!isHostileTarget57(m))continue;
   const dealt=damageEntity(m,fx.dmg,state.player,fx.el);if(dealt>0)floatText(m.x,m.y,'-'+dealt,col,12);
   if(m.hp>0)for(const[st,turns]of fx.st)applyCombatStatus(m,st,turns,1,{source:state.player});
   if(m.hp<=0)killMonster(m)}
  identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 3×3에 ${fx.say}.`);
+ if(theme==='honey')thornHoneyBees(tx,ty);
+}
+// 벌집 진액의 단내가 벌을 부른다: 없음 40 · 벌떼 39 · 말벌 20 · 전기말벌 1. 숲의 벌이라 던진 사람 편이 아니다 (적으로 나온다)
+function thornHoneyBees(tx,ty){
+ const roll=globalThis.__MANRU_RANDOM57__()*100,name=roll<40?null:roll<79?'벌떼':roll<99?'말벌':'전기말벌';if(!name)return null;
+ const def=MONSTERS.find(d=>d.name===name);if(!def)return null;
+ const bee=scaledMonster(def,state.branchContext105?branchCombatFloor():state.floor);if(name!=='벌떼')applySummonSpec(bee);
+ for(const[dx,dy]of[[0,0],...DIRS8]){Object.assign(bee,{x:tx+dx,y:ty+dy,alerted:true,spawnProvenance57:'summon'});if(!PlacementService.monsterCanStand(bee,bee.x,bee.y)||!OccupancyService.addMonster(bee))continue;playSummonArrival(null,bee);floatText(bee.x,bee.y,name+'!','#e4bd65',11);addLog(`단내를 맡은 ${name}${name==='벌떼'?'가':'이'} 날아들었다.`);return bee}
+ return null;
 }
 function buildThornwood(level){
  const ter=state.branchTerrain105,m=state.map,def=BRANCH_DEFS105.thorn,W=COLS,H=ROWS;
