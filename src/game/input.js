@@ -40,7 +40,7 @@ function clientKeyboardEvent(client,e){
   else if(e.key==='0')command={type:'CAMERA_ZOOM',reset:true};
   else if(key==='c')command={type:'CLOSE_DOOR'};
   else if(['1','2','3'].includes(e.key))command={type:'QUICK_SLOT',slot:+e.key};
-  else if(key==='m')command={type:'TOGGLE_SFX'};
+  else if(key==='m')command=e.shiftKey?{type:'TOGGLE_SFX'}:{type:'OPEN_MAP'};
   if(!command)return;
   command.source='keyboard';e.preventDefault();e.stopImmediatePropagation();
   if(command.type==='MOVE'){
