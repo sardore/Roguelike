@@ -597,7 +597,8 @@
       }
       .uxDetailHead h3{font-size:calc(14px * var(--ui-font-scale, 1))!important}.uxDesc{font-size:calc(9px * var(--ui-font-scale, 1))!important}.uxActions button{height:38px!important}
 
-      #mobileDrawer{border-radius:0!important;left:5px!important;right:5px!important;bottom:calc(5px + var(--safe-bottom))!important;background:#100b07!important}
+      #mobileMapModal .mapCard{--frame-out:0px}
+      #mobileDrawer{--frame-out:0px;border-radius:0!important;left:5px!important;right:5px!important;bottom:calc(5px + var(--safe-bottom))!important;background:#100b07!important}
       #mobileDrawer .mobileDrawerHead{padding:9px 10px!important;background:#1a130d!important}
       #mobileDrawer .mobileTabs{padding:0!important;gap:0!important}
       #mobileDrawer .mTab{height:36px!important;border-radius:0!important;border-width:0 1px 1px 0!important;background:#14100c!important}

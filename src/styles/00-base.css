@@ -181,6 +181,7 @@
   .classBtn small{display:block;color:#8190a3;line-height:1.42}
   /* a button's look (surface, edge, bevel, press) is owned by the button rules in 15-interface.css; here only its type and spacing */
   button{font:inherit;letter-spacing:.02em;padding:10px 12px;cursor:pointer}
+  .inspectHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
   #inventory,#helpPanel{
     position:absolute;inset:5% 6%;
     z-index:15;
@@ -537,10 +538,6 @@
       box-shadow:0 20px 60px #000c;
       padding:12px;
     }
-    .inspectHead{
-      display:flex; justify-content:space-between; align-items:center; gap:10px;
-      margin-bottom:10px;
-    }
     .inspectBody, #inspectBody{font-size:calc(13px * var(--ui-font-scale, 1)); color:#dce5ef; line-height:1.55}
     #mobileMiniLarge{
       width:100%; height:auto; display:block; border:1px solid #334355; border-radius:10px;
@@ -631,7 +628,7 @@
   .classBtn b{color:#dbc49c}.classBtn small{color:#92836b}
 
   #inventory,#martialPanel{background:rgba(8,5,3,.96)!important;border-color:#6b4c30!important;box-shadow:0 20px 70px #000!important}
-  #helpPanel{border-color:#6b4c30;box-shadow:0 20px 70px #000}
+  #helpPanel{--frame-out:0px;border-color:#6b4c30;box-shadow:0 20px 70px #000}
   #mobileDrawer{background:linear-gradient(180deg,#17100b,#090604)!important;border-color:#6b4a2c!important;border-radius:8px!important}
   #mobileDrawer .mobileDrawerHead{background:#120c08!important;border-bottom-color:#4b3320!important}.mobileSub{color:#8f775b!important}
   #mobileDrawer .mobileTabs{grid-template-columns:repeat(4,1fr)}#mobileDrawer .mTab{height:42px;background:#0e0906;border-color:#523921;color:#a99476}
