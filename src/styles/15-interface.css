@@ -853,7 +853,7 @@
       body.mf75-clean #autoMoveChip{bottom:calc(var(--hud-toast,116px) + var(--safe-bottom))!important}
       body.mf75-clean #toast{top:auto!important;left:50%!important;bottom:calc(var(--hud-toast,116px) + var(--safe-bottom))!important;transform:translateX(-50%)!important;max-width:88vw!important}
       body.mf75-clean #inventory{inset:0!important;padding:0!important}
-      body.mf75-clean #inventory .uxInv{border-image-outset:0;height:100%!important;min-height:100%!important;border-width:0!important;border-radius:0!important}
+      body.mf75-clean #inventory .uxInv{--frame-out:0px;height:100%!important;min-height:100%!important;border-radius:0!important}
       body.mf75-clean .uxGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:68px!important;padding:4px 4px calc(4px + var(--safe-bottom))!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-gutter:stable}
       body.mf75-clean .uxSlot{height:68px!important;padding:3px!important}.mf75-clean .uxSlot .vfHiIcon,.mf75-clean .uxSlot .vfIcon{width:43px!important;height:43px!important}
       body.mf75-clean .uxDetail{margin:0 calc(4px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(4px + var(--safe-left));max-height:34%!important;padding:7px!important}
@@ -960,7 +960,7 @@
     .ammo984-icon:after{content:'';position:absolute;right:2px;top:10px;width:0;height:0;border-left:7px solid #d5c39c;border-top:4px solid transparent;border-bottom:4px solid transparent}
     .ammo984-icon i:before,.ammo984-icon i:after{content:'';position:absolute;left:2px;width:7px;height:2px;background:#8d5b3c;transform-origin:right center}
     .ammo984-icon i:before{top:10px;transform:rotate(34deg)}.ammo984-icon i:after{top:16px;transform:rotate(-34deg)}
-    .mapCard,.mCard,.mInvBtn,.invFrame,.cipherSheet{border-width:2px!important;box-shadow:inset 0 0 0 1px rgba(20,11,6,.85),inset 0 1px rgba(255,226,175,.05)!important}
+    .mCard,.mInvBtn,.invFrame,.cipherSheet{border-width:2px!important;box-shadow:inset 0 0 0 1px rgba(20,11,6,.85),inset 0 1px rgba(255,226,175,.05)!important}
     #mobileInspect button,#mobileMapModal button,#inventory .invActions button,#mobileDrawer .mInvBtn{border-width:2px!important;border-radius:5px!important;box-shadow:inset 0 0 0 1px rgba(24,13,7,.86),inset 0 1px rgba(255,226,175,.055)!important}
     @media(max-width:620px){#mobileInspect,body.mf75-clean #mobileInspect{padding-top:calc(66px + var(--safe-top))!important}#mobileInspect .inspectCard,body.mf75-clean #mobileInspect .inspectCard{width:min(97vw,620px)!important;min-height:240px!important;grid-template-columns:104px minmax(0,1fr)!important;max-height:min(74dvh,620px)!important}#inspectPreview984{width:82px;height:82px;margin-left:11px}#inspectPreview984 canvas{width:82px;height:82px}#inspectBody{padding:14px 13px!important;font-size:calc(12px * var(--ui-font-scale, 1))!important}#inspectBody .inspectDesc986{font-size:calc(12px * var(--ui-font-scale, 1))!important}#inspectBody .inspectHint986{font-size:calc(11px * var(--ui-font-scale, 1))!important}}
 
