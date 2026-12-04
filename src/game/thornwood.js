@@ -219,12 +219,12 @@ function thornPotionThrow(item,tx,ty){
  identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 3×3에 ${fx.say}.`);
  if(theme==='honey')thornHoneyBees(tx,ty);
 }
-// 벌집 진액의 단내가 벌을 부른다: 없음 40 · 벌떼 39 · 말벌 20 · 전기말벌 1. 숲의 벌이라 던진 사람 편이 아니다 (적으로 나온다)
+// 벌집 진액의 단내가 벌을 부른다: 없음 40 · 벌떼 39 · 말벌 20 · 전기말벌 1. 숲의 야생 벌이라 'wild' 진영으로 나와 플레이어와 적을 가리지 않고 쏜다
 function thornHoneyBees(tx,ty){
  const roll=globalThis.__MANRU_RANDOM57__()*100,name=roll<40?null:roll<79?'벌떼':roll<99?'말벌':'전기말벌';if(!name)return null;
  const def=MONSTERS.find(d=>d.name===name);if(!def)return null;
  const bee=scaledMonster(def,state.branchContext105?branchCombatFloor():state.floor);if(name!=='벌떼')applySummonSpec(bee);
- for(const[dx,dy]of[[0,0],...DIRS8]){Object.assign(bee,{x:tx+dx,y:ty+dy,alerted:true,spawnProvenance57:'summon'});if(!PlacementService.monsterCanStand(bee,bee.x,bee.y)||!OccupancyService.addMonster(bee))continue;playSummonArrival(null,bee);floatText(bee.x,bee.y,name+'!','#e4bd65',11);addLog(`단내를 맡은 ${name}${name==='벌떼'?'가':'이'} 날아들었다.`);return bee}
+ for(const[dx,dy]of[[0,0],...DIRS8]){Object.assign(bee,{x:tx+dx,y:ty+dy,alerted:true,spawnProvenance57:'summon',faction57:'wild',friendly47:false});if(!PlacementService.monsterCanStand(bee,bee.x,bee.y)||!OccupancyService.addMonster(bee))continue;playSummonArrival(null,bee);floatText(bee.x,bee.y,name+'!','#e4bd65',11);addLog(`단내를 맡은 ${name}${name==='벌떼'?'가':'이'} 날아들었다.`);return bee}
  return null;
 }
 function buildThornwood(level){
