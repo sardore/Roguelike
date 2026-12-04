@@ -49,7 +49,7 @@
 /* Summoning book: one native dialog, shared between desktop and mobile. */
 #summonPanel105{--summon-ink105:#9b8863;position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,#27332975,#030a0be8 78%);backdrop-filter:blur(5px);color:#e2decb;touch-action:pan-y;box-sizing:border-box;font-family:var(--rc-font),sans-serif}
 #summonPanel105 *{box-sizing:border-box}
-#summonPanel105 .summonSheet105{position:relative;width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--summon-ink105);border-radius:4px;background:linear-gradient(145deg,#252720,#0b1718 80%);box-shadow:0 32px 90px #000c,inset 0 0 0 4px #101716}
+#summonPanel105 .summonSheet105{position:relative;width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border-color:var(--summon-ink105);border-radius:4px;background:linear-gradient(145deg,#252720,#0b1718 80%);box-shadow:0 32px 90px #000c,inset 0 0 0 4px #101716}
 #summonPanel105 .summonHead105{display:flex;align-items:center;gap:18px;padding:22px 26px 18px;border-bottom:1px solid #d0bd8030;background:linear-gradient(110deg,#a8956e12,transparent);position:sticky;top:0;z-index:2;background-color:#19241f}
 #summonPanel105 h2{margin:5px 0 0;color:#ece3c5;font:650 calc(25px * var(--ui-font-scale,1))/1.2 var(--rc-font),serif;letter-spacing:.01em}
 #summonPanel105 .summonEyebrow105{color:var(--summon-ink105);font-size:calc(11px * var(--ui-font-scale,1));letter-spacing:.07em}
@@ -88,7 +88,7 @@
 
 #mobileControls .actions #summonButton105{position:relative;min-width:0;width:100%;height:100%;overflow:hidden;background:#17120e;border:1px solid #594028;box-sizing:border-box}
 #mobileControls .actions #summonButton105[hidden],#mobileControls .actions #summonButton105 button[hidden]{display:none!important}
-#mobileControls .actions #summonButton105 button{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:1px;background:#1a120c!important}
+#mobileControls .actions #summonButton105 button{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:1px;background:var(--ui-btn-face)!important}
 #mobileControls .actions #summonButton105 button b{font-size:18px!important}
 #mobileControls .actions #summonButton105 button small{font-size:9px!important;line-height:1.1!important}
 #mobileControls .actions #summonButton105.summonSplit105 button:first-child{clip-path:polygon(0 0,100% 0,0 100%);align-items:flex-start;justify-content:flex-start;padding:3px!important}

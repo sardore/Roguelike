@@ -448,7 +448,7 @@ const Spectate={
  el(tag,className,text){const n=document.createElement(tag);if(className)n.className=className;if(text!=null)n.textContent=text;return n},
  openList(){
   if(document.getElementById('spectateScene'))return false;
-  const scene=this.el('div'),panel=this.el('div','spectatePanel'),head=this.el('header'),close=this.el('button',null,'×'),list=this.el('div','spectateRooms'),note=this.el('p','spectateHint','');
+  const scene=this.el('div'),panel=this.el('div','spectatePanel uiFrame minor'),head=this.el('header'),close=this.el('button',null,'×'),list=this.el('div','spectateRooms'),note=this.el('p','spectateHint','');
   scene.id='spectateScene';scene.setAttribute('role','dialog');scene.setAttribute('aria-label','관전');list.id='spectateRooms';note.id='spectateListNote';
   close.type='button';close.id='spectateClose';close.setAttribute('aria-label','닫기');close.onclick=()=>{if(this.watching)this.leaveView();this.closeList()};
   head.append(this.el('h2',null,'관전'),close);panel.append(head,note,list);scene.append(panel);document.body.append(scene);
