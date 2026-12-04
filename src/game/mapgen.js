@@ -282,6 +282,7 @@ traversalTile(x,y,opts={}){
   if(opts.openBoss&&state.bossExitGate1020?.x===x&&state.bossExitGate1020?.y===y)t=TT.FLOOR;
   if(opts.unlock&&t===TT.LOCKED_GATE)t=TT.OPEN_DOOR;
   if(opts.unlock&&t===TT.DRAWBRIDGE_UP)t=TT.DRAWBRIDGE_DOWN;
+  if(opts.revealHidden&&state.hiddenLookup60?.[k(x,y)]&&state.hiddenReplacement60?.[k(x,y)]!=null)t=state.hiddenReplacement60[k(x,y)];
   return t;
 },
 playerTerrainPassable(x,y,opts={}){
