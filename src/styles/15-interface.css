@@ -71,12 +71,8 @@
       content:"";position:absolute;inset:3px;border:1px solid rgba(235,200,142,.10);pointer-events:none;opacity:.95;
       clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));
     }
-    button:after{
-      content:"";position:absolute;left:0;right:0;top:0;height:48%;pointer-events:none;
-      background:linear-gradient(180deg,rgba(255,236,190,.08),rgba(255,236,190,0));mix-blend-mode:screen;
-    }
     button:hover{border-color:#af7542!important;filter:brightness(1.06);box-shadow:inset 0 0 0 1px rgba(18,9,6,.94), inset 0 1px 0 rgba(255,230,180,.14),0 2px 0 #070302,0 0 0 1px rgba(179,116,63,.16),0 8px 18px rgba(0,0,0,.30)!important}
-    button:active{transform:translateY(1px) scale(.995);filter:brightness(.98)}
+    button:active{transform:translateY(1px) scale(.995)}
 
     /* stronger primary / action button hierarchy */
     .primary,#startGate .enterBtn,#attackActionBtn.ready,.quickbar button.available,.invTab.active,.classBtn:hover,.martialCard button.primary,.cipherActions .primary{
@@ -261,7 +257,7 @@
     /* every button is a raised block: a gloss on its upper half and a bevel (lit top and left edge, shaded bottom and right) drawn by
        this overlay, so it shows whatever surface, border or shadow a button's own rule gives it; pressed, the bevel turns over. */
     button:after{content:"";position:absolute;inset:0;background:var(--button-gloss,linear-gradient(180deg,rgba(255,237,197,.07),rgba(255,237,197,0) 48%));box-shadow:var(--button-bevel,inset 0 2px 0 rgba(255,222,172,.22),inset 2px 0 0 rgba(255,222,172,.09),inset 0 -2px 0 rgba(0,0,0,.55),inset -2px 0 0 rgba(0,0,0,.3));pointer-events:none}
-    button:active:after{box-shadow:var(--button-bevel-pressed,inset 0 2px 0 rgba(0,0,0,.55),inset 2px 0 0 rgba(0,0,0,.3),inset 0 -1px 0 rgba(255,222,172,.12))}
+    button:active:after{background:var(--button-pressed-shade,rgba(8,3,1,.34));box-shadow:var(--button-bevel-pressed,inset 0 2px 0 rgba(0,0,0,.55),inset 2px 0 0 rgba(0,0,0,.3),inset 0 -1px 0 rgba(255,222,172,.12))}
     .quickbar button,.pad button,#mobileHud .mButtons button,#zoomHud button,#mobileDrawerClose,#inspectClose,#mapClose,#mobileClosePanel{min-height:0!important}
     .quickbar button{
       border-color:#6c482b!important;background:linear-gradient(180deg,#20140d,#0f0805)!important;
