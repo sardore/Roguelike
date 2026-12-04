@@ -1,6 +1,6 @@
 // Run after npm run build:qa. 창 테두리 공통 규칙: 열 수 있는 창마다(PC·모바일) 테두리가 있는 창(.uiFrame.major/.minor)은
 // 테두리 그림이 그려지고, 창 안쪽에 걸친 테두리 부분이 실제 테두리 두께(--frame-w - --frame-out)이며, 내용을 그 안에서 자른다
-// (overflow가 visible이 아니다). 그래서 창 안의 어떤 내용도 테두리 위에 그려질 수 없다.
+// (overflow가 visible이 아니다). 그래서 창 안의 어떤 내용도 테두리 위에 그려질 수 없다. 창 바탕은 불투명해서 뒤의 게임이 비치지 않는다.
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
@@ -13,6 +13,11 @@ const audit = (s, where) => s.page.evaluate(where => [...document.querySelectorA
   if (!cs.borderImageSource.startsWith('url(')) problems.push('테두리 그림 없음');
   if (!(want > 0) || widths.some(w => Math.abs(w - want) > .5)) problems.push(`테두리 두께 ${widths.join('/')} (규칙 ${want})`);
   if (cs.overflowX === 'visible' || cs.overflowY === 'visible') problems.push('내용을 자르지 않음(overflow:visible)');
+  // the ground is opaque: a solid background colour, or a background image whose colours are all opaque
+  const alpha = c => { const m = c.match(/rgba?\(([^)]*)\)/); const v = m ? m[1].split(/[ ,/]+/).filter(Boolean) : []; return v.length > 3 ? parseFloat(v[3]) : 1 };
+  const layers = cs.backgroundImage === 'none' ? [] : cs.backgroundImage.split(/,(?![^()]*\))/);
+  const solidImage = layers.some(l => /gradient/.test(l) && !/transparent/.test(l) && (l.match(/rgba?\([^)]*\)/g) || []).every(c => alpha(c) >= 1));
+  if (alpha(cs.backgroundColor) < 1 && !solidImage) problems.push(`바탕이 비침 (${cs.backgroundColor})`);
   return { name, where, problems };
 }), where);
 const windows = [['기술 강화', { type: 'OPEN_MARTIAL' }], ['기술 빠른창', { type: 'TOGGLE_SKILL_QUICK' }], ['도움말', { type: 'TOGGLE_HELP' }], ['설정', { type: 'TOGGLE_RELEASE' }], ['행낭', { type: 'TOGGLE_INVENTORY' }], ['지도', { type: 'OPEN_MAP' }]];

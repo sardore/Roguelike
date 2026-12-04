@@ -179,12 +179,8 @@
   }
   .classBtn b{display:block;font-size:calc(14px * var(--ui-font-scale, 1));margin-bottom:5px}
   .classBtn small{display:block;color:#8190a3;line-height:1.42}
-  button{
-    font:inherit;color:#d7dee8;
-    background:#151b22;border:1px solid #3a4758;
-    padding:10px 12px;cursor:pointer;
-  }
-  button:hover{background:#1f2630;border-color:#56667b}
+  /* a button's look (surface, edge, bevel, press) is owned by the button rules in 15-interface.css; here only its type and spacing */
+  button{font:inherit;letter-spacing:.02em;padding:10px 12px;cursor:pointer}
   #inventory,#helpPanel{
     position:absolute;inset:5% 6%;
     z-index:15;
@@ -342,8 +338,6 @@
   .badge-rare{text-shadow:0 0 12px rgba(125,176,222,.25)}
   .badge-relic{text-shadow:0 0 12px rgba(215,181,98,.28)}
   .badge-sealed{text-shadow:0 0 15px rgba(209,124,195,.32)}
-  button{box-shadow:0 1px 0 #ffffff08 inset}
-  button:active{transform:translateY(1px)}
   ::-webkit-scrollbar{width:8px}
   ::-webkit-scrollbar-track{background:#0b0f14}
   ::-webkit-scrollbar-thumb{background:#354253;border:2px solid #0b0f14}
@@ -623,8 +617,6 @@
   .floorBox,.skillBox,#monsterInfo,.stat{background:#0e0a07;border-color:#493421;box-shadow:inset 0 0 0 1px #160e09}
   .barOuter{background:#050302;border-color:#4b3522;border-radius:0}.barOuter:after{display:none}
   #hpFill{background:#a6423a}#manaFill{background:#6f8297}#xpFill{background:#9b743f}#alertFill{background:#80633e}
-  button{color:#d9cdb9;background:#17100b;border:1px solid #5a4029;border-radius:3px!important;box-shadow:inset 0 0 0 1px #0b0705,0 2px 0 #020100;letter-spacing:.02em}
-  button:hover{background:#24170f;border-color:#89613a}button:active{transform:translateY(1px);box-shadow:inset 0 0 0 1px #0b0705}
   #bottomBar{background:#0b0705;border-top-color:#493421}#messageLog{color:#9e8e76}#messageLog div:first-child{color:#d7c8ac}
   #mini{background:#050302;border-color:#5a4029;image-rendering:pixelated}
 
@@ -638,7 +630,8 @@
   .classBtn:before{content:"표";position:absolute;right:9px;top:9px;width:24px;height:24px;display:grid;place-items:center;border:1px solid #7d4032;color:#a65343;font-family:serif;font-size:calc(11px * var(--ui-font-scale, 1));transform:rotate(-4deg)}
   .classBtn b{color:#dbc49c}.classBtn small{color:#92836b}
 
-  #inventory,#helpPanel,#martialPanel{background:rgba(8,5,3,.96)!important;border-color:#6b4c30!important;box-shadow:0 20px 70px #000!important}
+  #inventory,#martialPanel{background:rgba(8,5,3,.96)!important;border-color:#6b4c30!important;box-shadow:0 20px 70px #000!important}
+  #helpPanel{border-color:#6b4c30;box-shadow:0 20px 70px #000}
   #mobileDrawer{background:linear-gradient(180deg,#17100b,#090604)!important;border-color:#6b4a2c!important;border-radius:8px!important}
   #mobileDrawer .mobileDrawerHead{background:#120c08!important;border-bottom-color:#4b3320!important}.mobileSub{color:#8f775b!important}
   #mobileDrawer .mobileTabs{grid-template-columns:repeat(4,1fr)}#mobileDrawer .mTab{height:42px;background:#0e0906;border-color:#523921;color:#a99476}
