@@ -600,7 +600,7 @@ window.__MANRU_RELEASE__.build=RELEASE_INFO.build;
 globalThis.__MANRU_QA_SAVESTRING__={make:makeSaveString,read:readSaveString,apply:applySaveString};
 // The debug battlefield has no title button any more (DEBUG_BATTLE_BUTTON off); scenarios open it through this.
 globalThis.__MANRU_QA_DEBUGBATTLE__={open:openDebugBattle57};
-globalThis.__MANRU_QA_UI__={sessions:RuntimeState.ui.sessions,dispatch:command=>ActionDispatcher.dispatch(command),state:()=>state};
+globalThis.__MANRU_QA_UI__={sessions:RuntimeState.ui.sessions,dispatch:command=>ActionDispatcher.dispatch(command),input:command=>InputRouter.dispatch(command),state:()=>state};
 globalThis.__MANRU_QA_STATS__={api:PlayStats};
 globalThis.__MANRU_QA_FLOOR6_REPAIR__=()=>{
   const g=state?.floor6GrandLibraryR8;

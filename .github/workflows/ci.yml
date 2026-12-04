@@ -29,6 +29,8 @@ jobs:
         run: node tests/palace-imugi.mjs && node tests/palace-oddity.mjs
       - name: Revive code 1024 (kept dead run, the code form, refusals) and the retired codes
         run: node tests/revive-code.mjs && node tests/revive-ui.mjs
+      - name: Window frames follow the one frame rule (the frame is the window's border; nothing is painted over it)
+        run: node tests/ui-frames.mjs
       - name: Behaviour and screenshots on the QA build (seeded replay, V40 saves, floors, debug arena, pinned fonts)
         run: npm test -- --skip render
       - name: Release source publishes no QA hooks and saves the same data
