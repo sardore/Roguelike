@@ -116,7 +116,7 @@ const Duel={
  openPicker(){
   if(document.getElementById('duelScene'))return false;
   if(this.stage!=='idle')this.leave(''); // the title screen is the only way in: a match still open here is a stale one
-  const scene=Spectate.el('div'),panel=Spectate.el('div','spectatePanel'),head=Spectate.el('header','duelHead'),close=Spectate.el('button',null,'×'),note=Spectate.el('p','spectateHint duelNote',''),list=Spectate.el('div','duelGhosts');
+  const scene=Spectate.el('div'),panel=Spectate.el('div','spectatePanel uiFrame major'),head=Spectate.el('header','duelHead'),close=Spectate.el('button',null,'×'),note=Spectate.el('p','spectateHint duelNote',''),list=Spectate.el('div','duelGhosts');
   const title=Spectate.el('div','duelTitle'),rules=Spectate.el('ul','duelRules');
   scene.id='duelScene';scene.setAttribute('role','dialog');scene.setAttribute('aria-label','망령전');note.id='duelNote';list.id='duelGhosts';
   close.type='button';close.id='duelClose';close.setAttribute('aria-label','닫기');close.onclick=()=>this.closePicker();

@@ -131,7 +131,7 @@ const PlayStats={
  // The name is asked for as soon as the game is opened, by the same form as on the board; "later" leaves it for the next launch.
  askNick(note=''){
   if(this.nick()||!this.endpoint()||document.getElementById('nickAsk'))return false;
-  const box=this.el('div','nickAsk'),card=this.el('div','nickAskCard'),later=this.el('button','nickAskLater','나중에');
+  const box=this.el('div','nickAsk'),card=this.el('div','nickAskCard uiFrame minor'),later=this.el('button','nickAskLater','나중에');
   box.id='nickAsk';later.type='button';later.onclick=()=>box.remove();
   card.append(this.el('h2',null,'이름을 정해 주세요'),this.el('p',null,note||'기록판에 올라갈 이름이다.'),this.nickForm(()=>box.remove()),later);
   box.append(card);document.body.append(box);return true;
@@ -292,7 +292,7 @@ const PlayStats={
  // mode 'rank' (the title button): the ranking board only. mode 'hidden' (seven taps): every view.
  open(mode='hidden'){
   if(document.getElementById('statsScene'))return false;
-  const scene=this.el('div'),panel=this.el('div','statsPanel'),head=this.el('header'),tabs=this.el('nav'),close=this.el('button',null,'×'),board=mode==='rank';
+  const scene=this.el('div'),panel=this.el('div','statsPanel uiFrame minor'),head=this.el('header'),tabs=this.el('nav'),close=this.el('button',null,'×'),board=mode==='rank';
   scene.id='statsScene';scene.dataset.mode=mode;scene.setAttribute('role','dialog');scene.setAttribute('aria-label',board?'기록판':'탐사 기록 통계');
   close.type='button';close.id='statsClose';close.setAttribute('aria-label','닫기');close.onclick=()=>this.close();
   this.mode=mode;this.tab=board?'rank':'stats';delete this.recoveryForm;

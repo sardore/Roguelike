@@ -49,7 +49,7 @@
 /* Summoning book: one native dialog, shared between desktop and mobile. */
 #summonPanel105{--summon-ink105:#9b8863;position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,#27332975,#030a0be8 78%);backdrop-filter:blur(5px);color:#e2decb;touch-action:pan-y;box-sizing:border-box;font-family:var(--rc-font),sans-serif}
 #summonPanel105 *{box-sizing:border-box}
-#summonPanel105 .summonSheet105{position:relative;width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--summon-ink105);border-radius:4px;background:linear-gradient(145deg,#252720,#0b1718 80%);box-shadow:0 32px 90px #000c,inset 0 0 0 4px #101716}
+#summonPanel105 .summonSheet105{position:relative;width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border-color:var(--summon-ink105);border-radius:4px;background:linear-gradient(145deg,#252720,#0b1718 80%);box-shadow:0 32px 90px #000c,inset 0 0 0 4px #101716}
 #summonPanel105 .summonHead105{display:flex;align-items:center;gap:18px;padding:22px 26px 18px;border-bottom:1px solid #d0bd8030;background:linear-gradient(110deg,#a8956e12,transparent);position:sticky;top:0;z-index:2;background-color:#19241f}
 #summonPanel105 h2{margin:5px 0 0;color:#ece3c5;font:650 calc(25px * var(--ui-font-scale,1))/1.2 var(--rc-font),serif;letter-spacing:.01em}
 #summonPanel105 .summonEyebrow105{color:var(--summon-ink105);font-size:calc(11px * var(--ui-font-scale,1));letter-spacing:.07em}

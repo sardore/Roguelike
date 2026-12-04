@@ -189,7 +189,7 @@
     position:absolute;inset:5% 6%;
     z-index:15;
     display:none;
-    border:1px solid #3e4c5f;background:#0f141bec;
+    border-width:1px;border-style:solid;border-color:#3e4c5f;background:#0f141bec;
     box-shadow:0 24px 80px #000d;
     padding:18px;
     overflow:auto;
@@ -486,7 +486,7 @@
     #mobileDrawer{
       display:block; position:absolute; left:8px; right:8px; bottom:8px; z-index:42;
       background:linear-gradient(180deg,rgba(10,15,22,.98),rgba(5,8,12,.99));
-      border:1px solid #43546a; border-radius:18px;
+      border-color:#43546a; border-radius:18px;
       box-shadow:0 20px 70px #000c; overflow:hidden;
       transform:translateY(112%); transition:transform .16s ease;
       max-height:66vh;
@@ -580,7 +580,7 @@
     #mobileControls button{min-width:48px;min-height:48px}
     /* UI layers are viewport-fixed: canvasWrap's reserved padding must never shift HUD/modal coordinates. */
     #mobileHud,#mobileControls,#terrainTag,#toast,#inventory,#helpPanel,#martialPanel,#cipherPanel,#mobileDrawer,#mobileInspect,#mobileMapModal,#overlay{position:fixed!important}
-    #inventory,#helpPanel,#martialPanel{inset:0;z-index:80;border:0;border-radius:0;padding:calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));background:rgba(4,4,3,.86);backdrop-filter:blur(4px)}
+    #inventory,#helpPanel,#martialPanel{inset:0;z-index:80;border-width:0;border-radius:0;padding:calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));background:rgba(4,4,3,.86);backdrop-filter:blur(4px)}
     #martialPanel{align-items:flex-end}.martialGrid{grid-template-columns:1fr}.martialHead button{min-width:52px;min-height:44px}
     #inventory{max-height:none!important}
     #overlay{inset:0!important;z-index:110!important;overflow-y:auto;align-items:flex-start;justify-content:center;padding:calc(14px + var(--safe-top)) calc(10px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(10px + var(--safe-left))}
