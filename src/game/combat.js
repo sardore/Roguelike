@@ -468,6 +468,8 @@ function hostileBeyondInReach(p,f,from,range){
 function basicAttack(){
   const act=playerAction57('attack',{stunMessage:'몸이 굳어 공격하지 못했다.'});if(!act.ok)return !!act.consumed;const p=state.player
   const w=p.weapon||{},ranged=!!(w.ranged||w.kind==='bow'),f=p.facing||{x:0,y:-1},range=weaponRange();
+  // Growth in front (bamboo, hedges, bramble) is cut by any melee strike, the same as walking into it.
+  if(!ranged){const gx=p.x+f.x,gy=p.y+f.y;if(!state._manualTerrainTargetR8&&!findMonsterAt(gx,gy)&&isCuttableGrowth(state.map?.[gy]?.[gx])){if(state.status.stealth>0)state.status.stealth=0;cutGrowthTerrain(gx,gy,act,attackTurnCost(w));updateAttackButton();return true}}
   // Tool weapons use one semantic furniture policy. Structural walls, doors, gates, stonework, windows and progression objects are never members.
   if(!ranged&&w.breakPower){const bx=p.x+f.x,by=p.y+f.y,t=state.map?.[by]?.[bx];if(!state._manualTerrainTargetR8&&!findMonsterAt(bx,by)&&t!==TT.JAR&&isToolBreakableTerrain57(t)){const elem=weaponElement105(w);if(elem)emitElementContact105(elem,[{x:bx,y:by}],effectSource57(p),{terrainAttack105:true});if(!(elem==='fire'&&elementMaterial105(t,'wood',bx,by)))breakFurnitureTerrain57(bx,by,w);if(state.status.stealth>0)state.status.stealth=0;commitPlayerAction57(act,attackTurnCost(w));updateAttackButton();return true}}
   const manual=state._manualTerrainTargetR8;if(manual){const check=combatTerrainTargetCheckR8(manual,range);if(!check.ok){state._manualTerrainTargetR8=null;toast(check.reason);return false;}}
