@@ -1,7 +1,7 @@
 name: Refresh baseline (one-off)
 on:
   push:
-    branches: [baseline-refresh]
+    branches: [baseline-refresh-nobead]
 permissions:
   contents: write
 jobs:
