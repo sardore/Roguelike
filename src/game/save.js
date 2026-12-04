@@ -882,7 +882,8 @@ const InputRouter=Object.freeze({
       const selfHelp=type==='TOGGLE_HELP'&&panels.length===1&&panels[0]==='helpPanel'&&command.key==='?';
       const selfRelease=type==='TOGGLE_RELEASE'&&panels.length===1&&panels[0]==='rc70';
       const drawerSave=type==='SAVE'&&panels.length===1&&panels[0]==='mobileDrawer';
-      if(!selfInventory&&!selfHelp&&!selfRelease&&!drawerSave)return this.result(command,'blocked',kind);
+      const selfMap=type==='OPEN_MAP'&&command.source==='keyboard'&&panels.length===1&&panels[0]==='mobileMapModal';
+      if(!selfInventory&&!selfHelp&&!selfRelease&&!drawerSave&&!selfMap)return this.result(command,'blocked',kind);
     }
     let consumed=false,status='handled';
     if(type==='MOVE'){cancelAutoWalk();consumed=!!ActionDispatcher.dispatch({type:'MOVE',args:[command.dx,command.dy]}).value}
@@ -900,7 +901,7 @@ const InputRouter=Object.freeze({
     else if(type==='TOGGLE_INVENTORY')consumed=!!toggleInventory()
     else if(type==='TOGGLE_HELP')consumed=!!toggleHelp()
     else if(type==='OPEN_MOBILE_DRAWER')consumed=!!openMobileDrawer(command.tab||'status')
-    else if(type==='OPEN_MAP')consumed=!!openMapModal()
+    else if(type==='OPEN_MAP')consumed=interactionActive8('mobileMapModal')?(closeMapModal(),true):!!openMapModal()
     else if(type==='AUTO_EXPLORE')consumed=!!autoExplore()
     else if(type==='WORLD_SELECT')consumed=!!globalThis.__MANRU_RUNTIME81__?.Automation81?.go?.(command.cell)
     else if(type==='WORLD_INSPECT')consumed=!!globalThis.__MANRU_RUNTIME81__?.inspect?.(command.cell)
