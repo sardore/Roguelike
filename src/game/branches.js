@@ -277,26 +277,26 @@ function branchHeight(x,y){return state?.branchTerrain105?.heights?.[y]?.[x]??0}
 function branchWorldKey(){const b=state.branchContext105;return b?`${b.id}:${b.level}`:`main:${state.floor}`}
 function branchSnapshot(){const raw=GameState.project({...state,branchWorld105:undefined});branchPackPage(raw);delete raw.branchWorld105;for(const f of BRANCH_RUN_FIELDS105)delete raw[f];return branchEncodePage(raw)}
 function branchCarry(){return carryRunState57()}
-// the forest has crept up to its door. In its gate room it has taken the whole room: bramble and moss over the floor (and over any gap
-// it broke in the walls), thorn bushes against the wall faces and two thorn trees grown out of the back wall. Without a room, a few clumps round the gate. Placement is hashed
+// the forest has crept up to its door. In its gate room it carpets the floor, laid out in mirror image about the room's centre lines:
+// bramble and moss over the floor, thorn bushes along the walls. Without a room, a few clumps round the gate. Placement is hashed
 // from the cell, never drawn from the run's random stream.
 function thornEntranceDecor(p){
  state.decor=state.decor||[];let n=0;const room=p.room,hs=(x,y,salt)=>((x*73856093)^(y*19349663)^((state.floor||0)*83492791)^(salt*2654435761))>>>0;
- const open=(x,y)=>terrainSurface58(state.map[y]?.[x])&&state.map[y][x]!==TT.PORTAL&&!OccupancyService.isOccupied(x,y)&&!state.items.some(i=>i.x===x&&i.y===y);
- const x0=room?room.x:p.x-3,x1=room?room.x+room.w-1:p.x+3,y0=room?room.y:p.y-3,y1=room?room.y+room.h-1:p.y+3;
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-  const d=Math.max(Math.abs(x-p.x),Math.abs(y-p.y));if(!d||!open(x,y))continue;
-  const h=hs(x,y,0),roll=h%100,wall=DIRS4.some(([dx,dy])=>tileBlocksSight(state.map[y+dy]?.[x+dx]));
-  if(roll<(room?(d<=2?55:wall?45:28):(d<=1?30:d===2?42:24))){state.decor.push({x,y,kind:'thornEdge105',layer:'ground',v:h%7,moss:roll%2===0});n++}
+ if(!room){
+  for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+   const x=p.x+dx,y=p.y+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(!d||!terrainSurface58(state.map[y]?.[x])||state.map[y][x]===TT.PORTAL||OccupancyService.isOccupied(x,y)||state.items.some(i=>i.x===x&&i.y===y))continue;
+   const h=hs(x,y,0),roll=h%100;if(roll<(d<=1?30:d===2?42:24)){state.decor.push({x,y,kind:'thornEdge105',layer:'ground',v:h%7,moss:roll%2===0});n++}
+  }
+  return n;
  }
- if(!room)return n;
- // thorn bushes stand against wall faces (a wall with open ground below it, the only walls drawn with a face); two trees on the back wall
- const trees=[{x:room.x+1,y:room.y},{x:room.x+room.w-2,y:room.y}];
- for(let y=room.y;y<room.y+room.h-1;y++)for(let x=room.x;x<room.x+room.w;x++){
-  if(state.map[y]?.[x]!==TT.WALL||!terrainSurface58(state.map[y+1]?.[x])||trees.some(t=>t.x===x&&t.y===y))continue;
-  if(hs(x,y,1)%100<40){state.decor.push({x,y,kind:'thornBush105',layer:'object',bush:'green'});n++}
+ const ax=room.x+1,bx=room.x+room.w-2,ay=room.y+1,by=room.y+room.h-2,floorAt=(x,y)=>terrainSurface58(state.map[y]?.[x])&&state.map[y][x]!==TT.PORTAL;
+ for(let y=ay;y<=ay+Math.floor((by-ay)/2);y++)for(let x=ax;x<=ax+Math.floor((bx-ax)/2);x++){
+  const h=hs(x-room.x,y-room.y,0),roll=h%100,edge=x===ax||y===ay,bush=edge&&roll<30,bramble=!bush&&roll<(edge?62:30);if(!bush&&!bramble)continue;
+  for(const cell of new Map([[ax+bx-x,ay+by-y],[x,y],[ax+bx-x,y],[x,ay+by-y]].map(([cx,cy])=>[cx+','+cy,{x:cx,y:cy}])).values()){
+   if(!floorAt(cell.x,cell.y))continue;
+   state.decor.push(bush?{x:cell.x,y:cell.y,kind:'thornBush105',layer:'object',bush:'green'}:{x:cell.x,y:cell.y,kind:'thornEdge105',layer:'ground',v:h%7,moss:roll%2===0});n++
+  }
  }
- for(const[i,t]of trees.entries())if(tileBlocksSight(state.map[t.y]?.[t.x])){const h=hs(t.x,t.y,2);state.decor.push({x:t.x,y:t.y,kind:'thornTree105',layer:'object',tree:{x:t.x+.5,y:t.y+1,t:0,c:1,v:h%9,f:i===1}});n++}
  return n;
 }
 // floor 11 is crossed by ferry rafts: whatever lies behind a raft's far dock still counts as reachable ground
@@ -305,13 +305,14 @@ function thornRaftReach(cells){
  while(grew){grew=false;
   for(const r of rafts){const docks=[{x:r.x,y:r.min-1},{x:r.x,y:r.max+1}],have=docks.filter(d=>cells.has(k(d.x,d.y)));
    if(have.length!==1)continue;const far=docks.find(d=>!cells.has(k(d.x,d.y)));if(!ReachabilityService.playerTerrainPassable(far.x,far.y,{unlock:true}))continue;
-   for(const key of ReachabilityService.playerSearch(far,{unlock:true,openBoss:true}).cells)cells.add(key);grew=true}}
+   for(const key of ReachabilityService.playerSearch(far,{unlock:true,openBoss:true,revealHidden:true}).cells)cells.add(key);grew=true}}
  return cells;
 }
 function branchEntrance({required=true}={}){
  if(!state||state.branchContext105)return false;state.branchPortals105=state.branchPortals105||[];
  const id={2:'canal',3:'granary',7:'stockade',9:'palace',11:'thorn',12:'dojo',14:'mirror',16:'citadel'}[state.floor];if(!id||state.artifactDungeon46||state.shopIntermission?.active)return false;if(state.branchPortals105.some(p=>p.id===id)){branchEntrancePending(id,false);return true;}
- const cells=ReachabilityService.playerSearch(state.player,{unlock:true,openBoss:true}).cells,candidates=[],waterCells=[];
+ // 가시숲's gate may stand behind a hidden wall (floor 11's sealed spice cove): the forest is a secret to be found
+ const cells=ReachabilityService.playerSearch(state.player,{unlock:true,openBoss:true,revealHidden:id==='thorn'}).cells,candidates=[],waterCells=[];
  if(id==='thorn')thornRaftReach(cells);
 if(id==='canal')for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(terrainBaseTile58(x,y)===TT.WATER)waterCells.push({x,y});
  for(const key of cells){const[x,y]=key.split(',').map(Number);if((!terrainSurface58(state.map[y][x])||[TT.WATER,TT.VOID,TT.LAVA,TT.MERCURY].includes(state.map[y][x]))||OccupancyService.isOccupied(x,y)||state.items.some(i=>i.x===x&&i.y===y)||Math.max(Math.abs(x-state.stairs.x),Math.abs(y-state.stairs.y))<4)continue;
