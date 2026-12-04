@@ -110,14 +110,14 @@ function thornRecenter(force=false){
  return true;
 }
 // ---- thorn bushes: cutting one costs blood; a red one also stabs whoever stands beside it
-function thornBushCut(x,y,act){
+function thornBushCut(x,y,act,cost=1){
  const T=state.branchTerrain105.thorn105,key=k(x,y),kind=T.bushes[key]||'green',hits=T.bushHits||(T.bushHits={}),need=kind==='red'?3:2,dmg=kind==='red'?5:3;
  hits[key]=(hits[key]||0)+1;alertNearby(x,y,7);burst(x,y,kind==='red'?'#d0304a':'#8ab36b',10,.7);
  const d=damageEntity(state.player,dmg);if(d>0)floatText(state.player.x,state.player.y,'-'+d,'#d86a7a',13);applyHostileStatus('bleed',kind==='red'?4:3,1,{});
  if(hits[key]>=need){setTerrainTile58(state.map,x,y,TT.FLOOR);delete T.bushes[key];delete hits[key];addLog(`${kind==='red'?'붉은 ':''}가시덤불을 베어 통로를 냈다. 가시에 긁혀 피가 흐른다.`)}
  else addLog(`가시덤불을 쳤다. 가시가 손을 긁었다. (${hits[key]}/${need})`);
  if(state.player.hp<=0)die('가시덤불');
- commitPlayerAction57(act,1);return true}
+ commitPlayerAction57(act,cost);return true}
 function thornSpikeHazard(){
  if(state?.branchContext105?.id!=='thorn'||state.dead)return;const ter=state.branchTerrain105;if(!ter?.thorn105)return;
  const up=(x,y)=>{const sf=ter.surfaces[k(x,y)];if(sf==='thornSpike'||sf==='hallSpike')return thornSpikePhase(x,y)===2;const o=thornBigSpikeOrigin(x,y);return !!o&&thornSpikePhase(o.x,o.y)===2},big=(x,y)=>!!thornBigSpikeOrigin(x,y),p=state.player;

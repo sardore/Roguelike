@@ -145,7 +145,6 @@ const V59={lastMode:null, doorLog:[], modeLog:[]};
 
 
 
-  const BREAK61=new Set([TT.TABLE,TT.SCREEN,TT.HEDGE,TT.BAMBOO,TT.FAKE_DOOR,TT.SECRET_DOOR,TT.LOCKED_GATE,TT.PEACH_TREE,TT.HIDDEN_BRIDGE,TT.HIDDEN_WALL]);
 
   createFeelingElement();
 createTacticalBelt();
