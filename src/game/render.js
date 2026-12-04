@@ -1809,6 +1809,7 @@ function drawDecorSprite(e,fogHandled58=false){
     if(e.kind==='keeperBridge54'){X.save();X.globalAlpha*=alpha;drawKeeperBridge(X,dx,dy,e);X.restore();return}
     if(e.kind==='brazier'){const lit=!terrainUnlit105(e.x,e.y);if(vis&&lit)terrainAnimationSeen=performance.now();X.save();X.globalAlpha*=alpha;drawSharedProp(X,TT.BRAZIER,dx,dy,e.region??regionIndex(),0,vis?(FX.frameNow||performance.now())+e.x*173+e.y*319:0,lit);X.restore();return}
     if(e.kind==='thornEdge105'){X.save();X.globalAlpha*=alpha;drawThornEdgeDecor(e,dx,dy);X.restore();return}
+    if(e.kind==='thornTree105'||e.kind==='thornBush105'){X.save();X.globalAlpha*=alpha;X.imageSmoothingEnabled=false;if(e.kind==='thornTree105')drawThornTree(e.tree);else drawThornBush(e.x,e.y,e.bush);X.restore();return}
     const c=hiDecor(e.kind,e.region??regionIndex(),e.flip,!terrainUnlit105(e.x,e.y));drawHi(c,dx,dy,32,32,alpha,false);
   }
 // Visible autowalk state, while retaining verified stop-on-danger behavior.

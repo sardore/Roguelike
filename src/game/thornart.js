@@ -471,6 +471,10 @@ function drawThornCell(t,px,py,x,y,foreground=null){
  return true;
 }
 // ---- the foreground pass: trees, bushes and standing pieces, sorted by their base point, drawn after the ground like 산채 2층 pines
+// one forest tree ({x,y: trunk foot in cells, t: theme, c: size class, v: variant, s: scale, f: flipped}) and one bramble bush on cell x,y:
+// drawn the same inside 가시숲 and where the forest has crept onto a main floor (floor 11's gate room)
+function drawThornTree(t){const dim=THORN_TREE_DIM[t.c],sc=t.s||1,w=Math.round(dim[0]*TILE*sc*THORN_SPRITE_PAD[0]),h=Math.round(dim[1]*TILE*sc*THORN_SPRITE_PAD[1]);X.save();X.translate(Math.round(t.x*TILE),Math.round(t.y*TILE));if(t.f)X.scale(-1,1);X.drawImage(thornTreeSprite(t.t,t.c,t.v),-Math.round(w/2),-h,w,h);X.restore()}
+function drawThornBush(x,y,kind){X.drawImage(thornBushSprite(kind,Math.floor(hash2(x,y,515)*4)),x*TILE+TILE/2-36,y*TILE+Math.round(TILE*.93)-46)}
 function drawThornForest(b){
  const T=state.branchTerrain105?.thorn105;if(!T||state.branchContext105?.id!=='thorn')return;
  const items=[],y0=b.y0-1,y1=b.y1+7,x0=b.x0-3,x1=b.x1+3,forest=T.forest;
@@ -482,8 +486,8 @@ function drawThornForest(b){
  X.save();X.imageSmoothingEnabled=false;
  for(const it of items){
   X.globalAlpha=it.vis?1:.42;
-  if(it.t){const t=it.t,dim=THORN_TREE_DIM[t.c],sc=t.s||1,w=Math.round(dim[0]*TILE*sc*THORN_SPRITE_PAD[0]),h=Math.round(dim[1]*TILE*sc*THORN_SPRITE_PAD[1]);X.save();X.translate(Math.round(t.x*TILE),Math.round(t.y*TILE));if(t.f)X.scale(-1,1);X.drawImage(thornTreeSprite(t.t,t.c,t.v),-Math.round(w/2),-h,w,h);X.restore()}
-  else if(it.bush){const{x,y,kind}=it.bush;X.drawImage(thornBushSprite(kind,Math.floor(hash2(x,y,515)*4)),x*TILE+TILE/2-36,y*TILE+Math.round(TILE*.93)-46)}
+  if(it.t)drawThornTree(it.t);
+  else if(it.bush)drawThornBush(it.bush.x,it.bush.y,it.bush.kind);
   else{const{x,y,kind,pot}=it.prop;X.drawImage(thornPropSprite(kind),x*TILE-1,y*TILE-1);
    // the fire and the steam are the ordinary hearth-pot's own: lit unless put out, and the water is gone once brewed
    if(pot&&it.vis&&!terrainUnlit105(x,y)){const now=(FX.frameNow||performance.now())+x*173+y*319;terrainAnimationSeen=performance.now();drawHearthFlame(X,x*TILE,y*TILE,now,true);if(!pot.used)drawPotSteam(X,x*TILE,y*TILE,now)}}

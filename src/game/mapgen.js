@@ -835,12 +835,13 @@ const HIDDEN_ROUTE_STATE={revision:3,hiddenSeq:0,lastFloor:0};
     });
 
     const hx=Math.floor(COLS*.48),hc=[];for(let y=center[hx]-4;y<=center[hx]+4;y++)hc.push({x:hx,y});registerHidden(hc,TT.HIDDEN_BRIDGE,TT.PAPER_BRIDGE,'향수 아래 잠긴 돌다리',TT.WATER);
-    const cove=addBoxRoom(m,COLS-14,ROWS-12,11,9);setTerrainTile58(m,cove.cx,cove.cy,TT.VAULT);registerHidden([{x:COLS-14,y:cove.cy}],TT.HIDDEN_WALL,TT.FLOOR,'향료상인의 숨은 보물굴',TT.WALL);
+    // the spice merchant's sealed cove: 가시숲 has broken its hidden wall open and the forest's gate now stands inside it, beside the treasure
+    const cove=addBoxRoom(m,COLS-14,ROWS-12,11,9);setTerrainTile58(m,cove.cx,cove.cy,TT.VAULT);setTerrainTile58(m,COLS-14,cove.cy,TT.FLOOR);
     for(let y=cove.y+1;y<cove.y+cove.h-1;y++)for(const x of [cove.x+2,cove.x+cove.w-3])if(m[y][x]===TT.FLOOR&&y%2===0)setTerrainTile58(m,x,y,TT.SCREEN);
     for(let x=cove.x+2;x<cove.x+cove.w-2;x+=3)if(m[cove.y+2][x]===TT.FLOOR)setTerrainTile58(m,x,cove.y+2,TT.JAR);
 
-    state.featureRooms=[{name:'남안 시작섬',x:start.x,y:start.y,w:start.w,h:start.h},{name:'상류 도착섬',x:exit.x,y:exit.y,w:exit.w,h:exit.h},{name:'향료상인의 숨은 보물굴',x:cove.x,y:cove.y,w:cove.w,h:cove.h},{name:'중류 향섬',x:landmarks[1].x,y:landmarks[1].y,w:landmarks[1].w,h:landmarks[1].h}];
-    state.layoutName='향수강 · 협곡 수로 / 뗏목 필수 도하 / 벽협 보물섬 / 숨은 향료굴';setEnds({x:start.cx,y:start.cy},{x:exit.cx,y:exit.cy});
+    state.featureRooms=[{name:'남안 시작섬',x:start.x,y:start.y,w:start.w,h:start.h},{name:'상류 도착섬',x:exit.x,y:exit.y,w:exit.w,h:exit.h},{name:'가시숲에 먹힌 향료상인의 보물굴',x:cove.x,y:cove.y,w:cove.w,h:cove.h},{name:'중류 향섬',x:landmarks[1].x,y:landmarks[1].y,w:landmarks[1].w,h:landmarks[1].h}];
+    state.layoutName='향수강 · 협곡 수로 / 뗏목 필수 도하 / 벽협 보물섬 / 가시숲에 먹힌 향료굴';setEnds({x:start.cx,y:start.cy},{x:exit.cx,y:exit.cy});
   }
   /* ---------- 13F: irregular room maze with real doors, fake doors, loops, secret refuge ---------- */
   function buildFloor13RoomMaze(m){
