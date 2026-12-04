@@ -74,7 +74,7 @@ function itemSummary(item){if(item?.type==='ammo'){const d=ammoDef(item.ammoKind
 function enchantColor(item){const element=item?.elementBrand74||item?.elementGuard74;return element?ELEMENT_FX_COLORS105[element]||null:null}
 // The picture of an enchanted item shines in the colour of its enchantment.
 function glowIcon(img,item){if(!img)return;const glow=enchantColor(item);img.style.filter=glow?`drop-shadow(0 0 6px ${glow}) drop-shadow(0 0 2px ${glow})`:''}
-function describeItemWithBrands(item){const s=describeIdentifiedItem(item);if(item?.type==='weapon'&&item.elementBrand74)return `${s} · ${E74[item.elementBrand74].name} 무기각인${item.elementBrand74==='holy'?' · 성광 추가피해 +3':''}`;if(item?.type==='armor'&&item.elementGuard74)return `${s} · ${E74[item.elementGuard74].name} 방어각인 · 저항 Ⅰ${item.elementGuard74==='holy'?' · 언데드 피해 -15%':''}`;return s}
+function describeItemWithBrands(item){const s=describeIdentifiedItem(item);if(item?.type==='weapon'&&item.elementBrand74)return `${s} · ${E74[item.elementBrand74].name} 무기각인${item.elementBrand74==='holy'?' · 성광 추가피해 +3':''}`;if(item?.type==='armor'&&item.elementGuard74)return `${s} · ${E74[item.elementGuard74].name} 방어각인 · 저항 Ⅰ${item.elementGuard74==='holy'?' · 망자 피해 -15%':''}`;return s}
 function describeIdentifiedItem(item){if(item?.type==='potion'&&!isPotionKnownByPlayer(item))return `${POTION_META[item.potionKind]?.family||'미확인 약성'} · ${item.origin56?.label||'출처 불명'}`;if(item?.type==='talisman'&&!knownTalisman56(item))return '미확인 부적 · 술법 불명';if(item?.type==='talisman')return item.ability||item.desc||'';return describeItemStats(item)}
 function describeItemStats(item){return displayText53(stats53(item).join(' · '))}
 function consumeOne(idx){return consumeItemQuantity(state?.player?.inventory?.[idx])}
@@ -963,7 +963,7 @@ function rewardRooms(){for(const fr of state?.featureRooms||[]){if(fr.name==='�
   }
   const TALISMANS=[
     {name:'감정부적',type:'talisman',talismanKind:'identify',seal:'鑑',tier:1,rarity:'common',stackMax:3,minFloor:1,weight74:.95,ability:'미감정 아이템 1개 완전 감정',desc:'미감정 물건 하나를 직접 골라 정체와 숨은 성질까지 밝혀낸다.'},
-    {name:'성부',type:'talisman',talismanKind:'holy',seal:'聖',tier:2,rarity:'rare',stackMax:3,minFloor:2,weight74:.42,ability:'저주 1개 정화 / 저주가 없으면 성광',desc:'탁한 기운을 끊어 장비의 저주를 지운다. 정화할 저주가 없으면 주변의 원혼과 언데드를 태우고 몸의 해로운 기운 하나를 씻는다.'},
+    {name:'성부',type:'talisman',talismanKind:'holy',seal:'聖',tier:2,rarity:'rare',stackMax:3,minFloor:2,weight74:.42,ability:'저주 1개 정화 / 저주가 없으면 성광',desc:'탁한 기운을 끊어 장비의 저주를 지운다. 정화할 저주가 없으면 주변의 영체와 망자를 태우고 몸의 해로운 기운 하나를 씻는다.'},
     {name:'화염부적',type:'talisman',talismanKind:'elem_fire',element74:'fire',seal:'火',tier:1,rarity:'common',stackMax:3,minFloor:1,weight74:1.35,ability:'주변 화염 폭주 · 역류 위험',desc:'제어하지 않고 펼치면 불길이 주변으로 터진다. 화염 저항이 없으면 독자도 열기를 뒤집어쓴다.'},
     {name:'수류부적',type:'talisman',talismanKind:'elem_water',element74:'water',seal:'水',tier:1,rarity:'common',stackMax:3,minFloor:1,weight74:1.30,ability:'주변 수압 방출 · 역류 위험',desc:'거친 물기운이 사방으로 터져 적을 밀고 불길을 끈다. 수류 저항이 없으면 독자도 균형을 잃는다.'},
     {name:'대지부적',type:'talisman',talismanKind:'elem_earth',element74:'earth',seal:'土',tier:2,rarity:'common',stackMax:3,minFloor:2,weight74:1.20,ability:'낙석·암벽 폭주 · 역류 위험',desc:'대지가 솟아 주변을 바위로 가른다. 대지 저항이 없으면 충격과 낙석을 그대로 받는다.'},
@@ -1153,12 +1153,12 @@ const INVENTORY_RENDER={core:{id:'ux45-core',fn:renderInventoryCore},pre:[{id:'r
   {a:'holy',b:'elem_grass',kind:'f_holy_grass',name:'성목부적',seal:'生',mode:'instant',effect:'holy_elem_grass991',ability:'성광 정화 + 목령 가호',desc:'살아 있는 기운에 성광을 섞어 탁기를 밀어내고 독분의 역류를 막는다.'},
   {a:'holy',b:'elem_earth',kind:'f_holy_earth',name:'성토부적',seal:'震',mode:'instant',effect:'holy_elem_earth991',ability:'성광 정화 + 대지 가호',desc:'성광을 대지에 내려앉혀 사기를 누르고 충격의 역류를 막는다.'},
   {a:'holy',b:'identify',kind:'f_holy_identify',name:'성감부적',seal:'明',mode:'instant',effect:'holy_identify991',ability:'모든 미감정 장비 감정 + 저주 드러냄',desc:'성광으로 장비의 숨은 결을 드러내 저주까지 함께 판별한다.'},
-  {a:'holy',b:'upgrade',kind:'f_holy_upgrade',name:'성강부적',seal:'鍊',element:'holy',mode:'gear',ability:'무기 성광 추가피해 +3 / 방어구 언데드 피해 15% 감소 · 성광 저항 Ⅰ',desc:'성광을 장비에 각인한다. 무기는 타격마다 성광 피해를 조금 더하고, 방어구는 언데드에게 받는 직접 피해를 소폭 줄인다.'},
-  {a:'holy',b:'blast',kind:'f_holy_blast',name:'성폭부적',seal:'光',mode:'instant',effect:'holy_blast991',ability:'반경 3칸 강화 성광폭발 40~56 · 원혼/언데드 특효',desc:'성광을 폭발시켜 가까운 사악한 존재를 강하게 태운다.'},
+  {a:'holy',b:'upgrade',kind:'f_holy_upgrade',name:'성강부적',seal:'鍊',element:'holy',mode:'gear',ability:'무기 성광 추가피해 +3 / 방어구 망자 피해 15% 감소 · 성광 저항 Ⅰ',desc:'성광을 장비에 각인한다. 무기는 타격마다 성광 피해를 조금 더하고, 방어구는 망자에게 받는 직접 피해를 소폭 줄인다.'},
+  {a:'holy',b:'blast',kind:'f_holy_blast',name:'성폭부적',seal:'光',mode:'instant',effect:'holy_blast991',ability:'반경 3칸 강화 성광폭발 40~56 · 영체·망자 특효',desc:'성광을 폭발시켜 가까운 사악한 존재를 강하게 태운다.'},
   {a:'holy',b:'mapping',kind:'f_holy_mapping',name:'성안부적',seal:'眼',mode:'instant',effect:'holy_mapping991',ability:'전체 지도 + 숨은 문 + 해로운 상태 정화',desc:'성광이 벽과 몸의 탁한 결을 함께 훑는다.'},
   {a:'holy',b:'ward',kind:'f_holy_ward',name:'성호부적',seal:'護',mode:'instant',effect:'holy_ward991',ward:{"turns":18,"fortify":8,"regen":4},ability:"전체 정화·보호막 18턴·추가 DEF +3 8턴 + 성광 격퇴·재생",desc:"성광으로 몸을 정화하고 주변 사기를 태우며 4턴 재생한다."},
   {a:'holy',b:'blink',kind:'f_holy_blink',name:'성축부적',seal:'縮',mode:'instant',effect:'holy_blink991',ability:'바라보는 방향 안전 점멸 + 정화',desc:'성광이 안전한 발판을 짚어 몸을 앞으로 접어 옮긴다.'},
-  {a:'holy',b:'bind',kind:'f_holy_bind',name:'성봉부적',seal:'封',mode:'instant',effect:'holy_bind991',ability:'5×5 봉인진 8턴 · 원혼/언데드 강구속 · 진 안 악한 적에게 매 턴 성광 피해',desc:'종이 사슬에 성광을 흘려 가까운 사기를 강하게 붙잡고 봉인진에 가둔다. 진 안의 악한 적은 매 턴 성광에 타들어 간다.'},
+  {a:'holy',b:'bind',kind:'f_holy_bind',name:'성봉부적',seal:'封',mode:'instant',effect:'holy_bind991',ability:'5×5 봉인진 8턴 · 영체·망자 강구속 · 진 안 악한 적에게 매 턴 성광 피해',desc:'종이 사슬에 성광을 흘려 가까운 사기를 강하게 붙잡고 봉인진에 가둔다. 진 안의 악한 적은 매 턴 성광에 타들어 간다.'},
   ];
   const RECIPE=new Map(FUSION_RECIPES.map(r=>[key74(r.a,r.b),r]));
   const esc74=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
