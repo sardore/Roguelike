@@ -37,7 +37,7 @@ jobs:
         run: node tests/roar-echo.mjs
       - name: A touch tablet with a wide screen gets the direction pad (a mouse PC does not)
         run: node tests/tablet-pad.mjs
-      - name: The holy fire talisman burns away one gear curse, as its text says
+      - name: The holy fire and guard-blink talismans wash away one gear curse, as their text says
         run: node tests/holy-fire-purify.mjs
       - name: The merchant's sale list scrolls inside its frame
         run: node tests/shop-scroll.mjs

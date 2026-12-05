@@ -1,4 +1,4 @@
-// Run after npm run build:qa. 성화부적(성부 + 화염 합성)은 설명대로 저주를 태운다: 저주받은 장비가 있으면 착용 중인 것부터 하나의 저주를 지운다.
+// Run after npm run build:qa. 성화부적(성부 + 화염 합성)과 호축부적(보호 + 이동 합성)은 저주받은 장비가 있으면 착용 중인 것부터 하나의 저주를 지운다.
 // 저주받은 장비가 없으면 그냥 성광 정화와 화염 가호만 준다.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -24,6 +24,11 @@ try {
     r.used = use(); r.cursedAfter = !!p.armor.curse991; r.purified = !!p.armor.cursePurified991;
     // nothing cursed: it is still used, as a cleanse and a fire ward
     r.usedClean = use(); r.ward = S.elementWard74?.element || null;
+    // the guard-blink talisman: aimed at a safe cell, it blinks there and washes one gear curse away too
+    hf.curse(p.armor, { hostile: true, actor: p }); r.gbCursedBefore = !!p.armor.curse991;
+    { const A = globalThis.__MANRU_TALISMAN74_ACTIONS__, t = { ...A.fusionItem('f_guardblink'), count: 1, identified: true }; p.inventory.push(t); hf.use(p.inventory.indexOf(t)); r.gbTargeting = A.target();
+      const ox = p.x, oy = p.y; for (let d = 1; d <= 4 && p.inventory.includes(t); d++) for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { if (!p.inventory.includes(t)) break; if (!A.target()) { hf.use(p.inventory.indexOf(t)) } A.castTarget(ox + dx * d, oy + dy * d) }
+      r.gbUsed = !p.inventory.includes(t); r.gbMoved = p.x !== ox || p.y !== oy; r.gbCursedAfter = !!p.armor.curse991 }
     return r;
   });
   assert.equal(out.cursedBefore, true, '시험용 저주가 걸리지 않음 ' + JSON.stringify(out));
@@ -32,6 +37,9 @@ try {
   assert.equal(out.purified, true, '정화 표시가 없음');
   assert.equal(out.usedClean, true, '저주가 없을 때 성화부적이 쓰이지 않음');
   assert.equal(out.ward, 'fire', '화염 가호가 없음');
+  assert.equal(out.gbCursedBefore, true, '호축부적 시험용 저주가 걸리지 않음');
+  assert.equal(out.gbUsed && out.gbMoved, true, '호축부적으로 점멸하지 못함 ' + JSON.stringify(out));
+  assert.equal(out.gbCursedAfter, false, '호축부적을 썼는데 저주가 남음 ' + JSON.stringify(out));
   console.log('ok holy-fire-purify');
   await s.close();
 } finally { await browser.close(); }
