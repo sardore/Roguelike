@@ -247,19 +247,20 @@ function thornFungusThrow(item,tx,ty){
  for(const status of kinds)spawnJarGasField57(tx,ty,{status,duration:10,maxRadius:3,burstRadius:2,source:p});
  burst(tx,ty,THORN_POTION_FX.fungus.col,22,1);identifyItem(item,'사용 효과 관찰');const say={poison:'독',blind:'실명',drunk:'환각'};addLog(`${item.name}: 떨어진 자리에서 ${kinds.map(s=>say[s]).join('·')} 가스가 피어올랐다.`)}
 // a mark vial splashed on the thrower's own cell: it heals and leaves a buff of its own colour, and it coats a worn thorn mark of another colour
-const THORN_SELF_SPLASH=Object.freeze({
- blood:{heal:.3,st:{markCrit:8,haste:8},say:'치명 +22%·공격 +1 8턴'},
- fungus:{heal:.25,st:{regen:10,poisonResist57:10},clear:['poison','illness'],say:'재생 10턴·독 저항 10턴·중독과 중병 해제'},
- web:{heal:.25,st:{evade:8,swift:6},say:'회피 +3 8턴·신속 6턴'},
- thorn:{heal:.25,st:{fortify:8,ward:8},say:'강골(방어 +3)·가호(방어 +2) 8턴'},
- rot:{heal:.4,cleanse:true,say:'해로운 상태 모두 해제'}});
+const THORN_VIAL_HEAL_TURNS=5;
+const THORN_SELF_SPLASH=Object.freeze({ // heal: [share of max health, least amount], as much as the small (.32, 10) and medium (.6, 18) healing draughts, given back over five turns
+ blood:{heal:[.6,18],say:'중회복 비약만큼 회복'},
+ fungus:{heal:[.32,10],st:{regen:10,poisonResist57:10},clear:['poison','illness'],say:'재생 10턴·독 저항 10턴·중독과 중병 해제'},
+ web:{heal:[.32,10],st:{webHaste105:6},say:'이동 속도 2배 6턴'},
+ thorn:{heal:[.32,10],st:{thornResist105:5},say:'모든 원소 저항 +3 5턴'},
+ rot:{heal:[.32,10],cleanse:true,say:'해로운 상태 모두 해제'}});
 function thornVialSelfSplash(item,theme){
  const p=state.player,fx=THORN_SELF_SPLASH[theme],col=THORN_POTION_FX[theme].col;if(!fx){toast('이 진액은 자기 자리에 뿌릴 수 없다. 던질 곳을 고르시오.');return}
- const healed=recoverCombatHealth(p,Math.max(1,Math.round(p.maxHp*fx.heal)));
+ const total=Math.max(fx.heal[1],Math.round(p.maxHp*fx.heal[0])),cur=state.vialHeal105;state.vialHeal105={left:(cur?.turns>0?cur.left:0)+total,turns:THORN_VIAL_HEAL_TURNS}; // healed slowly over the next turns, not at once
  for(const[st,turns]of Object.entries(fx.st||{}))state.status[st]=Math.max(state.status[st]||0,turns+1);
  for(const st of fx.clear||[])state.status[st]=0;if(fx.cleanse)cleanseStatuses(state.status);
- burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,'+'+(Number(healed)||0),col,12);identifyItem(item,'자기 자리에 뿌려 확인');
- addLog(`${item.name}을 몸에 뿌렸다. 체력 ${Math.round(fx.heal*100)}% 회복 · ${fx.say}.`);
+ burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,'회복 중',col,12);identifyItem(item,'자기 자리에 뿌려 확인');
+ addLog(`${item.name}을 몸에 뿌렸다. ${fx.say}.`);
  const def=RELICS.find(r=>r.thornTheme105===theme);
  /* only a thorn mark of another colour is coated; never overwrite a relic that is not a thorn mark */
  if(def&&p.relic?.thornTheme105&&p.relic.thornTheme105!==theme){p.relic={...clone(def),count:1,identified:true};thornRun().theme=theme;thornRun().n=0;floatText(p.x,p.y,def.name,col,12);addLog(`표식에도 스며들어 ${def.name}으로 바뀌었다. 가시숲 2층의 숲이 새 기운에 끌린다.`);globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(p.relic)}}

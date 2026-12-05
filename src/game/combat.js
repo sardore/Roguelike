@@ -289,6 +289,7 @@ function statusSummary(){
   if(s.stealth>0)out.push(`은신 ${s.stealth}`);
   if(s.regen>0)out.push(`재생 ${s.regen}`);
   if(s.swift>0)out.push(`경신 ${s.swift}`);
+  if(state.vialHeal105?.turns>0)out.push(`진액 회복 ${state.vialHeal105.turns}`);if(s.webHaste105>0)out.push(`거미발 ${s.webHaste105}`);if(s.thornResist105>0)out.push(`가시막 ${s.thornResist105}`);
   if(s.fortify>0)out.push(`강골 ${s.fortify}`);
   if(s.willBoost>0)out.push(`청심 ${s.willBoost}`);
   if(s.foodHaste57>0)out.push(`전력식 ${s.foodHaste57}`);
@@ -334,6 +335,7 @@ function applyStatusTick(){
     if(dmg>0){floatText(state.player.x,state.player.y,`출혈 -${dmg}`,'#e48989',12);addLog(`상처가 벌어져 출혈이 심해진다. -${dmg} HP`);}
     if(state.player.hp<=0){die('출혈');return}
   }
+  {const v=state.vialHeal105;if(v?.turns>0&&state.player.hp>0){const n=Math.ceil(v.left/v.turns);recoverCombatHealth(state.player,n);v.left-=n;v.turns--;if(v.turns<=0)state.vialHeal105=null}} // a forest vial splashed on oneself heals over a few turns
   if(state.makgeolliRecoveryTurns57>0&&state.turn>(state.drunkBornTurn57??-1)&&state.player.hp>0){
     const brew=(globalThis.MANRU_POTIONS||[]).find(v=>v.potionKind==='makgeolli'),minimum=Math.max(0,Math.floor(brew?.regenMin57||2)),percent=Math.max(0,Number(brew?.regenPercent57)||.09),before=state.player.hp;
     if(before>=state.player.maxHp)state.makgeolliHealHundredths57=0;
@@ -348,7 +350,7 @@ function applyStatusTick(){
   }
   if(state.dead)return;
   tickMonsterCombatStatuses();
-  for(const q of ['foodHaste57','warm57','fireResist57','fireCoat57','poisonResist57','vitality57','freeStamina57'])if(state.status[q]>0)state.status[q]--;
+  for(const q of ['webHaste105','thornResist105','foodHaste57','warm57','fireResist57','fireCoat57','poisonResist57','vitality57','freeStamina57'])if(state.status[q]>0)state.status[q]--;
   if(state.status.vitality57<=0&&state.player.foodVital57>0){const n=state.player.foodVital57;state.player.foodVital57=0;state.player.temporaryMaxHpBonus=Math.max(0,(state.player.temporaryMaxHpBonus||0)-n);recomputeMaxHp(state.player);addLog('보신 전골의 기운이 가셨다. 최대 HP가 돌아왔다.')}
 
 }
