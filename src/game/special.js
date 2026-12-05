@@ -1524,6 +1524,8 @@ const SHOP_RULES58=Object.freeze([
 function shopEligible58(item,afterFloor,theme){
  const rule=SHOP_RULES58[theme];if(!rule||afterFloor!==(theme+1)*5||!item)return false;
  if(!['weapon','armor','cloak','relic','trinket','potion','talisman','food'].includes(item.type))return false;
+ // what belongs to one branch is found there only: 가시숲's marks, its vials and the great mantis's cloak are never on a shop's floor
+ if(item.thornTheme105||item.thornPotion105||item.thornCloak105||item.branchExclusive105)return false;
  if(item.jarOnly57||item.artifactWeapon46||item.legendaryWeapon47||item.artifactId46||item.storyId||item.storyItem||item.debug||item.debugOnly||item.keyId||item.foodKind==='coin_candy'||item.cookingOnly57)return false;
  if(item.fusion74&&!(globalThis.__MANRU_TALISMAN74_ACTIONS__?.shopCandidates?.()||[]).some(i=>i.talismanKind===item.talismanKind))return false;
  if(!['common','rare','relic','sealed'].includes(item.rarity)||/(?:열쇠|디버그)/.test(item.name||''))return false;
