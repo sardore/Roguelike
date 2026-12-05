@@ -19,11 +19,11 @@ const THORN_FOES1=Object.freeze({
  1:{'독가스 덩굴':5,'모기':4,'독꽃':2,'쐐기벌레':2,'벌레덤불':1},
  4:{'모기':5,'독거미':3,'쐐기벌레':3,'벌레덤불':2,'독가스 덩굴':1}});
 const THORN_FOES2=Object.freeze({
- 0:{'쐐기벌레':5,'벌레덤불':4,'철갑충':3,'독거미':3,'푸른가시뱀':3,'독꽃':3,'말벌나무':1,'매미 허물':.4},
+ 0:{'쐐기벌레':5,'벌레덤불':4,'철갑충':3,'독거미':3,'푸른가시뱀':3,'독꽃':3,'말벌나무':1,'매미 허물':.7},
  1:{'알벌레':5,'병갑충':4,'모기':4,'독가스 덩굴':4,'독개미굴':3,'검은 뱀':3,'개미굴':2,'벌레덤불':1},
  2:{'환각 포자초':5,'실명 안개초':4,'독가스 덩굴':4,'독꽃':4,'알벌레':3,'독개미굴':2,'말벌나무':1},
- 3:{'독거미':5,'거대 거미':4,'분홍거미':3,'가루나방':4,'매미 허물':1,'말벌나무':2,'알벌레':1},
- 4:{'모기':5,'불개미굴':4,'병갑충':3,'철갑충':3,'검은 뱀':3,'쐐기벌레':2,'매미 허물':.7,'말벌나무':2}});
+ 3:{'독거미':5,'거대 거미':4,'분홍거미':3,'가루나방':4,'매미 허물':2,'말벌나무':2,'알벌레':1},
+ 4:{'모기':5,'불개미굴':4,'병갑충':3,'철갑충':3,'검은 뱀':3,'쐐기벌레':2,'매미 허물':1.4,'말벌나무':2}});
 const thornPickFoe=(table,r)=>{const e=Object.entries(table),tot=e.reduce((a,[,w])=>a+w,0);let x=r*tot;for(const[n,w]of e){if((x-=w)<0)return n}return e[e.length-1][0]};
 // floor 3: spider country in the lower stretch, ants and centipedes in the burrow above; the earth-fist beasts are rare
 const THORN_ROSTER3_SPIDER=Object.freeze([['독거미',4],['거대 거미',3],['분홍거미',3],['어미거미',1],['가루나방',3],['독꽃',2],['모기',3],['철갑충',2]]);
@@ -452,7 +452,7 @@ function buildThornwood(level){
  if(L2){const done=[];for(const o of openings){if(done.some(q=>Math.abs(q.x-o.x)+Math.abs(q.y-o.y)<5))continue;done.push(o);const t=nearestFloor(o,2);if(t)trail(o,t,{amp:2,k:1,r:1})}
   for(let y=fz.y0;y<=fz.y1;y++)for(let x=fz.x0;x<=fz.x1;x++)if(m[y][x]===TT.FLOOR)floor.add(k(x,y))}
  const buildCabin=(cx,cy)=>{
-  const w=9,h=6,x0=cx-4,y0=cy-3;if(!freeBox(x0,y0,w,h,2))return false;
+  const w=9,h=6,x0=cx-4,y0=cy-3;if(!freeBox(x0,y0,w,h,L2?1:2))return false;
   const target=nearestFloor({x:cx,y:cy});if(!target)return false;const frontSouth=target.y>=cy;
   for(let yy=y0;yy<y0+h;yy++)for(let xx=x0;xx<x0+w;xx++){const edge=xx===x0||yy===y0||xx===x0+w-1||yy===y0+h-1;put(xx,yy,edge?TT.WALL:TT.FLOOR,edge?'rotWall':'rotPlank');reserved.add(k(xx,yy));if(!edge)floor.add(k(xx,yy))}
   const doorY=frontSouth?y0+h-1:y0,out=frontSouth?1:-1,doorX=cx;put(doorX,doorY,TT.DOOR,'rotPlank');
@@ -533,7 +533,8 @@ function buildThornwood(level){
   for(const[,fn,p]of plan){if(LAIR||rnd()>=p)continue;for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(nearStream(x,y))continue;if(fn(x,y))break}}
   for(let n=LAIR?0:ri(0,2);n>0;n--)for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(!nearStream(x,y)&&buildShapedCabin(x,y))break}}
  // cabins and clearings sit in the walls between corridors, each tied to the maze by a short winding side trail
- if(L2){for(let t=0;t<2500&&(T.cabins.length<45||T.clearings.length<9);t++){const x=ri(10,W-11),y=ri(10,H-11),r=rnd();if(r<.6&&T.cabins.length<45)buildCabin(x,y);else if(r<.78&&T.clearings.length<9)buildClearing(x,y)}}
+ // the caps count only what this build adds: cabins and clearings kept from the floor's seen part (a rebuilt floor) do not use them up
+ if(L2){const c0=T.cabins.length,l0=T.clearings.length,cab=()=>T.cabins.length-c0<45,cl=()=>T.clearings.length-l0<9;for(let t=0;t<2500&&(cab()||cl());t++){const x=ri(10,W-11),y=ri(10,H-11),r=rnd();if(r<.6&&cab())buildCabin(x,y);else if(r<.78&&cl())buildClearing(x,y)}}
  else if(!LAIR)for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){const x=gx(i)+CS/2+ri(-1,1),y=gy(j)+CS/2+ri(-1,1);if(nearStream(x,y))continue;const r=rnd();if(r<.16)buildCabin(x,y);else if(r<.5)buildClearing(x,y)}
  for(let tries=0;tries<60&&T.cabins.length<4&&!L2&&!LAIR;tries++){const i=ri(0,cols-2),j=ri(0,rows-2),x=gx(i)+CS/2,y=gy(j)+CS/2;if(!nearStream(x,y))buildCabin(x,y)}
  // loops between neighbouring clearings
