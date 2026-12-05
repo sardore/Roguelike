@@ -275,7 +275,7 @@ const RunLifecycle={
   },
   terminate(next){
     if(!state||!['death','victory'].includes(next)||runState57()!=='playing')return false;
-    if(next==='victory'&&state.player.hp<=0){die('동시 효과');return false}
+    if(next==='victory'&&state.player.hp<=0){die('동시 효과');if(state.dead||state.player.hp<=0)return false} // a worn thorn mark can take that death, and then the win stands
     state.runState57=next;state.dead=next==='death';state.victory=next==='victory';RuntimeState.lifecycle.phase=next==='death'?'dead':'terminal';RuntimeState.lifecycle.generation++;
     runEndEffects(next);
     if(next==='victory')PlayStats.recordDeath(PlayStats.END_CAUSE);
