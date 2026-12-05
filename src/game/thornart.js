@@ -496,6 +496,25 @@ function drawThornForest(b){
 // ---- the forest's own vials: the ordinary potion bottle (same neck, body and gloss), but the liquid inside is murky and carries a pattern of its own
 const THORN_BOTTLES=new Map();
 function thornMurk(hex,amount){if(hex.length===4)hex='#'+hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3];const n=v=>parseInt(hex.slice(v,v+2),16),m=[0x5b,0x4c,0x3a],c=[n(1),n(3),n(5)].map((v,i)=>Math.round(v*(1-amount)+m[i]*amount));return'rgb('+c.join(',')+')'}
+// the plain pattern inside a forest vial's liquid, on the bottle's 32-unit grid; it says nothing about what the potion is
+function thornPatternStrokes(q,design){
+ const poly=(pts,fill,stroke,w=1)=>{q.beginPath();pts.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();if(fill){q.fillStyle=fill;q.fill()}if(stroke){q.strokeStyle=stroke;q.lineWidth=w;q.lineJoin='round';q.stroke()}};
+ q.strokeStyle=q.fillStyle='rgba(255,246,222,.55)';q.lineWidth=.9;q.lineCap='round';
+ if(design==='dots'){for(let r=0;r<4;r++)for(let cc=0;cc<4;cc++){q.beginPath();q.arc(11+cc*3.4+(r%2)*1.7,15+r*3.8,.9,0,6.3);q.fill()}}
+ else if(design==='stripes'){for(let i=-2;i<8;i++){q.beginPath();q.moveTo(7+i*3.6,29);q.lineTo(17+i*3.6,13);q.stroke()}}
+ else if(design==='waves'){for(let r=0;r<4;r++){q.beginPath();for(let x=8;x<=24;x+=1){const y=15+r*3.8+Math.sin((x+r*2)*.9)*1.2;x===8?q.moveTo(x,y):q.lineTo(x,y)}q.stroke()}}
+ else if(design==='diamonds'){for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11+cc*5,y=16+r*5;poly([[x,y-2.2],[x+2.2,y],[x,y+2.2],[x-2.2,y]],null,'rgba(255,246,222,.55)',.8)}}
+ else if(design==='swirl'){q.beginPath();for(let t=0;t<=1;t+=.02){const a=t*Math.PI*5,r=.8+t*7,x=16+Math.cos(a)*r,y=21+Math.sin(a)*r*.85;t?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}
+ else if(design==='checks'){for(let r=0;r<4;r++)for(let cc=0;cc<5;cc++)if((r+cc)%2===0)q.fillRect(8.4+cc*3.1,14+r*3.9,3.1,3.9)}
+ else if(design==='rings'){for(const[x,y]of[[12,17],[20,17],[16,24]])for(const r of[1.5,3.2]){q.beginPath();q.arc(x,y,r,0,6.3);q.stroke()}}
+ else if(design==='crosses'){for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11+cc*5,y=16+r*5;q.beginPath();q.moveTo(x-1.6,y);q.lineTo(x+1.6,y);q.moveTo(x,y-1.6);q.lineTo(x,y+1.6);q.stroke()}}
+ else{for(let r=0;r<3;r++){q.beginPath();for(let i=0;i<=6;i++){const x=8.5+i*2.5,y=16+r*5+(i%2?-2:2);i?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}}
+}
+// the same pattern alone, at four times the pixels, laid over an ordinary drawn bottle so the vial is as sharp as any potion
+const THORN_PATTERNS=new Map();
+function thornPatternCanvas(design){
+ if(THORN_PATTERNS.has(design))return THORN_PATTERNS.get(design);
+ const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.scale(4,4);thornPatternStrokes(q,design);THORN_PATTERNS.set(design,c);return c}
 function thornBottleCanvas(design,color,glass){
  const key=design+color;if(THORN_BOTTLES.has(key))return THORN_BOTTLES.get(key);
  const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d'),murk=thornMurk(color,.58),deep=thornMurk(color,.8),pale='rgba(255,246,222,.55)';
@@ -507,17 +526,7 @@ function thornBottleCanvas(design,color,glass){
  q.save();poly(body,glass,null);q.clip();
  const g=q.createLinearGradient(0,8,0,29);g.addColorStop(0,'rgba(255,255,255,.17)');g.addColorStop(.2,'rgba(255,255,255,.17)');g.addColorStop(.21,murk);g.addColorStop(1,deep);q.fillStyle=g;q.fillRect(0,8,32,22);
  q.fillStyle='rgba(40,30,20,.34)';q.fillRect(0,12.6,32,18);
- // a plain pattern inside the liquid; it says nothing about what the potion is
- q.strokeStyle=pale;q.fillStyle=pale;q.lineWidth=.9;q.lineCap='round';
- if(design==='dots'){for(let r=0;r<4;r++)for(let cc=0;cc<4;cc++){q.beginPath();q.arc(11+cc*3.4+(r%2)*1.7,15+r*3.8,.9,0,6.3);q.fill()}}
- else if(design==='stripes'){for(let i=-2;i<8;i++){q.beginPath();q.moveTo(7+i*3.6,29);q.lineTo(17+i*3.6,13);q.stroke()}}
- else if(design==='waves'){for(let r=0;r<4;r++){q.beginPath();for(let x=8;x<=24;x+=1){const y=15+r*3.8+Math.sin((x+r*2)*.9)*1.2;x===8?q.moveTo(x,y):q.lineTo(x,y)}q.stroke()}}
- else if(design==='diamonds'){for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11+cc*5,y=16+r*5;poly([[x,y-2.2],[x+2.2,y],[x,y+2.2],[x-2.2,y]],null,'rgba(255,246,222,.55)',.8)}}
- else if(design==='swirl'){q.beginPath();for(let t=0;t<=1;t+=.02){const a=t*Math.PI*5,r=.8+t*7,x=16+Math.cos(a)*r,y=21+Math.sin(a)*r*.85;t?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}
- else if(design==='checks'){for(let r=0;r<4;r++)for(let cc=0;cc<5;cc++)if((r+cc)%2===0)q.fillRect(8.4+cc*3.1,14+r*3.9,3.1,3.9)}
- else if(design==='rings'){for(const[x,y]of[[12,17],[20,17],[16,24]])for(const r of[1.5,3.2]){q.beginPath();q.arc(x,y,r,0,6.3);q.stroke()}}
- else if(design==='crosses'){for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const x=11+cc*5,y=16+r*5;q.beginPath();q.moveTo(x-1.6,y);q.lineTo(x+1.6,y);q.moveTo(x,y-1.6);q.lineTo(x,y+1.6);q.stroke()}}
- else{for(let r=0;r<3;r++){q.beginPath();for(let i=0;i<=6;i++){const x=8.5+i*2.5,y=16+r*5+(i%2?-2:2);i?q.lineTo(x,y):q.moveTo(x,y)}q.stroke()}}
+ thornPatternStrokes(q,design);
  q.restore();
  // glass rim and gloss, exactly as the ordinary bottle has them
  poly(body,null,glass,1.6);q.fillStyle='rgba(255,245,219,.30)';q.fillRect(11.2,17,2.6,8.4);
