@@ -636,7 +636,7 @@ function drawCombatStatusBadges(actor,cx,bottom){
  for(let i=0;i<rows.length;i++){const row=Math.floor(i/columns),count=Math.min(columns,rows.length-row*columns),width=count*size+(count-1)*gap,x=Math.round(cx-width/2+(i%columns)*(size+gap)),y=Math.round(bottom-(total-row)*line),mark=rows[i];X.fillStyle='#100a08';X.fillRect(x,y,size,size+1);X.strokeStyle=mark.color;X.globalAlpha=.75;X.strokeRect(x+.5,y+.5,size-1,size);X.globalAlpha=1;X.fillStyle=mark.color;for(let gy=0;gy<mark.glyph.length;gy++)for(let gx=0;gx<mark.glyph[gy].length;gx++)if(mark.glyph[gy][gx]==='1')X.fillRect(x+1+gx,y+2+gy,1,1);}
  X.restore();return rows.length;
 }
-const JAR_GAS_PALETTE57=Object.freeze({poison:{core:'#a6c76d',mid:'#628842',edge:'#2c482400',line:'#c5d991',mote:'#bed586'},drunk:{core:'#b982c3',mid:'#775381',edge:'#382a4100',line:'#deb5df',mote:'#d1a5d3'},illness:{core:'#c8648f',mid:'#5d2a4a',edge:'#22101e00',line:'#e8a2c4',mote:'#d98ab0'}});
+const JAR_GAS_PALETTE57=Object.freeze({poison:{core:'#a6c76d',mid:'#628842',edge:'#2c482400',line:'#c5d991',mote:'#bed586'},drunk:{core:'#b982c3',mid:'#775381',edge:'#382a4100',line:'#deb5df',mote:'#d1a5d3'},blind:{core:'#b4b4b4',mid:'#767676',edge:'#38383800',line:'#d6d6d6',mote:'#c4c4c4'},illness:{core:'#c8648f',mid:'#5d2a4a',edge:'#22101e00',line:'#e8a2c4',mote:'#d98ab0'}});
 // One cell of drifting gas: overlapping smoke lobes (not a hard cell marker), a curling wisp and rising motes.
 // `density` widens the lobes. Presentation consumes no combat RNG. Shared by jar gas and the boss arena's outer mist.
 function paintGasCell(q,px,py,seed,phase,now,strength,pal,density){

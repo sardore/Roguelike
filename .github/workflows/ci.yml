@@ -45,6 +45,8 @@ jobs:
         run: node tests/thorn-return.mjs
       - name: Legend dungeons hold no thorn forest vials (their bonus rooms keep the small healing draught)
         run: node tests/legend-no-thorn.mjs
+      - name: A thrown fungus vial breathes poison, blinding and hallucination gas over a 5x5 patch
+        run: node tests/fungus-gas.mjs
       - name: The merchant's sale list scrolls inside its frame
         run: node tests/shop-scroll.mjs
       - name: A run saved in a shop goes on after the shop's lists change (an item no longer sold is sold out)
