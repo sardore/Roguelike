@@ -145,6 +145,18 @@ const THORN_REMAIN_BREW=Object.freeze({
  '말벌 침':{honey:10,thorn:3,shell:2,glow:1.5,mud:.6,blood:.15,fungus:.05,web:.05},
  '개미 턱':{rot:6,shell:5,thorn:3,mud:3,glow:.5,fungus:.08,blood:.05,web:.05},
  '허물 조각':{shell:10,rot:2,honey:2,glow:2,mud:.8,web:.12,blood:.05,fungus:.05}});
+// a thorn mark worn as the relic takes its wearer's death once, whatever the death: the mark crumbles, the harmful states are washed
+// off and the wearer gets up again at half health where they fell (out of water or the void the way the wards do it, off lava or
+// mercury onto the nearest firm ground). A duel is settled between two players, and the debug arena is a test bench: neither is spared.
+function thornMarkRevive(by){
+ const p=state?.player,mark=p?.relic;if(!mark?.thornTheme105||state.dead||state.duel||state.debugBattle57)return false;
+ p.relic=null;cleanseStatuses(state.status);p.hp=Math.max(p.hp,Math.ceil(p.maxHp*.5));
+ const hz=hazardTile(state.map[p.y]?.[p.x]);
+ if(hz==='water')wardPulse('drown',10);else if(hz==='void')wardPulse('void',10);
+ else if(hz)for(let r=1,land=null;r<=12&&!land;r++)for(let dy=-r;dy<=r&&!land;dy++)for(let dx=-r;dx<=r&&!land;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r||!safeLandFor1005(p,p.x+dx,p.y+dy))continue;land={x:p.x+dx,y:p.y+dy};resolvePlayerLanding57(land.x,land.y,{cause:'thorn-mark',hazard:false,resetVisual:true,forced:true})}
+ FX.flashUntil=performance.now()+620;FX.flashColor='#a58ad8';FX.shakeUntil=performance.now()+200;FX.shakePower=3;
+ burst(p.x,p.y,'#a58ad8',32,1.4);floatText(p.x,p.y,'되살아남','#e6d8ff',14);toast(`${mark.name}이 바스러졌다 · 부활`);
+ addLog(`${by}(으)로 쓰러지는 순간 ${mark.name}이 바스러지며 죽음을 대신 받아냈다. 체력 절반으로 다시 일어섰다.`);updateAll();return true}
 // the thorn cloak: now and then, when its wearer is struck, great thorns stand up across the 3x3 round them and stab everything there but the wearer
 function thornCloakHit(source){
  const p=state.player,rule=p.cloak?.thornCloak105;if(!rule||state.thornCloakTurn105===state.turn)return;
