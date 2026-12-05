@@ -202,23 +202,23 @@ function thornBrew(sel){
  return{...clone(def),count:1}}
 // what each forest vial does when thrown: damage, its element, and the sickness it leaves
 const THORN_POTION_FX=Object.freeze({
- blood:{col:'#a8283a',dmg:6,el:'fire',st:[['bleed',4]],say:'출혈'},
- fungus:{col:'#3fb8a0',dmg:4,el:'grass',st:[['poison',5]],say:'중독'},
- web:{col:'#c8c4d8',dmg:3,el:'earth',st:[['weaken',3],['stun',1]],say:'약화와 경직'},
- thorn:{col:'#8d63c8',dmg:5,el:'earth',st:[['bleed',3],['weaken',2]],say:'출혈과 약화'},
- rot:{col:'#8a8a3a',dmg:3,el:'grass',st:[['illness',4]],say:'중병'},
- honey:{col:'#e0a838',dmg:2,el:'fire',st:[['blind',4]],say:'실명'},
- shell:{col:'#cbb98f',dmg:4,el:'earth',st:[['skillSeal',4]],say:'기봉인'},
+ blood:{col:'#a8283a',dmg:12,el:'fire',st:[['bleed',8]],say:'출혈'},
+ fungus:{col:'#3fb8a0',dmg:8,el:'grass',st:[['poison',10]],say:'중독'},
+ web:{col:'#c8c4d8',dmg:6,el:'earth',st:[['weaken',6],['stun',2]],say:'약화와 경직'},
+ thorn:{col:'#8d63c8',dmg:10,el:'earth',st:[['bleed',6],['weaken',4]],say:'출혈과 약화'},
+ rot:{col:'#8a8a3a',dmg:6,el:'grass',st:[['illness',8]],say:'중병'},
+ honey:{col:'#e0a838',dmg:4,el:'fire',st:[['blind',8]],say:'실명'},
+ shell:{col:'#cbb98f',dmg:8,el:'earth',st:[['skillSeal',8]],say:'기봉인'},
  mud:{col:'#9a6a3a'},glow:{col:'#f2e08a'}});
 // the mud vial: four earthen walls rise round the spot where it lands, and two turns on each one crumbles and hurts everything around it
 function thornMudThrow(item,tx,ty){
  const p=state.player,cells=[[0,-1],[0,1],[-1,0],[1,0]].map(([dx,dy])=>({x:tx+dx,y:ty+dy})).filter(c=>palaceRootFloor(c.x,c.y));
  identifyItem(item,'사용 효과 관찰');
  if(!cells.length){addLog('진흙이 땅에 흩어졌지만 벽이 설 자리가 없었다.');return}
- addField('rootWall',tx,ty,2,cells,{rootWall105:{id:'player',faction:entityFaction(p),credit:'player',element:'earth',damage:7,stunTurns:1}});
+ addField('rootWall',tx,ty,2,cells,{rootWall105:{id:'player',faction:entityFaction(p),credit:'player',element:'earth',damage:14,stunTurns:2}});
  burst(tx,ty,'#9a6a3a',16,.8);impact(tx,ty,'#6e4726',3);addLog(`${item.name}: 떨어진 자리 둘레 네 칸에 흙벽이 솟을 채비를 한다.`)}
 // the glow vial: it goes off at once, all round the drinker, in holy light; the drinker pays with five turns of blindness and a great noise
-const THORN_GLOW={damage:50,reach:3,stun:5,noise:24,color:'#fff1a8',rgb:'255,240,170'};
+const THORN_GLOW={damage:100,reach:3,stun:5,noise:24,color:'#fff1a8',rgb:'255,240,170'};
 function thornGlowDrink(item){
  const p=state.player,r=THORN_GLOW,rays=flashBombRays(p,r.reach,DIRS8),cells=[{x:p.x,y:p.y},...rays.flatMap(q=>q.cells)];
  flashDetonateFx(p,rays,{element:'holy',rgb:r.rgb,color:r.color});
@@ -244,7 +244,7 @@ function thornPotionThrow(item,tx,ty){
 function thornFungusThrow(item,tx,ty){
  const p=state.player;
  const kinds=['poison','blind','drunk'],rnd=globalThis.__MANRU_RANDOM57__;kinds.splice(Math.floor(rnd()*3),1);
- for(const status of kinds)spawnJarGasField57(tx,ty,{status,duration:5,maxRadius:3,burstRadius:2,source:p});
+ for(const status of kinds)spawnJarGasField57(tx,ty,{status,duration:10,maxRadius:3,burstRadius:2,source:p});
  burst(tx,ty,THORN_POTION_FX.fungus.col,22,1);identifyItem(item,'사용 효과 관찰');const say={poison:'독',blind:'실명',drunk:'환각'};addLog(`${item.name}: 떨어진 자리에서 ${kinds.map(s=>say[s]).join('·')} 가스가 피어올랐다.`)}
 // 벌집 진액의 단내가 벌을 부른다: 없음 40 · 벌떼 39 · 말벌 20 · 전기말벌 1. 숲의 야생 벌이라 'wild' 진영으로 나와 플레이어와 적을 가리지 않고 쏜다
 function thornHoneyBees(tx,ty){
