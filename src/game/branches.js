@@ -2632,7 +2632,7 @@ const LEGENDS47=[
  {id:'chain_sickle',name:'귀박 쇄겸',kind:'blade',atk:11,speed:0.98,range:3,ability:'쇄겸 견인',dungeon:'구중 쇄옥감',hudName:'구중 쇄옥감',minFloor:16,maxFloor:24,stage:'4~5테마',desc:'전설의 무기 · 강화 불가. 2칸 이상 거리에서 적중하면 적을 한 칸 끌어당기고 2턴간 방어를 약화시켜 진형을 강제로 무너뜨린다.'},
  {id:'ward_hammer',name:'진문 파성추',kind:'blunt',atk:15,speed:0.8,range:2,armorPierce:true,stun:.14,ability:'진문 수호',dungeon:'진문 천성요새',hudName:'진문 천성요새',minFloor:16,maxFloor:24,stage:'4~5테마',desc:'전설의 무기 · 강화 불가. 세 번 적중할 때마다 3턴 수호막을 얻는다. 매우 느리지만 후반 전열을 깨는 파성용 중병기다.'},
  // a forest-boss prize: no grand-portal dungeon of its own, so it carries no dungeon, tiles or theme
- {id:'mantis_scythe',name:'사마귀 낫',kind:'blade',atk:7,speed:1.0,range:3,ability:'낫질 폭발',desc:'전설의 무기 · 강화 불가. 큰사마귀의 낫을 벼린 변종. 사거리 끝에서 체력이 가득 찬 적을 베면 그 자리에서 대각선 네 방향으로 풀속성 폭발이 터져 3칸 안의 적을 친다. 재사용 4턴.'}
+ {id:'mantis_scythe',name:'사마귀 낫',kind:'blade',atk:7,speed:1.0,range:3,ability:'낫질 폭발',desc:'전설의 무기 · 강화 불가. 큰사마귀의 낫을 벼린 변종. 사거리 끝에서 체력이 가득 찬 적을 베면 그 자리에서 대각선 네 방향으로 풀속성 폭발이 터져 3칸 안의 적을 친다.'}
 ].map(x=>({...x,type:'weapon',rarity:'legendary',tier:x.minFloor>=16?5:x.minFloor>=11?4:3,legendaryWeapon47:true,artifactWeapon46:true,artifactId46:x.id,upgrade:0,identified:true,curseImmune991:true}));
 const DEF47=new Map(LEGENDS47.map(x=>[x.id,x]));
 // r49: dedicated terrain families. Shared WATER/LAVA retain the game's hazard rules.
