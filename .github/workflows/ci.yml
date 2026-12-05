@@ -47,6 +47,8 @@ jobs:
         run: node tests/legend-no-thorn.mjs
       - name: A thrown fungus vial breathes two of poison, blinding and hallucination gas (at random) over a 5x5 patch
         run: node tests/fungus-gas.mjs
+      - name: Every forest vial stacks to three, a hall's reward vial with the brewed ones
+        run: node tests/vial-stack.mjs
       - name: The merchant's sale list scrolls inside its frame
         run: node tests/shop-scroll.mjs
       - name: A run saved in a shop goes on after the shop's lists change (an item no longer sold is sold out)
