@@ -23,6 +23,24 @@ try {
   assert.equal(first.illness, 0, '해로운 상태(중병)가 남아 있음');
   assert.equal(first.cursed, Math.min(2, clean), `저주받은 착용 장비 수가 다름 (${first.cursed}, 착용 ${clean})`);
   await s.tick(300);
+  // a fall into the void or onto lava, with the mark worn: the fall is taken as a ward takes it (the result is 'ward', the run goes on);
+  // out of the void the wearer may stand in it for a while, off lava the wearer is put on the nearest firm ground
+  for (const kind of ['void', 'lava']) {
+    const r = await s.page.evaluate(([kind, m]) => {
+      const st = __MANRU_QA_UI__.state(), p = st.player, hz = window.__MANRU_HAZARD_CORE__;
+      let t = 0; while (t < 400 && hz.kind(t) !== kind) t++;
+      p.hp = p.maxHp; p.relic = { ...m }; const was = st.map[p.y][p.x]; st.map[p.y][p.x] = t;
+      const out = hz.standing(p, 'test'), here = hz.kind(st.map[p.y][p.x]);
+      if (kind === 'void') st.map[p.y][p.x] = was;
+      return { t, out, dead: !!st.dead, relic: p.relic?.name || null, here, hp: p.hp };
+    }, [kind, mark]);
+    assert.ok(r.t < 400, `${kind} 칸을 찾지 못함`);
+    assert.equal(r.dead, false, `${kind}: 표식을 끼고 떨어졌는데 판이 끝남 ${JSON.stringify(r)}`);
+    assert.equal(r.out, 'ward', `${kind}: 표식이 막은 추락의 결과가 'ward'가 아님 ${JSON.stringify(r)}`);
+    assert.equal(r.relic, null, `${kind}: 표식이 남아 있음`);
+    if (kind === 'lava') assert.equal(r.here, null, `용암에서 되살아났는데 아직 용암 위에 있음 ${JSON.stringify(r)}`);
+    await s.tick(300);
+  }
   await s.page.evaluate(m => { const st = __MANRU_QA_UI__.state(); st.player.inventory.push({ ...m }) }, mark);
   const second = await kill('시험 타격');
   assert.equal(second.dead, true, '표식을 끼지 않았는데(행낭에만 있음) 죽지 않음');

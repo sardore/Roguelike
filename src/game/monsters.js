@@ -2910,6 +2910,8 @@ function spawnAuthoredEncounters60(){
 function remain(kind){const h=hz();if(!h)return 0;const u=kind==='drown'?h.drownUntil:h.voidUntil;return Math.max(0,(u||0)-(state.turn||0))}
 function resolveEntityHazard1005(e,t,nx,ny,origin,opt={}){
   const kind=hazardTile(t);if(!kind||!e)return null;const player=entityIsPlayer(e),consumeTurn=opt.consumeTurn!==false,standing=opt.standing===true;
+  // the player's fall is a death, unless a worn thorn mark takes it: then it plays out as a ward does (the turn is spent, the player stays)
+  const fell=by=>{die(by);if(state.dead)return'dead';if(consumeTurn)globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"resolveEntityHazard1005"}).value;return'ward'};
   if(entityAdapted(e,kind,nx,ny)){
     if(!standing){OccupancyService.move(e,nx,ny,{forced:!!opt.forced});if(player){resetVisualState?.();if(kind==='water'&&remain('drown')>0)addLog(`익사 면역 ${remain('drown')}턴 · 물 위를 버틴다.`);if(kind==='void'&&remain('void')>0)addLog(`공허 면역 ${remain('void')}턴 · 발밑의 공허를 견딘다.`);bumpTileAction(nx,ny,{cause:opt.landingCause57||'hazard'});if(consumeTurn)globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:moveTurnCost(),reason:"resolveEntityHazard1005"}).value}}
     return'adapted'
@@ -2925,7 +2927,7 @@ function resolveEntityHazard1005(e,t,nx,ny,origin,opt={}){
       return'rescued'
     }
     if(player&&consumeWard('drown')){if(consumeTurn)globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"resolveEntityHazard1005"}).value;return'ward'}
-    if(player){addLog('붙잡을 뭍이 없다. 물 아래로 가라앉는다.');die('익사')}else monsterHazardDeath(e,'water');
+    if(player){addLog('붙잡을 뭍이 없다. 물 아래로 가라앉는다.');return fell('익사')}monsterHazardDeath(e,'water');
     return'dead'
   }
   if(kind==='mercury'){
@@ -2937,15 +2939,15 @@ function resolveEntityHazard1005(e,t,nx,ny,origin,opt={}){
       if(player){resolvePlayerLanding57(land.x,land.y,{cause:'mercury-rescue',hazard:false,resetVisual:true,forced:true});if(consumeTurn&&!state.dead)globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"resolveEntityHazard1005"}).value}else{OccupancyService.move(e,land.x,land.y,{forced:true})}
       return'rescued'
     }
-    if(player){addLog('수은이 몸을 붙잡아 끌어내렸다. 붙잡을 뭍이 없다.');die('수은 침식')}else monsterHazardDeath(e,'mercury');
+    if(player){addLog('수은이 몸을 붙잡아 끌어내렸다. 붙잡을 뭍이 없다.');return fell('수은 침식')}monsterHazardDeath(e,'mercury');
     return'dead'
   }
   if(kind==='void'){
     if(player&&consumeWard('void')){if(consumeTurn)globalThis.__MANRU_TURN_ENGINE__.advance({handled:true,committed:true,timeCost:1,reason:"resolveEntityHazard1005"}).value;return'ward'}
-    if(player){addLog('발밑의 공간이 사라졌다. 되돌아올 바닥이 없다.');die('공허 추락')}else monsterHazardDeath(e,'void');
+    if(player){addLog('발밑의 공간이 사라졌다. 되돌아올 바닥이 없다.');return fell('공허 추락')}monsterHazardDeath(e,'void');
     return'dead'
   }
-  if(player){addLog('용암에 발을 디디는 순간 몸이 불길에 삼켜졌다.');die('용암')}else monsterHazardDeath(e,'lava');
+  if(player){addLog('용암에 발을 디디는 순간 몸이 불길에 삼켜졌다.');return fell('용암')}monsterHazardDeath(e,'lava');
   return'dead'
 }
 function resolveStandingHazard1005(e=state?.player,cause='standing'){
