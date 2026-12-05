@@ -1,4 +1,4 @@
-// Run after npm run build:qa. 균사 진액을 던지면 떨어진 자리 5×5에 독·실명·환각 가스가 한꺼번에 퍼진다.
+// Run after npm run build:qa. 균사 진액을 던지면 떨어진 자리 5×5에 독·실명·환각 가스 중 두 가지가 무작위로 퍼진다.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +29,8 @@ try {
     return { kinds: gas.map(f => f.status57).sort(), cells: Math.max(...gas.map(f => f.cells.length)) };
   });
   assert.ok(!out.none, '시험할 빈 칸을 찾지 못함');
-  assert.deepEqual(out.kinds, ['blind', 'drunk', 'poison'], '세 가지 가스가 모두 피어나지 않음 ' + JSON.stringify(out));
+  assert.equal(out.kinds.length, 2, '가스가 두 가지가 아님 ' + JSON.stringify(out));
+  assert.ok(out.kinds.every(k => ['blind', 'drunk', 'poison'].includes(k)) && new Set(out.kinds).size === 2, '가스 종류가 잘못됨 ' + JSON.stringify(out));
   assert.ok(out.cells >= 25, '가스가 5×5로 퍼지지 않음 ' + JSON.stringify(out));
   console.log('ok fungus-gas', JSON.stringify(out));
   await s.close();
