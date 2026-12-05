@@ -240,11 +240,12 @@ function thornPotionThrow(item,tx,ty){
  identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 3×3에 ${fx.say}.`);
  if(theme==='honey')thornHoneyBees(tx,ty);
 }
-// the fungus vial bursts into a wide spore cloud: poison, blinding and hallucination gas all at once, over everyone standing in it
+// the fungus vial bursts into a wide spore cloud: two of poison, blinding and hallucination gas, picked at random, over everyone standing in it
 function thornFungusThrow(item,tx,ty){
  const p=state.player;
- for(const status of ['poison','blind','drunk'])spawnJarGasField57(tx,ty,{status,duration:5,maxRadius:3,burstRadius:2,source:p});
- burst(tx,ty,THORN_POTION_FX.fungus.col,22,1);identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 떨어진 자리에서 독·실명·환각 가스가 한꺼번에 피어올랐다.`)}
+ const kinds=['poison','blind','drunk'],rnd=globalThis.__MANRU_RANDOM57__;kinds.splice(Math.floor(rnd()*3),1);
+ for(const status of kinds)spawnJarGasField57(tx,ty,{status,duration:5,maxRadius:3,burstRadius:2,source:p});
+ burst(tx,ty,THORN_POTION_FX.fungus.col,22,1);identifyItem(item,'사용 효과 관찰');const say={poison:'독',blind:'실명',drunk:'환각'};addLog(`${item.name}: 떨어진 자리에서 ${kinds.map(s=>say[s]).join('·')} 가스가 피어올랐다.`)}
 // 벌집 진액의 단내가 벌을 부른다: 없음 40 · 벌떼 39 · 말벌 20 · 전기말벌 1. 숲의 야생 벌이라 'wild' 진영으로 나와 플레이어와 적을 가리지 않고 쏜다
 function thornHoneyBees(tx,ty){
  const roll=globalThis.__MANRU_RANDOM57__()*100,name=roll<40?null:roll<79?'벌떼':roll<99?'말벌':'전기말벌';if(!name)return null;
