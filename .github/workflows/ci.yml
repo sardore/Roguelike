@@ -51,6 +51,8 @@ jobs:
         run: node tests/vial-stack.mjs
       - name: A mark vial splashed on the thrower's own cell heals like a healing draught and leaves its own effect; vial icons are drawn like ordinary potions
         run: node tests/vial-self.mjs
+      - name: A void ray's swoop pushes its target one cell, not two
+        run: node tests/swoop-push.mjs
       - name: The merchant's sale list scrolls inside its frame
         run: node tests/shop-scroll.mjs
       - name: A run saved in a shop goes on after the shop's lists change (an item no longer sold is sold out)
