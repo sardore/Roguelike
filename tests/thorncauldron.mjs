@@ -81,7 +81,7 @@ try {
   assert.ok(out.unknownBefore, '전용 물약도 미감정에서 시작'); assert.ok(out.canvasOk);
   assert.ok(out.drops >= 1, '유해 드랍');
   assert.ok(out.glowHit > 0 && out.glowStun && out.glowGone, '발광 진액: 성광 피해·기절·소모 ' + out.glowHit + '/' + out.glowStun);
-  assert.ok(out.mudField === 1 && out.mudCells >= 3 && out.mudDmg === 7 && out.mudElem === 'earth', '진흙 진액: 흙벽 ' + out.mudCells);
+  assert.ok(out.mudField === 1 && out.mudCells >= 3 && out.mudDmg === 14 && out.mudElem === 'earth', '진흙 진액: 흙벽 ' + out.mudCells);
   assert.ok(out.slabs >= 1, '큰 가시 함정');
   assert.ok(out.capDropped <= 5 && out.capCount <= 5, '같은 유해는 한 판에 최대 5개 ' + out.capDropped + '/' + out.capCount);
   assert.ok(out.marks < out.forestV * 0.05, '핏빛·균사·거미 진액은 매우 드물다 ' + out.marks + '/' + out.forestV);
