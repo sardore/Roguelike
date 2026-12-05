@@ -118,7 +118,7 @@ const GameState=Object.freeze({
     source.shopIntermission=source.shopIntermission||null;
     source.terrainUnderlayVersion58=2;
     source.status=source.status||{};
-    for(const key of ['swift','fortify','willBoost','foodHaste57','warm57','fireCoat57','poisonResist57','vitality57','freeStamina57'])if(!Number.isFinite(source.status[key]))source.status[key]=0;
+    for(const key of ['webHaste105','thornResist105','swift','fortify','willBoost','foodHaste57','warm57','fireCoat57','poisonResist57','vitality57','freeStamina57'])if(!Number.isFinite(source.status[key]))source.status[key]=0;
     source.cookbook57=source.cookbook57||{grilled_fish:true};
     const knowledge=source.knowledge56=source.knowledge56||{};
     for(const key of ['potionMap','potionKnown','potionSeen','roomHints','clueSeen','talismanMap','talismanKnown','talismanSeen'])knowledge[key]=knowledge[key]||{};

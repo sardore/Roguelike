@@ -49,7 +49,7 @@ jobs:
         run: node tests/fungus-gas.mjs
       - name: Every forest vial stacks to three, a hall's reward vial with the brewed ones
         run: node tests/vial-stack.mjs
-      - name: A mark vial splashed on the thrower's own cell heals and leaves its own buff; vial icons are drawn like ordinary potions
+      - name: A mark vial splashed on the thrower's own cell heals like a healing draught and leaves its own effect; vial icons are drawn like ordinary potions
         run: node tests/vial-self.mjs
       - name: The merchant's sale list scrolls inside its frame
         run: node tests/shop-scroll.mjs
