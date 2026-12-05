@@ -269,8 +269,8 @@ function buildThornwood(level){
  let fz=null;const openings=[],inFz=(x,y)=>!!fz&&x>=fz.x0&&x<=fz.x1&&y>=fz.y0&&y<=fz.y1;
  if(L2){if(!run.seed)run.seed=ri(1,99999);T.ox=PATCH?PATCH.ox-PATCH.shift.dx:0;T.oy=PATCH?PATCH.oy-PATCH.shift.dy:0;T.zoneSeed=run.seed;const rt=state.player.relic?.thornTheme105||'';if(run.theme!==rt){run.theme=rt;run.n=0}else run.n++;if(PATCH)run.gen=(run.gen||0)+1}
  // which theme this stretch of forest leans to: the worn mark pulls its own theme in, more strongly every time the forest is rebuilt
- // the theme leans harder and harder, but the thorn forest never goes away entirely
- const regionZone=(()=>{if(!L2)return 0;if(!PATCH)return run.dir==='up'?3:4;const z=THORN_ZONE_OF_THEME[run.theme]??4;const w=[[0,5],[z,Math.min(14,3+2*run.n)]];let r=rnd()*(5+w[1][1]);for(const[zz,ww]of w){if((r-=ww)<0)return zz}return 0})();
+ // the worn mark's theme rules from the start (about 9 in 10 stretches, more with every rebuild); a thin share of thorn forest remains
+ const regionZone=(()=>{if(!L2)return 0;if(!PATCH)return run.theme?THORN_ZONE_OF_THEME[run.theme]??4:run.dir==='up'?3:4;const z=THORN_ZONE_OF_THEME[run.theme]??4;const w=[[0,1],[z,Math.min(20,10+2*run.n)]];let r=rnd()*(1+w[1][1]);for(const[zz,ww]of w){if((r-=ww)<0)return zz}return 0})();
  const ovl=terrainLayerCatalog58().overlays;
  const pasteTile=(x,y,t,sf)=>{if(t===TT.RAFT)setTerrainTile58(m,x,y,TT.WATER);else if(t===TT.WINDOW)setTerrainTile58(m,x,y,TT.WALL);else if(ovl.has(t)&&!terrainSurface58(terrainBaseTile58(x,y)))setTerrainTile58(m,x,y,TT.FLOOR);setTerrainTile58(m,x,y,t);ter.surfaces[k(x,y)]=sf};
  if(L2&&PATCH){const{dx,dy}=PATCH.shift,bx=PATCH.box,sh=(r,keys)=>thornShiftObj(r,dx,dy,keys);fz={x0:bx.x0+dx,y0:bx.y0+dy,x1:bx.x1+dx,y1:bx.y1+dy};
@@ -397,7 +397,7 @@ function buildThornwood(level){
   const upWay=run.dir==='up',rounds=upWay?(!PATCH?6:4):(!PATCH?3:2); // coming back up from floor 3 the halls come much faster
   for(let rep=0;rep<rounds;rep++){const want=!PATCH||upWay||rep===0||rnd()<Math.min(.97,.7+.25*run.miss);if(!want)continue;
    // the first hall of every rebuild is always of the worn mark's own theme and is set a fair walk out from where the player stands; the rest fall anywhere
-   const grand=run.bigs%3===2,own=!PATCH?(rep<(upWay?4:2)):(rep===0||rnd()<(upWay?.92:.8)),th=!PATCH?(own?(run.dir==='up'?3:4):0):run.theme?(own?THORN_ZONE_OF_THEME[run.theme]:0):(own?4:0),gaps=[];
+   const grand=run.bigs%3===2,own=!PATCH?(rep<(upWay?4:2)):(rep===0||rnd()<(upWay?.97:.92)),th=!PATCH?(own?(run.theme?THORN_ZONE_OF_THEME[run.theme]??4:run.dir==='up'?3:4):0):run.theme?(own?THORN_ZONE_OF_THEME[run.theme]:0):(own?4:0),gaps=[];
    if(own){const lo=PATCH?32:22,hi=PATCH?52:44;for(let n=0;n<500;n++){const a=rnd()*Math.PI*2,rr=ri(lo,hi),k2=Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));gaps.push([Math.max(14,Math.min(W-15,Math.round(CX+Math.cos(a)*rr/k2))),Math.max(14,Math.min(H-15,Math.round(CY+Math.sin(a)*rr/k2)))])}}
    for(let n=0;n<700;n++)gaps.push([ri(14,W-15),ri(14,H-15)]);
    let placed=false;for(let i=0;i<gaps.length&&!placed;i++)placed=buildBig(gaps[i][0],gaps[i][1],th,grand&&i<250,i>=350);if(placed)placedAny=true}
