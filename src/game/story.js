@@ -245,33 +245,38 @@ function inTutorialZone(x,y){const z=tutorialZone();return x>=z.x&&x<=z.right&&y
   }
   function presentStoryNote(d){storyEnsureUI();storyRefreshSettings();
     const modal=document.getElementById('storyModal992'),body=document.getElementById('storyModalBody992');
-    body.innerHTML=`<article class="storyPaper992 story${d.style==='official'?'Official':d.style==='soldier'?'Soldier':'Friend'}992 uiFrame paper"><i class="storyPeel992" aria-hidden="true"><b></b></i><i class="storyPeelGrip992" role="button" aria-label="귀퉁이를 끌어 넘겨서 닫기"></i><i class="storyFold992"></i><i class="storyStain992"></i><header class="storyDocHead992"><div><div class="storyKicker992">회수 문서 · ${escapeHtmlText(d.dept)}</div><div class="storyTitle992">${escapeHtmlText(d.title)}</div><div class="storyMeta992"><span>작성자 · ${escapeHtmlText(d.author)}</span><span>기록 위치 · ${escapeHtmlText(d.location)}</span></div></div>${d.seal?`<div class="storySeal992">${escapeHtmlText(d.seal)}</div>`:''}<button class="storyClose992" aria-label="닫기">×</button></header><div class="storyBody992">${escapeHtmlText(d.body)}</div>${d.sign?`<div class="storySign992">${escapeHtmlText(d.sign)}</div>`:''}<div class="storyArchiveLink992"><button id="storyArchiveFromNote992">문서철</button></div></article>`;
+    body.innerHTML=`<article class="storyPaper992 story${d.style==='official'?'Official':d.style==='soldier'?'Soldier':'Friend'}992 uiFrame paper"><i class="storyFold992"></i><i class="storyStain992"></i><header class="storyDocHead992"><div><div class="storyKicker992">회수 문서 · ${escapeHtmlText(d.dept)}</div><div class="storyTitle992">${escapeHtmlText(d.title)}</div><div class="storyMeta992"><span>작성자 · ${escapeHtmlText(d.author)}</span><span>기록 위치 · ${escapeHtmlText(d.location)}</span></div></div>${d.seal?`<div class="storySeal992">${escapeHtmlText(d.seal)}</div>`:''}<button class="storyClose992" aria-label="닫기">×</button></header><div class="storyBody992">${escapeHtmlText(d.body)}</div>${d.sign?`<div class="storySign992">${escapeHtmlText(d.sign)}</div>`:''}<div class="storyArchiveLink992"><button id="storyArchiveFromNote992">문서철</button></div></article><i class="storyPeel992" aria-hidden="true"><b></b></i><i class="storyPeelGrip992" role="button" aria-label="귀퉁이를 끌어 넘겨서 닫기"></i>`;
     body.querySelector('.storyClose992').onclick=()=>InputRouter.dispatch({type:'MODAL_CANCEL',source:'story-close'});body.querySelector('#storyArchiveFromNote992').onclick=storyOpenArchive;storyBindPeel(body.querySelector('.storyPaper992'),modal);setInteraction8('storyModal992',true);return true;
   }
   // Turning a note away by its dog-ear. The fold line sits halfway between the sheet's top right corner and where the dragged corner
-  // now is, square to that direction; the page beyond it is cut off (mask) and drawn mirrored across it (the flap's clip polygon).
-  // Far enough, or flicked (speed over the last 100ms toward the bottom left), the sheet comes away and flutters down (CSS animation), and its end closes the note like the × does.
+  // now is, square to that direction (--peelAng is that direction, --peelCut the fold's distance from the corner); CSS cuts the sheet
+  // off beyond the fold and draws the flap as the sheet mirrored across it. Let go early and the fold springs back. Far enough, or
+  // flicked, and the fold keeps going the way the player turned it, at the speed of the flick, until the turned sheet has slid off
+  // screen in that direction; the end of that turn closes the note like the × does.
   function storyBindPeel(page,modal){
-    const grip=page?.querySelector('.storyPeelGrip992');if(!grip)return;modal.classList.remove('storyPaperGone992');let drag=null;
-    const fold=(qx,qy)=>{
-      const W=page.offsetWidth,H=page.offsetHeight,dx=Math.min(qx-W,-1),dy=Math.max(qy,1),len=Math.hypot(dx,dy),vx=dx/len,vy=dy/len,cut=Math.max(10,len/2);
-      const side=(x,y)=>(x-W)*vx+y*vy-cut,rect=[[0,0],[W,0],[W,H],[0,H]],cutAway=[];
-      for(let i=0;i<4;i++){const a=rect[i],b=rect[(i+1)%4],sa=side(a[0],a[1]),sb=side(b[0],b[1]);if(sa<=0)cutAway.push(a);if((sa<0)!==(sb<0)&&sa!==sb){const t=sa/(sa-sb);cutAway.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
-      const flap=cutAway.map(([x,y])=>{const d=side(x,y);return[x-2*d*vx,y-2*d*vy]});while(flap.length<6)flap.push(flap[flap.length-1]);
-      page.style.setProperty('--peelAng',(Math.atan2(vx,-vy)*180/Math.PI+360)%360+'deg');page.style.setProperty('--peelCut',cut.toFixed(1)+'px');
-      page.style.setProperty('--peelClip','polygon('+flap.map(([x,y])=>x.toFixed(1)+'px '+y.toFixed(1)+'px').join(',')+')');
-    };
-    const rest=()=>{page.classList.add('storyPeelReturn992');page.classList.remove('storyPeeling992');for(const v of['--peelAng','--peelCut','--peelClip'])page.style.removeProperty(v)};
-    grip.addEventListener('pointerdown',e=>{if(page.classList.contains('storyFalling992'))return;e.preventDefault();e.stopPropagation();grip.setPointerCapture?.(e.pointerId);
-      page.classList.remove('storyPeelReturn992');page.classList.add('storyPeeling992');page.style.setProperty('--peelTop',page.scrollTop+'px');page.style.setProperty('--peelH',page.clientHeight+'px');
-      const W=page.offsetWidth;drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,cx:W-26,cy:26,qx:W-26,qy:26,trail:[{t:e.timeStamp,x:W-26,y:26}]};fold(drag.qx,drag.qy)});
+    const holder=page?.parentElement,grip=holder?.querySelector('.storyPeelGrip992');if(!grip)return;let drag=null;
+    modal.classList.remove('storyPaperGone992');holder.classList.remove('storyPeelReturn992','storyPeeling992','storyPeelTurning992');for(const v of['--peelAng','--peelCut'])holder.style.removeProperty(v);modal.style.removeProperty('--peelTurn');
+    // the dragged corner (qx,qy) in the sheet's box; it is only ever turned toward the bottom left
+    const dir=(qx,qy)=>{const W=page.offsetWidth,dx=Math.min(qx-W,-1),dy=Math.max(qy,1),len=Math.hypot(dx,dy);return{vx:dx/len,vy:dy/len,len}};
+    const fold=(vx,vy,cut)=>{holder.style.setProperty('--peelAng',(Math.atan2(vx,-vy)*180/Math.PI+360)%360+'deg');holder.style.setProperty('--peelCut',cut.toFixed(1)+'px')};
+    const rest=()=>{holder.classList.add('storyPeelReturn992');holder.classList.remove('storyPeeling992');holder.style.removeProperty('--peelAng');holder.style.removeProperty('--peelCut')};
+    grip.addEventListener('pointerdown',e=>{if(holder.classList.contains('storyPeelTurning992'))return;e.preventDefault();e.stopPropagation();grip.setPointerCapture?.(e.pointerId);
+      holder.classList.remove('storyPeelReturn992');holder.classList.add('storyPeeling992');
+      const W=page.offsetWidth;drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,cx:W-26,cy:26,qx:W-26,qy:26,trail:[{t:e.timeStamp,x:W-26,y:26}]};const d=dir(drag.qx,drag.qy);fold(d.vx,d.vy,Math.max(10,d.len/2))});
     grip.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();e.stopPropagation();
-      const qx=drag.cx+e.clientX-drag.x0,qy=drag.cy+e.clientY-drag.y0;drag.qx=qx;drag.qy=qy;drag.trail.push({t:e.timeStamp,x:qx,y:qy});while(drag.trail.length>2&&e.timeStamp-drag.trail[1].t>100)drag.trail.shift();fold(qx,qy)});
-    const release=e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();const d=drag;drag=null;
-      const W=page.offsetWidth,H=page.offsetHeight,len=Math.hypot(d.qx-W,d.qy),from=d.trail[0],span=(d.trail[d.trail.length-1].t-from.t),flick=span>=12?((d.qy-from.y)-(d.qx-from.x))/Math.SQRT2/span:0;
-      if(e.type==='pointerup'&&(len>Math.min(W,H)*.45||(flick>1.1&&len>90))){rest();page.classList.add('storyFalling992');modal.classList.add('storyPaperGone992')}else rest()};
+      const qx=drag.cx+e.clientX-drag.x0,qy=drag.cy+e.clientY-drag.y0;drag.qx=qx;drag.qy=qy;drag.trail.push({t:e.timeStamp,x:qx,y:qy});while(drag.trail.length>2&&e.timeStamp-drag.trail[1].t>100)drag.trail.shift();
+      const d=dir(qx,qy);fold(d.vx,d.vy,Math.max(10,d.len/2))});
+    const release=e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();const q=drag;drag=null;
+      const W=page.offsetWidth,H=page.offsetHeight,{vx,vy,len}=dir(q.qx,q.qy),from=q.trail[0],span=q.trail[q.trail.length-1].t-from.t;
+      // the corner's speed along the turn over the last 100ms, in px/ms
+      const speed=span>=12?((q.qx-from.x)*vx+(q.qy-from.y)*vy)/span:0;
+      if(e.type!=='pointerup'||!(len>Math.min(W,H)*.45||(speed>1.1&&len>90)))return rest();
+      // the fold passes the far corner (0,H) when the whole sheet is turned, then carries the turned sheet off screen the same way
+      const cut=Math.max(10,len/2),end=-W*vx+H*vy+Math.hypot(innerWidth,innerHeight)/2;
+      modal.style.setProperty('--peelTurn',Math.round(Math.min(900,Math.max(260,2*(end-cut)/Math.max(speed,1.6))))+'ms');
+      holder.classList.remove('storyPeeling992');holder.classList.add('storyPeelTurning992');modal.classList.add('storyPaperGone992');fold(vx,vy,end)};
     grip.addEventListener('pointerup',release);grip.addEventListener('pointercancel',release);
-    page.addEventListener('animationend',e=>{if(e.target!==page||!page.classList.contains('storyFalling992'))return;modal.classList.remove('storyPaperGone992');InputRouter.dispatch({type:'MODAL_CANCEL',source:'story-peel'})});
+    holder.ontransitionend=e=>{if(e.target!==holder||e.propertyName!=='--peelCut'||!holder.classList.contains('storyPeelTurning992'))return;holder.classList.remove('storyPeelTurning992');modal.classList.remove('storyPaperGone992');InputRouter.dispatch({type:'MODAL_CANCEL',source:'story-peel'})};
   }
   function storyOpenArchive(){globalThis.__MANRU_RELEASE__?.suspendTip?.();if(!gameplayUiOpen57())return false;
     storyEnsureUI();const st=storyEnsureState();if(!st)return;RuntimeState.ui.storyNote=null;const modal=document.getElementById('storyModal992'),body=document.getElementById('storyModalBody992');const ids=docOrder.filter(id=>st.collected.includes(id));
