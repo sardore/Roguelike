@@ -2483,10 +2483,11 @@ const REGION_AMBIENCE=[
   ['차가운 쇠 냄새 아래 오래된 향신료 냄새가 남아 있다.','장독 사이에서 쇠사슬이 아주 느리게 끌린다.'],
   ['황금 벽은 밝은데 방 안은 더 어둡다.','원혼이 벽의 문양을 따라 반대 방향으로 흐른다.']
 ];
+// the roar's echo is left on any cell the player could walk onto (not into a wall, deep water, the void or another hazard), and
+// fades as soon as that cell can no longer be walked onto; a creature standing on it only bars the step for a while
 function safeEchoCell1005(x,y){
- if(x<0||y<0||x>=COLS||y>=ROWS)return false;const t=state.map[y][x];
- const ordinary=[TT.FLOOR,TT.GRASS,TT.LIGHT_GRASS,TT.CARPET,TT.STONE_PATH,TT.WOOD_FLOOR,TT.MOON_STONE,TT.DARK_WOOD,TT.GILDED_FLOOR].filter(Number.isFinite);
- return ordinary.includes(t)&&ReachabilityService.playerPassable(x,y)&&!dangerousLootTerrain42(t)&&!OccupancyService.isOccupied(x,y)&&!(state.player.x===x&&state.player.y===y)&&!(state.items||[]).some(i=>i.x===x&&i.y===y)&&!(state.switches||[]).some(i=>i.x===x&&i.y===y)&&!(state.portals981||[]).some(i=>i.x===x&&i.y===y)&&!neutralInteractableAt58(x,y)&&!(state.stairs?.x===x&&state.stairs?.y===y);
+ if(x<0||y<0||x>=COLS||y>=ROWS)return false;const t=state.map[y]?.[x];
+ return t!=null&&ReachabilityService.playerPassable(x,y)&&!dangerousLootTerrain42(t)&&!hazardTile(t)&&!(state.player.x===x&&state.player.y===y);
 }
 function rand(a,b){ return Math.floor(globalThis.__MANRU_RANDOM57__()*(b-a+1))+a; }
 function regionFor(floor){
