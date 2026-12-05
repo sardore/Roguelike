@@ -119,7 +119,9 @@ function normalizeShop(){
  const s=state.shopIntermission;if(!s){state.shopIntermission=null;state.neutralInteractables58=[];return}
  if(!s.active){state.neutralInteractables58=[];return}
  if(![5,10,15,20].includes(s.afterFloor)||s.afterFloor!==state.floor||s.nextFloor!==s.afterFloor+1||s.theme!==s.afterFloor/5-1||!Array.isArray(s.stock)||!s.merchant||!s.outer)throw new Error('invalid shop save');
- if(s.stock.some(x=>typeof x.soldOut!=='boolean'||!shopEligible58(x.item,s.afterFloor,s.theme)))throw new Error('invalid shop stock');
+ if(s.stock.some(x=>typeof x.soldOut!=='boolean'||!x.item||typeof x.item!=='object'))throw new Error('invalid shop stock');
+ // what a shop may sell can change between versions: a saved row whose item is no longer sold (a 가시숲 mark, say) is sold out, never a broken save
+ for(const row of s.stock)if(!row.soldOut&&!shopEligible58(row.item,s.afterFloor,s.theme))row.soldOut=true;
  if(s.version!==3){for(const row of s.stock)row.price=shopPrice58(row.item);ShopMapBuilder.build();s.version=3}
  if(s.stock.some(x=>x.price!==shopPrice58(x.item)||!Number.isInteger(x.x)||!Number.isInteger(x.y)))throw new Error('invalid shop stock placement');
  s.purchaseId=null;state.neutralInteractables58=[s.merchant];
