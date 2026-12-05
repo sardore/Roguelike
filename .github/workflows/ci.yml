@@ -35,6 +35,8 @@ jobs:
         run: node tests/thorn-mark-revive.mjs
       - name: The roar's echo is left on any cell the player can walk onto, and fades once it cannot be walked onto
         run: node tests/roar-echo.mjs
+      - name: A touch tablet with a wide screen gets the direction pad (a mouse PC does not)
+        run: node tests/tablet-pad.mjs
       - name: The merchant's sale list scrolls inside its frame
         run: node tests/shop-scroll.mjs
       - name: A run saved in a shop goes on after the shop's lists change (an item no longer sold is sold out)
