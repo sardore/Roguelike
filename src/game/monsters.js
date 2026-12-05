@@ -3212,10 +3212,9 @@ const DUNGEON_MOBS47={
 function guardFirePlayerAttack(next,mon,...args){const hp0=mon?.hp??0,r=next(mon,...args);ensureFoodState();if(mon&&mon.hp>0&&mon.hp<hp0&&state.status.fireCoat57>0&&globalThis.__MANRU_RANDOM57__()<.12){emitElementContact105('fire',entityFootprintCells57(mon),effectSource57(state.player),{directTarget:mon});const dealt=damageEntity(mon,2,state.player,'fire');if(dealt>0)floatText(mon.x,mon.y,'화염 -'+dealt,'#ff9c55',11,'fire');if(mon.hp<=0)killMonster(mon)}return r}
 function asuraDomainPlayerAttack(next,m,b=0,...rest){configureMonsterTraits(m);if(m?.role61==='asura'&&(m.asuraZone61||0)>0&&asuraDomainDist61(state.player,m)>(m.asuraRadius61||m.asuraRadius47||3)+.28){setPlayerAttackOutcome('blocked',m,{reason:'asura-domain'});m.alerted=true;floatText(m.x,m.y,'영역 밖 공격 무효','#d7b16e',9);addLog(`${m.name}의 아수라장이 영역 밖에서 시작된 직접 공격을 지웠다.`);return false}return next(m,b,...rest)}
 function elementBrandPlayerAttack(next,mon,b=0,...rest){const before=mon?.hp??0,contact=mon?entityFootprintCells57(mon):[],r=next(mon,b,...rest);if(mon&&mon.hp<before)applyWeaponBrandHit(state.player,mon,before-mon.hp,contact);return r}
-// the mantis scythe: struck at the very end of its reach, a creature that was untouched goes up in a diagonal blast of the forest's grass
+// the mantis scythe: struck at the very end of its reach, a creature that was untouched goes up in a diagonal blast of the forest's grass (every such strike, no cooldown)
 function mantisScytheHit(mon,pos,hp0,dist,w){
- const p=state.player,reach=weaponRange(p);if(!mon||!pos||dist<reach||hp0<(mon.maxHp||hp0)||state.turn<(p.mantisScytheReady105||0))return;
- p.mantisScytheReady105=state.turn+4;
+ const p=state.player,reach=weaponRange(p);if(!mon||!pos||dist<reach||hp0<(mon.maxHp||hp0))return;
  const ph=BOSS_ARENA_RULES.master.flash.phases[0],rays=flashBombRays(pos,3,flashRayDirs('diag')),cells=[{x:pos.x,y:pos.y},...rays.flatMap(q=>q.cells)],effect=effectSource57(p);
  flashDetonateFx(pos,rays,ph);floatText(pos.x,pos.y,'낫질 폭발','#cfe8a0',10);
  for(const m of state.monsters.slice()){if(m.hp<=0||!isHostileTarget57(m)||!entityFootprintCells57(m).some(c=>cells.some(q=>q.x===c.x&&q.y===c.y)))continue;
