@@ -218,7 +218,7 @@ function thornMudThrow(item,tx,ty){
  addField('rootWall',tx,ty,2,cells,{rootWall105:{id:'player',faction:entityFaction(p),credit:'player',element:'earth',damage:14,stunTurns:2}});
  burst(tx,ty,'#9a6a3a',16,.8);impact(tx,ty,'#6e4726',3);addLog(`${item.name}: 떨어진 자리 둘레 네 칸에 흙벽이 솟을 채비를 한다.`)}
 // the glow vial: it goes off at once, all round the drinker, in holy light; the drinker pays with five turns of blindness and a great noise
-const THORN_GLOW={damage:100,reach:3,stun:5,noise:24,color:'#fff1a8',rgb:'255,240,170'};
+const THORN_GLOW={damage:60,reach:3,stun:5,noise:24,color:'#fff1a8',rgb:'255,240,170'};
 function thornGlowDrink(item){
  const p=state.player,r=THORN_GLOW,rays=flashBombRays(p,r.reach,DIRS8),cells=[{x:p.x,y:p.y},...rays.flatMap(q=>q.cells)];
  flashDetonateFx(p,rays,{element:'holy',rgb:r.rgb,color:r.color});
