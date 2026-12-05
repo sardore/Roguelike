@@ -41,6 +41,8 @@ jobs:
         run: node tests/holy-fire-purify.mjs
       - name: A loaded arrow stack shows a small loaded tag, not a box over the whole slot
         run: node tests/ammo-loaded-tile.mjs
+      - name: Going back and forth between the thorn forest floors never rolls back, even onto a rebuilt floor
+        run: node tests/thorn-return.mjs
       - name: The merchant's sale list scrolls inside its frame
         run: node tests/shop-scroll.mjs
       - name: A run saved in a shop goes on after the shop's lists change (an item no longer sold is sold out)

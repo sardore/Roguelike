@@ -350,7 +350,8 @@ function branchTransition(portal){
  }
  if(state.branchContext105?.id==='palace')palaceApplyTide({deferHazard:true});
  if(state.branchContext105?.id==='mine'){mineEnsureEntrance();migrateMineAppearance105();}
- const anchor=state.branchPortals105.find(p=>p.id===portal.arrival);if(!anchor)throw Error('Missing arrival anchor '+portal.arrival);
+ // a floor rebuilt since the last visit (the thorn forest's second floor is rebuilt round the player) may have lost the door named for this arrival: then arrive by the door back to where the player came from, or any door of the floor
+ const anchor=state.branchPortals105.find(p=>p.id===portal.arrival)||state.branchPortals105.find(p=>p.to===oldKey)||state.branchPortals105.find(p=>p.kind==='branch'||p.kind==='entry');if(!anchor)throw Error('Missing arrival anchor '+portal.arrival);
  const cells=[...DIRS4,...DIRS8].map(([dx,dy])=>({x:anchor.x+dx,y:anchor.y+dy})).filter(q=>ReachabilityService.playerTerrainPassable(q.x,q.y)&&!OccupancyService.isOccupied(q.x,q.y));
  if(!cells.length)throw Error('Arrival blocked');Object.assign(state.player,cells[0]);state.player.smokeInside1005=false;summonPlaceFollowers105(followers);if(mineState()?.palaceControls105)mineTick();
  state.hazard1005={...(state.hazard1005||{armed:{},collapsed:{},lastWarn:{}}),...ward};if(thornDirBefore&&thornDirBefore!==thornRun().dir)thornRecenter(true);
