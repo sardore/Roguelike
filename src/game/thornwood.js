@@ -533,7 +533,7 @@ function buildThornwood(level){
   for(const[,fn,p]of plan){if(LAIR||rnd()>=p)continue;for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(nearStream(x,y))continue;if(fn(x,y))break}}
   for(let n=LAIR?0:ri(0,2);n>0;n--)for(const[gx0,gy0]of gaps){const x=gx0+ri(-1,1),y=gy0+ri(-1,1);if(!nearStream(x,y)&&buildShapedCabin(x,y))break}}
  // cabins and clearings sit in the walls between corridors, each tied to the maze by a short winding side trail
- if(L2){for(let t=0;t<900&&(T.cabins.length<20||T.clearings.length<9);t++){const x=ri(10,W-11),y=ri(10,H-11),r=rnd();if(r<.5&&T.cabins.length<20)buildCabin(x,y);else if(r<.7&&T.clearings.length<9)buildClearing(x,y)}}
+ if(L2){for(let t=0;t<2500&&(T.cabins.length<45||T.clearings.length<9);t++){const x=ri(10,W-11),y=ri(10,H-11),r=rnd();if(r<.6&&T.cabins.length<45)buildCabin(x,y);else if(r<.78&&T.clearings.length<9)buildClearing(x,y)}}
  else if(!LAIR)for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){const x=gx(i)+CS/2+ri(-1,1),y=gy(j)+CS/2+ri(-1,1);if(nearStream(x,y))continue;const r=rnd();if(r<.16)buildCabin(x,y);else if(r<.5)buildClearing(x,y)}
  for(let tries=0;tries<60&&T.cabins.length<4&&!L2&&!LAIR;tries++){const i=ri(0,cols-2),j=ri(0,rows-2),x=gx(i)+CS/2,y=gy(j)+CS/2;if(!nearStream(x,y))buildCabin(x,y)}
  // loops between neighbouring clearings
