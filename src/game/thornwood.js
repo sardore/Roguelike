@@ -232,6 +232,7 @@ function thornPotionThrow(item,tx,ty){
  const p=state.player,theme=item.thornPotion105,fx=THORN_POTION_FX[theme],col=fx.col;
  if(theme==='mud')return thornMudThrow(item,tx,ty);
  if(tx===p.x&&ty===p.y){const def=RELICS.find(r=>r.thornTheme105===theme);if(!def){toast('이 진액은 표식에 바를 수 없다. 던질 곳을 고르시오.');return}if(!p.relic?.thornTheme105||p.relic.thornTheme105===theme){toast(p.relic?.thornTheme105?'이미 이 진액이 발린 표식이다.':'끼고 있는 가시 표식이 없다.');return}/* never overwrite a relic that is not a thorn mark, whatever path reaches here */state.player.relic={...clone(def),count:1,identified:true};thornRun().theme=theme;thornRun().n=0;burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,def.name,col,12);identifyItem(item,'표식에 발라 확인');addLog(`${item.name}을 표식에 발랐다. ${def.name}으로 바뀌었다. 가시숲 2층의 숲이 새 기운에 끌린다.`);globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(state.player.relic);return}
+ if(theme==='fungus')return thornFungusThrow(item,tx,ty);
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const m=findMonsterAt(tx+dx,ty+dy);if(!m||m.hp<=0||!isHostileTarget57(m))continue;
   const dealt=damageEntity(m,fx.dmg,state.player,fx.el);if(dealt>0)floatText(m.x,m.y,'-'+dealt,col,12);
   if(m.hp>0)for(const[st,turns]of fx.st)applyCombatStatus(m,st,turns,1,{source:state.player});
@@ -239,6 +240,11 @@ function thornPotionThrow(item,tx,ty){
  identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 3×3에 ${fx.say}.`);
  if(theme==='honey')thornHoneyBees(tx,ty);
 }
+// the fungus vial bursts into a wide spore cloud: poison, blinding and hallucination gas all at once, over everyone standing in it
+function thornFungusThrow(item,tx,ty){
+ const p=state.player;
+ for(const status of ['poison','blind','drunk'])spawnJarGasField57(tx,ty,{status,duration:5,maxRadius:3,burstRadius:2,source:p});
+ burst(tx,ty,THORN_POTION_FX.fungus.col,22,1);identifyItem(item,'사용 효과 관찰');addLog(`${item.name}: 떨어진 자리에서 독·실명·환각 가스가 한꺼번에 피어올랐다.`)}
 // 벌집 진액의 단내가 벌을 부른다: 없음 40 · 벌떼 39 · 말벌 20 · 전기말벌 1. 숲의 야생 벌이라 'wild' 진영으로 나와 플레이어와 적을 가리지 않고 쏜다
 function thornHoneyBees(tx,ty){
  const roll=globalThis.__MANRU_RANDOM57__()*100,name=roll<40?null:roll<79?'벌떼':roll<99?'말벌':'전기말벌';if(!name)return null;
