@@ -354,7 +354,7 @@ function buildMirrorTower(level){
  if(vault){
   const cells=vault.cells.filter(c=>open(c)&&!onPath.has(k(c.x,c.y))),cx=vault.cells.reduce((n,c)=>n+c.x,0)/vault.cells.length,cy=vault.cells.reduce((n,c)=>n+c.y,0)/vault.cells.length;
   const spots=[];for(const c of cells.slice().sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy)))if(spots.length<3&&spots.every(s=>Math.hypot(s.x-c.x,s.y-c.y)>=2.5))spots.push(c);
-  const owned=new Set([...state.player.inventory,state.player.relic,state.player.trinket].filter(Boolean).map(x=>x.name)),exclusive=[...RELICS,...TRINKETS].filter(x=>x.vaultOnly&&!owned.has(x.name)),prizes=[];
+  const owned=new Set([...state.player.inventory,state.player.relic,state.player.trinket].filter(Boolean).map(x=>x.name)),exclusive=[...RELICS,...TRINKETS].filter(x=>x.vaultOnly&&!x.thornTheme105&&!owned.has(x.name)),prizes=[]; // 가시숲's marks are the forest's own, never a tower prize
   if(exclusive.length)prizes.push({...clone(exclusive[rand(0,exclusive.length-1)])});
   while(prizes.length<3)prizes.push(makeRandart(prizes.length%2?'trinket':'relic',5,{premium:true}));
   spots.forEach((c,i)=>{const item={...prizes[i],count:1,identified:true,curseImmune991:true};PlacementService.placeItem(item,c,{requireReachable:false})});

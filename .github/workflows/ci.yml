@@ -31,6 +31,10 @@ jobs:
         run: node tests/revive-code.mjs && node tests/revive-ui.mjs
       - name: Window frames follow the one frame rule (the frame is the window's border; nothing is painted over it)
         run: node tests/ui-frames.mjs
+      - name: A thorn mark worn as the relic takes one death and is used up
+        run: node tests/thorn-mark-revive.mjs
+      - name: The merchant's sale list scrolls inside its frame
+        run: node tests/shop-scroll.mjs
       - name: A note's dog-ear turns the way the player pulls it and carries on that way when let go
         run: node tests/story-peel.mjs
       - name: Behaviour and screenshots on the QA build (seeded replay, V40 saves, floors, debug arena, pinned fonts)
