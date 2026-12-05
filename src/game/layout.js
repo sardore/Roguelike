@@ -676,7 +676,7 @@ function architecture47(a,rs){const t=LEGEND_TILES49[a.id],spec=LEGEND_DUNGEON_L
  // Water is physically connected outside the masonry buildings; other hazards occupy courtyards, never necessary routes.
  if(a.id==='water_crossbow')for(const r of rs.filter(r=>r.kind==='court')){for(let yy=r.y+1;yy<r.y+r.h-1;yy++)if(yy!==r.cy)setTerrainTile58(state.map,r.x+1,yy,TT.WATER);for(const p of r.ports){setTerrainTile58(state.map,p.x-p.dx,p.y-p.dy,t.bridge)}addDecor47(r.x+1,r.y+1,'waterfall','삼단 낙수 수문');state.legendLights49.push({x:r.x+1,y:r.y+2,color:'#72b8af',r:4,power:.22})}
  for(const p of state.legendPaths49){for(let i=3;i<p.cells.length-3;i+=7){const q=p.cells[i];addDecor47(q.x,q.y,'route','회랑 인레이');}}
- for(const i of spec.bonus){const r=rs[i],x=r.x+2,y=r.y+r.h-2;PlacementService.placeItem({...clone(CONSUMABLES.find(v=>v.type==='potion')||CONSUMABLES[0]),x,y,count:1});}
+ for(const i of spec.bonus){const r=rs[i],x=r.x+2,y=r.y+r.h-2;PlacementService.placeItem({...clone(CONSUMABLES.find(v=>v.type==='potion'&&v.potionKind==='heal_small')||CONSUMABLES[0]),x,y,count:1});}
 }
 function buildIndoorLandmark105(map,r,id){
  const w=r.w,h=r.h,cx=r.cx-r.x,cy=r.cy-r.y,kind=r.landmark105,flip=rand(0,1);r.landmarkFlip105=flip;
