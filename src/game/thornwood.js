@@ -135,7 +135,7 @@ function thornRosterDefs(){
 
 // ---- the cauldrons of the forest: a real hearth-pot (lit, or put out until fire is brought back), brewed once from the remains of the forest's own creatures
 const THORN_REMAIN_OF=Object.freeze({'쐐기벌레':'쐐기 허물','벌레덤불':'쐐기 허물','알벌레':'쐐기 허물','독가스 덩굴':'포자 줄기','환각 포자초':'포자 줄기','실명 안개초':'포자 줄기','가루나방':'나방 가루','모기':'말벌 침','말벌':'말벌 침','전기말벌':'말벌 침','개미':'개미 턱','독개미':'개미 턱','불개미':'개미 턱','병갑충':'개미 턱','철갑충':'개미 턱','푸른가시뱀':'허물 조각','매미 허물':'허물 조각','큰사마귀':'허물 조각'});
-const THORN_BREW_LIMIT=4,THORN_REMAIN_CAP=5,THORN_REMAIN_BASE=.26,THORN_REMAIN_DECAY=.62;
+const THORN_BREW_LIMIT=4,THORN_BREW_MAX=6,THORN_REMAIN_CAP=5,THORN_REMAIN_BASE=.26,THORN_REMAIN_DECAY=.62;
 // what each remain pulls toward when brewed: its own kinds of vial are common, the three marks' vials (blood, fungus, web) are very rare
 const THORN_REMAIN_BREW=Object.freeze({
  '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,mud:1.5,glow:.4,blood:.06,fungus:.06,web:.06},
@@ -188,10 +188,15 @@ function thornRemainDrop(mon){
  PlacementService.placeItem({...clone(proto),count:n},{x:mon.x,y:mon.y},{requireReachable:false});floatText(mon.x,mon.y,name,'#d8c89a',9)}
 // what the pot gives: most of what comes out is a vial of the forest, the rest an ordinary one
 const THORN_POTION_OF=Object.freeze({blood:'thorn_blood',fungus:'thorn_fungus',web:'thorn_web',thorn:'thorn_thorn',rot:'thorn_rot',honey:'thorn_honey',shell:'thorn_shell',glow:'thorn_glow',mud:'thorn_mud'});
+// more of one remain pulls harder: each kind weighs by the square of how many went in, the three marks' vials grow with the whole
+// pot (x the number of remains), and a fuller pot gives a forest vial more often (72% with two remains, up to 92%)
+const THORN_MARK_VIALS=Object.freeze(['blood','fungus','web']);
 function thornBrew(sel){
- const weights={};for(const v of sel){const d=THORN_REMAIN_BREW[v.item.name];if(d)for(const[t,w]of Object.entries(d))weights[t]=(weights[t]||0)+w}
+ const weights={};let total=0;
+ for(const v of sel){const n=Math.max(1,v.n|0);total+=n;const d=THORN_REMAIN_BREW[v.item.name];if(d)for(const[t,w]of Object.entries(d))weights[t]=(weights[t]||0)+w*n*n}
+ for(const t of THORN_MARK_VIALS)if(weights[t])weights[t]*=Math.max(1,total);
  const themes=Object.keys(weights),rnd=globalThis.__MANRU_RANDOM57__;let potion=null;
- if(themes.length&&rnd()<.72){let r=rnd()*themes.reduce((a,t)=>a+weights[t],0);let pick=themes[0];for(const t of themes){if((r-=weights[t])<0){pick=t;break}}potion=THORN_POTION_OF[pick]}
+ if(themes.length&&rnd()<Math.min(.92,.72+.05*Math.max(0,total-2))){let r=rnd()*themes.reduce((a,t)=>a+weights[t],0);let pick=themes[0];for(const t of themes){if((r-=weights[t])<0){pick=t;break}}potion=THORN_POTION_OF[pick]}
  else{const pool=['heal_small','heal_small','heal_medium','cleanse','focus','makgeolli','smoke'];potion=pool[Math.floor(rnd()*pool.length)]}
  const def=(window.MANRU_POTIONS||[]).find(q=>q.potionKind===potion)||(window.MANRU_POTIONS||[]).find(q=>q.potionKind==='heal_small');
  return{...clone(def),count:1}}

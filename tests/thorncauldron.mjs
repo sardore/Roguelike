@@ -32,8 +32,8 @@ try {
       S.player.inventory = S.player.inventory.filter(i => i.type !== 'ingredient');
       for (const nm of ['쐐기 허물', '포자 줄기', '말벌 침', '개미 턱']) tc.give({ ...tc.proto(nm), count: 2 });
       r.opened = tc.open(cx, cy) !== false && tc.V57.open; r.cookingSheetClosed = !tc.COOK.cookOpen; { const pn = tc.panel(); r.ownPanel = !!pn && pn.classList.contains('show') && !pn.querySelector('#cookBookList57') && !/비방|조리 도감/.test(pn.textContent) }
-      const inv = S.player.inventory; tc.V57.selected.clear(); inv.forEach((it, i) => { if (it.thornRemain105 && tc.V57.selected.size < 3) tc.V57.selected.add(i) });
-      const before = inv.filter(i => i.type === 'potion').length; r.brewed = tc.cookSel(); r.used = T.cauldrons[key].used;
+      const inv = S.player.inventory; tc.V57.selected.clear(); inv.forEach((it, i) => { if (it.thornRemain105 && tc.V57.selected.size < 3) tc.V57.selected.set(i, it.name === '쐐기 허물' ? 2 : 1) }); const shed0 = inv.find(i => i.name === '쐐기 허물')?.count || 0;
+      const before = inv.filter(i => i.type === 'potion').length; r.brewed = tc.cookSel(); r.used = T.cauldrons[key].used; r.shedLeft = (S.player.inventory.find(i => i.name === '쐐기 허물')?.count || 0); r.shed0 = shed0;
       r.gotPotion = S.player.inventory.filter(i => i.type === 'potion').length > before || S.player.inventory.some(i => i.type === 'potion' && /진액|비약|막걸리|물약|연막|정화|집중/.test(i.name) );
       tc.V57.open = false; const again = tc.open(cx, cy); r.denied = again === false;
       // vial looks: seven forest potions, seven different shapes of their own, shuffled per run
@@ -50,6 +50,15 @@ try {
       // brewing: the three marks' vials are very rare
       let marks = 0, forestV = 0; const sel = ['쐐기 허물', '말벌 침'].map(n => ({ item: { ...tc.proto(n), count: 1 } }));
       for (let i = 0; i < 600; i++) { const p = tc.brew(sel); if (/thorn_(blood|fungus|web)/.test(p.potionKind)) marks++; if (/^thorn_/.test(p.potionKind)) forestV++ } r.marks = marks; r.forestV = forestV;
+      // more of one remain pulls much harder: four moth powders bring a mark's vial far more often than one moth powder with a wasp sting
+      { const brewMarks = (sel) => { let m = 0; for (let i = 0; i < 800; i++) if (/thorn_(blood|fungus|web)/.test(tc.brew(sel).potionKind)) m++; return m };
+        r.mothOne = brewMarks([{ item: { ...tc.proto('나방 가루'), count: 1 }, n: 1 }, { item: { ...tc.proto('말벌 침'), count: 1 }, n: 1 }]);
+        r.mothFour = brewMarks([{ item: { ...tc.proto('나방 가루'), count: 4 }, n: 4 }]) }
+      // the pot sheet: each press puts one more in, up to the stack, and a press past that takes the kind out
+      { tc.give({ ...tc.proto('나방 가루'), count: 3 }); T.cauldrons[key].used = false; tc.V57.open = false; tc.open(cx, cy);
+        const idx = S.player.inventory.findIndex(i => i.name === '나방 가루'), btn = () => tc.panel().querySelector(`[data-thornpot105="${idx}"]`);
+        const seq = []; for (let i = 0; i < 4; i++) { btn().click(); seq.push(tc.V57.selected.get(idx) || 0) } r.pressSeq = seq.join(',');
+        btn().click(); btn().click(); r.pressLabel = btn().textContent; tc.V57.open = false }
       // the glow vial goes off at once in holy light and stuns the drinker; the mud vial raises four earthen walls
       tc.build('thorn', 2); S = tc.state(); S.player.hp = 1e6; S.player.maxHp = 1e6; S.player.baseMaxHpPermanent = 1e6;
       { const foe = tc.sp('쐐기벌레', S.player.x + 1, S.player.y); if (foe) { foe.hp = foe.maxHp = 5000; const h0 = foe.hp; const g = { ...tc.potDef('thorn_glow'), count: 1 }; tc.give(g); tc.drink(S.player.inventory.find(i => i.potionKind === 'thorn_glow')); r.glowHit = h0 - foe.hp; r.glowStun = (S.status.stun || 0) > 0 || (S.player.stunned || 0) > 0; r.glowGone = !S.player.inventory.some(i => i.potionKind === 'thorn_glow') }
@@ -76,8 +85,13 @@ try {
   assert.ok(out.slabs >= 1, '큰 가시 함정');
   assert.ok(out.capDropped <= 5 && out.capCount <= 5, '같은 유해는 한 판에 최대 5개 ' + out.capDropped + '/' + out.capCount);
   assert.ok(out.marks < out.forestV * 0.05, '핏빛·균사·거미 진액은 매우 드물다 ' + out.marks + '/' + out.forestV);
+  assert.equal(out.shed0 - out.shedLeft, 2, '쐐기 허물 두 개를 넣으면 두 개가 빠진다');
+  assert.ok(out.mothFour > out.mothOne * 1.6 && out.mothFour > 800 * 0.5, '나방 가루를 많이 넣으면 표식 진액이 크게 늘어난다 ' + out.mothOne + '→' + out.mothFour);
+  assert.equal(out.pressSeq, '1,2,3,0', '누를 때마다 하나씩 더 넣고, 다 넣은 뒤 누르면 뺀다');
+  assert.ok(/2\/3개/.test(out.pressLabel), '넣은 개수가 보인다 ' + out.pressLabel);
   assert.ok(out.forestV > 300, '진액이 나오는 경우가 많다 ' + out.forestV);
   assert.ok(out.smallSpikes > 30, '작은 가시 함정 빈도 ' + out.smallSpikes);
   assert.equal(errors.length, 0, errors.join('|'));
   console.log('thorncauldron: ok');
+  await s.close();
 } finally { await browser.close(); }
