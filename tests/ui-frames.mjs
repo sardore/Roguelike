@@ -1,5 +1,5 @@
 // Run after npm run build:qa. 창 테두리 공통 규칙: 열 수 있는 창마다(PC·모바일) 테두리가 있는 창(.uiFrame.major/.minor)은
-// 테두리 그림이 그려지고, 창 안쪽에 걸친 테두리 부분이 실제 테두리 두께(--frame-w - --frame-out)이며, 내용을 그 안에서 자른다
+// 테두리 그림이 그려지고, 창 안쪽에 걸친 나무 부분만 실제 테두리 두께(--frame-wood - --frame-out)이며, 내용을 그 안에서 자른다
 // (overflow가 visible이 아니다). 그래서 창 안의 어떤 내용도 테두리 위에 그려질 수 없다. 창 바탕은 불투명해서 뒤의 게임이 비치지 않고,
 // 창 밖으로 나온 테두리까지 화면 안에 있다.
 import assert from 'node:assert/strict';
@@ -9,7 +9,9 @@ import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 const browser = await launch(), root = path.resolve('dist-qa'), bad = [], seen = new Set();
 // a window that is shut by sliding it off screen (the drawer) is not open
 const audit = (s, where) => s.page.evaluate(where => [...document.querySelectorAll('.uiFrame.major,.uiFrame.minor')].filter(e => { const r = e.getBoundingClientRect(); return e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight }).map(e => {
-  const cs = getComputedStyle(e), want = parseFloat(cs.getPropertyValue('--frame-w')) - parseFloat(cs.getPropertyValue('--frame-out'));
+  // custom properties come back as written (calc(...)), so measure them as lengths
+  const len = v => { const i = document.createElement('i'); i.style.cssText = `position:absolute;width:var(${v})`; e.append(i); const w = i.getBoundingClientRect().width; i.remove(); return w };
+  const cs = getComputedStyle(e), out = len('--frame-out'), want = len('--frame-wood') - out;
   const name = e.id || e.className.split(' ')[0], widths = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(cs[`border${k}Width`]));
   const problems = [];
   if (!cs.borderImageSource.startsWith('url(')) problems.push('테두리 그림 없음');
@@ -21,7 +23,7 @@ const audit = (s, where) => s.page.evaluate(where => [...document.querySelectorA
   const solidImage = layers.some(l => /gradient/.test(l) && !/transparent/.test(l) && (l.match(/rgba?\([^)]*\)/g) || []).every(c => alpha(c) >= 1));
   if (alpha(cs.backgroundColor) < 1 && !solidImage) problems.push(`바탕이 비침 (${cs.backgroundColor})`);
   // the whole frame, including the part standing outside the window, stays on screen
-  const out = parseFloat(cs.getPropertyValue('--frame-out')) || 0, r = e.getBoundingClientRect();
+  const r = e.getBoundingClientRect();
   const cut = [r.left - out < -.5 && '왼쪽', r.top - out < -.5 && '위', r.right + out > innerWidth + .5 && '오른쪽', r.bottom + out > innerHeight + .5 && '아래'].filter(Boolean);
   if (cut.length) problems.push(`테두리가 화면 밖으로 잘림 (${cut.join('·')})`);
   return { name, where, problems };
