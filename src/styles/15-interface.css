@@ -868,7 +868,7 @@
       body.mf75-clean #releaseGearDesktop70{display:none!important}
       body.mf75-clean #canvasWrap{padding:58px 0 64px!important}
       body.mf75-clean #mobileControls{display:flex!important;position:absolute!important;left:auto!important;right:12px!important;bottom:12px!important;width:auto!important;height:auto!important;align-items:end!important;justify-content:flex-end!important;transform:none!important}
-      body.mf75-clean #mobileControls .pad{display:none!important}
+      body.mf75-clean:not(.client-mobile9) #mobileControls .pad{display:none!important}
       body.mf75-clean #mobileControls .actions.quickbar{grid-template-columns:repeat(6,52px)!important;grid-template-rows:52px!important}
       body.mf75-clean #mobileControls .actions.quickbar button,body.mf75-clean #mobileControls .actions.quickbar button.ux54-hidden{width:52px!important;min-width:52px!important;height:52px!important;min-height:52px!important}
       body.mf75-clean #padToggle58{display:none!important}
