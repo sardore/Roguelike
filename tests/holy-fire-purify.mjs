@@ -24,6 +24,9 @@ try {
     r.used = use(); r.cursedAfter = !!p.armor.curse991; r.purified = !!p.armor.cursePurified991;
     // nothing cursed: it is still used, as a cleanse and a fire ward
     r.usedClean = use(); r.ward = S.elementWard74?.element || null;
+    // the holy wood talisman does the same
+    hf.curse(p.armor, { hostile: true, actor: p }); r.woodBefore = !!p.armor.curse991;
+    { const t = { ...globalThis.__MANRU_TALISMAN74_ACTIONS__.fusionItem('f_holy_grass'), count: 1, identified: true }; p.inventory.push(t); hf.use(p.inventory.indexOf(t)); r.woodAfter = !!p.armor.curse991 }
     // the guard-blink talisman: aimed at a safe cell, it blinks there and washes one gear curse away too
     hf.curse(p.armor, { hostile: true, actor: p }); r.gbCursedBefore = !!p.armor.curse991;
     { const A = globalThis.__MANRU_TALISMAN74_ACTIONS__, t = { ...A.fusionItem('f_guardblink'), count: 1, identified: true }; p.inventory.push(t); hf.use(p.inventory.indexOf(t)); r.gbTargeting = A.target();
@@ -40,6 +43,7 @@ try {
   assert.equal(out.gbCursedBefore, true, '호축부적 시험용 저주가 걸리지 않음');
   assert.equal(out.gbUsed && out.gbMoved, true, '호축부적으로 점멸하지 못함 ' + JSON.stringify(out));
   assert.equal(out.gbCursedAfter, false, '호축부적을 썼는데 저주가 남음 ' + JSON.stringify(out));
+  assert.equal(out.woodBefore && !out.woodAfter, true, '성목부적을 썼는데 저주가 남음 ' + JSON.stringify(out));
   console.log('ok holy-fire-purify');
   await s.close();
 } finally { await browser.close(); }
