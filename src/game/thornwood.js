@@ -138,13 +138,13 @@ const THORN_REMAIN_OF=Object.freeze({'쐐기벌레':'쐐기 허물','벌레덤�
 const THORN_BREW_LIMIT=4,THORN_BREW_MAX=6,THORN_REMAIN_CAP=5,THORN_REMAIN_BASE=.26,THORN_REMAIN_DECAY=.62;
 // what each remain pulls toward when brewed: its own kinds of vial are common, the three marks' vials (blood, fungus, web) are very rare
 const THORN_REMAIN_BREW=Object.freeze({
- '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,mud:1.5,glow:.4,blood:.06,fungus:.06,web:.06},
- '포자 줄기':{rot:8,thorn:3,honey:1.5,mud:2,glow:.4,fungus:.15,blood:.05,web:.05},
+ '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,mud:3.75,glow:1,blood:.06,fungus:.06,web:.06},
+ '포자 줄기':{rot:8,thorn:3,honey:1.5,mud:5,glow:1,fungus:.15,blood:.05,web:.05},
  // the one remain that draws out the marks' own vials
- '나방 가루':{shell:4,honey:3,thorn:1,glow:.8,mud:.8,blood:3,fungus:3,web:3},
- '말벌 침':{honey:10,thorn:3,shell:2,glow:1.5,mud:.6,blood:.15,fungus:.05,web:.05},
- '개미 턱':{rot:6,shell:5,thorn:3,mud:3,glow:.5,fungus:.08,blood:.05,web:.05},
- '허물 조각':{shell:10,rot:2,honey:2,glow:2,mud:.8,web:.12,blood:.05,fungus:.05}});
+ '나방 가루':{shell:4,honey:3,thorn:1,glow:2,mud:2,blood:3,fungus:3,web:3},
+ '말벌 침':{honey:10,thorn:3,shell:2,glow:3.75,mud:1.5,blood:.15,fungus:.05,web:.05},
+ '개미 턱':{rot:6,shell:5,thorn:3,mud:7.5,glow:1.25,fungus:.08,blood:.05,web:.05},
+ '허물 조각':{shell:10,rot:2,honey:2,glow:5,mud:2,web:.12,blood:.05,fungus:.05}});
 // a thorn mark worn as the relic takes its wearer's death once, whatever the death: the mark crumbles, the harmful states are washed
 // off and the wearer gets up again at half health where they fell (out of water or the void the way the wards do it, off lava or
 // mercury onto the nearest firm ground). The forest takes its price: two pieces of the gear being worn (as many as can still take
@@ -231,7 +231,7 @@ function thornGlowDrink(item){
 function thornPotionThrow(item,tx,ty){
  const p=state.player,theme=item.thornPotion105,fx=THORN_POTION_FX[theme],col=fx.col;
  if(theme==='mud')return thornMudThrow(item,tx,ty);
- if(tx===p.x&&ty===p.y){const def=RELICS.find(r=>r.thornTheme105===theme);if(!def){toast('이 진액은 표식에 바를 수 없다. 던질 곳을 고르시오.');return}if(!p.relic?.thornTheme105||p.relic.thornTheme105===theme){toast(p.relic?.thornTheme105?'이미 이 진액이 발린 표식이다.':'끼고 있는 가시 표식이 없다.');return}/* never overwrite a relic that is not a thorn mark, whatever path reaches here */state.player.relic={...clone(def),count:1,identified:true};thornRun().theme=theme;thornRun().n=0;burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,def.name,col,12);identifyItem(item,'표식에 발라 확인');addLog(`${item.name}을 표식에 발랐다. ${def.name}으로 바뀌었다. 가시숲 2층의 숲이 새 기운에 끌린다.`);globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(state.player.relic);return}
+ if(tx===p.x&&ty===p.y)return thornVialSelfSplash(item,theme);
  if(theme==='fungus')return thornFungusThrow(item,tx,ty);
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const m=findMonsterAt(tx+dx,ty+dy);if(!m||m.hp<=0||!isHostileTarget57(m))continue;
   const dealt=damageEntity(m,fx.dmg,state.player,fx.el);if(dealt>0)floatText(m.x,m.y,'-'+dealt,col,12);
@@ -246,6 +246,23 @@ function thornFungusThrow(item,tx,ty){
  const kinds=['poison','blind','drunk'],rnd=globalThis.__MANRU_RANDOM57__;kinds.splice(Math.floor(rnd()*3),1);
  for(const status of kinds)spawnJarGasField57(tx,ty,{status,duration:10,maxRadius:3,burstRadius:2,source:p});
  burst(tx,ty,THORN_POTION_FX.fungus.col,22,1);identifyItem(item,'사용 효과 관찰');const say={poison:'독',blind:'실명',drunk:'환각'};addLog(`${item.name}: 떨어진 자리에서 ${kinds.map(s=>say[s]).join('·')} 가스가 피어올랐다.`)}
+// a mark vial splashed on the thrower's own cell: it heals and leaves a buff of its own colour, and it coats a worn thorn mark of another colour
+const THORN_SELF_SPLASH=Object.freeze({
+ blood:{heal:.3,st:{markCrit:8,haste:8},say:'치명 +22%·공격 +1 8턴'},
+ fungus:{heal:.25,st:{regen:10,poisonResist57:10},clear:['poison','illness'],say:'재생 10턴·독 저항 10턴·중독과 중병 해제'},
+ web:{heal:.25,st:{evade:8,swift:6},say:'회피 +3 8턴·신속 6턴'},
+ thorn:{heal:.25,st:{fortify:8,ward:8},say:'강골(방어 +3)·가호(방어 +2) 8턴'},
+ rot:{heal:.4,cleanse:true,say:'해로운 상태 모두 해제'}});
+function thornVialSelfSplash(item,theme){
+ const p=state.player,fx=THORN_SELF_SPLASH[theme],col=THORN_POTION_FX[theme].col;if(!fx){toast('이 진액은 자기 자리에 뿌릴 수 없다. 던질 곳을 고르시오.');return}
+ const healed=recoverCombatHealth(p,Math.max(1,Math.round(p.maxHp*fx.heal)));
+ for(const[st,turns]of Object.entries(fx.st||{}))state.status[st]=Math.max(state.status[st]||0,turns+1);
+ for(const st of fx.clear||[])state.status[st]=0;if(fx.cleanse)cleanseStatuses(state.status);
+ burst(p.x,p.y,col,24,1.1);floatText(p.x,p.y,'+'+(Number(healed)||0),col,12);identifyItem(item,'자기 자리에 뿌려 확인');
+ addLog(`${item.name}을 몸에 뿌렸다. 체력 ${Math.round(fx.heal*100)}% 회복 · ${fx.say}.`);
+ const def=RELICS.find(r=>r.thornTheme105===theme);
+ /* only a thorn mark of another colour is coated; never overwrite a relic that is not a thorn mark */
+ if(def&&p.relic?.thornTheme105&&p.relic.thornTheme105!==theme){p.relic={...clone(def),count:1,identified:true};thornRun().theme=theme;thornRun().n=0;floatText(p.x,p.y,def.name,col,12);addLog(`표식에도 스며들어 ${def.name}으로 바뀌었다. 가시숲 2층의 숲이 새 기운에 끌린다.`);globalThis.__MANRU_ITEM_IDENTITY991__?.markGear?.(p.relic)}}
 // 벌집 진액의 단내가 벌을 부른다: 없음 40 · 벌떼 39 · 말벌 20 · 전기말벌 1. 숲의 야생 벌이라 'wild' 진영으로 나와 플레이어와 적을 가리지 않고 쏜다
 function thornHoneyBees(tx,ty){
  const roll=globalThis.__MANRU_RANDOM57__()*100,name=roll<40?null:roll<79?'벌떼':roll<99?'말벌':'전기말벌';if(!name)return null;
