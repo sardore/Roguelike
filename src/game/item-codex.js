@@ -126,6 +126,7 @@ const ItemCodex=(()=>{
      copy.append(desc);
     }
     row.append(copy);
+    if(found){row.tabIndex=0;row.onclick=()=>showDetail(item);row.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showDetail(item)}}}
     fragment.append(row);
    }
    list.replaceChildren(fragment);
@@ -133,6 +134,21 @@ const ItemCodex=(()=>{
    empty.hidden=visible.length!==0;
   }
 
+  // A found entry opens the same information the bag's inspect card shows, in a window over the codex.
+  const detail=document.getElementById('itemCodexDetail');
+  function showDetail(item){
+   let html='';
+   try{html=simpleHtml986(itemInfo({...item,identified:true,codexView:true}))}
+   catch(error){ignoreError('item codex detail fell back to the description',error);html=''}
+   document.getElementById('itemCodexDetailArt').innerHTML=globalThis.__MANRU_ITEM_ART_R7__.iconHtml(item);
+   document.getElementById('itemCodexDetailType').textContent=itemTypeLabel(item.type);
+   document.getElementById('itemCodexDetailName').textContent=item.name;
+   const body=document.getElementById('itemCodexDetailBody');
+   if(html)body.innerHTML=html;else body.textContent=item.desc||item.ability||'';
+   if(!detail.open)detail.showModal();
+  }
+  document.getElementById('itemCodexDetailClose').onclick=()=>detail.close();
+  detail.onclick=event=>{if(event.target===detail)detail.close()};
   document.getElementById('itemCodexBtn').onclick=()=>{
    if(dialog.open)return;
    entries=rows();
@@ -142,7 +158,7 @@ const ItemCodex=(()=>{
    render();
    dialog.showModal();
   };
-  document.getElementById('itemCodexClose').onclick=()=>dialog.close();
+  document.getElementById('itemCodexClose').onclick=()=>{if(detail.open)detail.close();dialog.close()};
   category.onchange=render;
   search.oninput=render;
  }
