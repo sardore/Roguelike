@@ -1,0 +1,28 @@
+name: Refresh baseline (one-off)
+on:
+  push:
+    branches: [baseline-refresh-486]
+permissions:
+  contents: write
+jobs:
+  refresh:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx --yes playwright@1.56.1 install --with-deps chromium
+      - run: node tools/build.mjs --qa
+      - run: node tests/run.mjs --update --skip render
+      - name: Commit refreshed baseline
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/baseline
+          git commit -m "기준선 갱신: 가시숲·말벌나무·사마귀 등 의도한 변경이 쌓인 뒤 CI 환경에서 다시 기록" || echo nothing
+          git push
