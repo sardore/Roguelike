@@ -61,6 +61,8 @@ jobs:
         run: node tests/mirror-vault.mjs
       - name: The mantis scythe's blast fires on a wounded enemy struck at the end of its reach
         run: node tests/mantis-scythe.mjs
+      - name: A found item in the item codex opens its information window
+        run: node tests/item-codex-detail.mjs
       - name: A thorn hall leaves charcoal instead of a vial the player already carries two of
         run: node tests/hall-reward-charcoal.mjs
       - name: The merchant's sale list scrolls inside its frame

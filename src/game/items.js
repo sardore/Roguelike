@@ -487,12 +487,12 @@ const AMMO_TYPES=[
   function isLegacyUpgrade(i){return !!i&&(i.name==='개량 인장'||i.type==='upgrade')}
   function isUpgrade(i){return !!i&&(i.talismanKind==='upgrade'||isLegacyUpgrade(i))}
   function unidentifiedItem(it){
-    if(!it||it.mineItem105||it.branchExclusive105)return false;const api=globalThis.__MANRU_CONSUMABLE56_ACTIONS__;
+    if(!it||it.mineItem105||it.branchExclusive105||it.codexView)return false;const api=globalThis.__MANRU_CONSUMABLE56_ACTIONS__; /* the item codex shows what the player has already found, fully known */
     if(it.type==='potion')return !api?.knownPotion?.(it);
     if(it.type==='talisman')return !api?.knownTalisman?.(it);
     return it.identified===false||it.isIdentified===false||it.unidentified===true;
   }
-  function itemPublicName(it){if(it?.mineItem105)return it.name;if(it?.branchExclusive105)return it.name;
+  function itemPublicName(it){if(it?.mineItem105||it?.codexView)return it.name;if(it?.branchExclusive105)return it.name;
     if(it?.type==='potion'||it?.type==='talisman')return globalThis.__MANRU_CONSUMABLE56_ACTIONS__?.publicName?.(it)||(it.type==='potion'?'미확인 약병':'미확인 부적');
     if(it&&(it.identified===false||it.isIdentified===false||it.unidentified===true))return'미감정 물건';
     return it?.name||'물품';

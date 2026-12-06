@@ -162,3 +162,19 @@ body.title-class-mode #titleCorner{display:none}
 #itemCodexList small{color:#c0a37b;margin-bottom:2px}
 #itemCodexList p{margin:5px 0 0;color:#ceba9b;line-height:1.45}
 #itemCodexEmpty{margin:0;color:#c0a37b}
+#itemCodexList li:not([data-locked]){cursor:pointer}
+#itemCodexList li:not([data-locked]):is(:hover,:focus-visible){border-color:#9a7246;background:#26190f;outline:none}
+#itemCodexDetail{width:min(460px,calc(100vw - 36px));max-height:calc(100dvh - 48px);box-sizing:border-box;margin:auto;padding:clamp(14px,3vw,22px);border-color:#8e653b;border-radius:10px;background:linear-gradient(155deg,#2a1b10,#150d08);color:#ead2a8;overflow:auto;overscroll-behavior:contain}
+#itemCodexDetail::backdrop{background:#080503a0}
+#itemCodexDetail header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #63442a;padding-bottom:10px;margin-bottom:10px}
+#itemCodexDetail header>div{flex:1;min-width:0}
+#itemCodexDetail small{display:block;color:#c0a37b}
+#itemCodexDetail h3{margin:2px 0 0;font-size:calc(19px * var(--ui-font-scale,1));color:#f3d49a;overflow-wrap:anywhere}
+#itemCodexDetailArt{width:44px;height:44px;flex:none;display:block;position:relative}
+#itemCodexDetailArt img,#itemCodexDetailArt .v56PotionIcon{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+#itemCodexDetailBody{line-height:1.5;overflow-wrap:anywhere}
+#itemCodexDetailBody :is(.inspectMeta986,.inspectStats986){display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+#itemCodexDetailBody .inspectMeta986 span{padding:4px 7px;border:1px solid #4f3826;background:#100a06;color:#9f8666;font:800 calc(10px * var(--ui-font-scale, 1)) ui-monospace,monospace}
+#itemCodexDetailBody .inspectStats986 span{padding:5px 8px;border:1px solid #6a482d;background:#160e09;color:#e0c18e;font:900 calc(11px * var(--ui-font-scale, 1)) ui-monospace,monospace}
+#itemCodexDetailBody .inspectDesc986{margin:10px 0 0;color:#c6b293;line-height:1.7;word-break:keep-all}
+#itemCodexDetailBody .inspectHint986{margin-top:12px;padding:9px 11px;border-left:3px solid #91603a;background:linear-gradient(90deg,#1a1009,rgba(20,12,7,.55));color:#b7a080;font-size:calc(11px * var(--ui-font-scale, 1))}
