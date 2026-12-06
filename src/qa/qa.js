@@ -847,12 +847,12 @@ globalThis.__MANRU_QA_FEATURES__={
     const from=state.floor-1;let descend='ok';try{runDescendEffects(from)}catch(e){descend=String(e.message||e)}
     return{costs,panels,inventory,descend};
   },
-  // citadel furnishings: enter the citadel branch and draw every furnished cell through the map's cell painter
+  // citadel furnishings: enter the citadel branch and draw every furniture tile (and anvil) through the map's cell painter
   // (drawBranchCell, which queues the furnishing for the foreground pass); report per furnishing kind how many cells
   // were queued with a tile and how many failed
   citadel(){
     const ok=branchTransition({id:'qa-features',to:'citadel:1',arrival:'up'});
-    const props=Object.entries(state.branchTerrain105?.props||{}),kinds={};
+    const props=Object.entries(state.branchTerrain105?.props||{}).filter(([key,prop])=>{const [x,y]=key.split(",").map(Number);return prop==='anvil'||state.map[y][x]!==TT.STONE_PATH}),kinds={};
     for(const [key,prop] of props){
       const [x,y]=key.split(",").map(Number),fg=[],r=(kinds[prop]||={cells:0,drawn:0,failed:0,tile:null});r.cells++;
       X.save();try{drawBranchCell(state.map[y][x],x*TILE,y*TILE,x,y,fg);const item=fg.find(v=>v.x===x&&v.y===y&&Number.isFinite(v.t));if(item){r.drawn++;r.tile=item.t}}catch(e){r.failed++;r.error=String(e.message||e)}finally{X.restore()}
