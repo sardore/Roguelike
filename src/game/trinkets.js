@@ -356,8 +356,8 @@ function makeRandart(slot,tier=3,opts={},rnd=()=>globalThis.__MANRU_RANDOM57__()
   // A low-tier piece has room for few things: at most 1 + tier distinct positive traits (a debuff taken on does not count),
   // and opening a new one costs more than deepening one it already has, so cheap +1s do not pile up as separate lines.
   const traitCap=premium?7:1+tier,openCost=premium?0:.6;
-  // A fixed bag size (code 1005) is bought out of the same budget as any rolled effect.
-  if(opts.bagSlots){it.bagSlots=opts.bagSlots;budget-=1.6+openCost}
+  // A fixed bag size (code 1005) is bought out of the same budget, priced by how far it exceeds the tier's own bag effect.
+  if(opts.bagSlots){it.bagSlots=opts.bagSlots;budget-=1.6*opts.bagSlots/specials.bagSlots()+openCost}
   const traitCount=()=>CHARM_STATS.filter(k=>it[k]>0).length+Object.values(it.resist).filter(v=>v>0).length+Object.keys(specials).filter(k=>it[k]!=null).length+(it.quirk?1:0);
   const owned=()=>[...CHARM_STATS.filter(k=>it[k]>0).map(k=>['stat',k]),...Object.keys(it.resist).filter(e=>it.resist[e]>0).map(e=>['resist',e])];
   for(let guard=0;guard<60&&budget>=.5;guard++){
