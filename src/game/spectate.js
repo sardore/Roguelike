@@ -204,6 +204,8 @@ const Spectate={
   out.set.bookWalls1022=(st.bookWalls1022||[]).filter(e=>e&&(Number.isFinite(e.x)?remembered(e):true));
   out.set.rumorSpaces1030=(st.rumorSpaces1030||[]).filter(r=>r?.entry&&remembered(r.entry));
   if(st.branchTerrain105)out.set.branchTerrain105=this.branchFilter(st.branchTerrain105,inSeen);
+  // the Thousand-Mirror Tower draws every tower's body and height from the run's tower plan, not from the floor's terrain
+  if(st.branchContext105?.id==='mirror'&&st.branchWorld105?.mirror105)out.set.branchWorld105={mirror105:st.branchWorld105.mirror105};
   const p=st.player;for(const key of this.PLAYER)if(p[key]!==undefined)out.player[key]=p[key];
   out.seen=[...seen];out.visible=[...vis];
   // the map: real tiles for seen cells, a coarse wall/floor class for the ring around them (the wall renderer asks neighbours), void elsewhere
@@ -416,6 +418,7 @@ const Spectate={
  frame(now){
   this.tick(now);
   if(!state?.spectator)return;
+  {const h=this.hold;if(h&&!h.fired&&now-h.at>=430){h.fired=true;this.inspectAt(h.x,h.y)}}
   if(this.replaying)this.replayStep(now);
   updateVisualMotion(now);
   if(cameraRenderPending||now-RC.lastDraw>=frameBudget(33))drawFrame(now,false);
@@ -515,6 +518,7 @@ const Spectate={
   this.bindViewerInput();
  },
  // Scroll and zoom only. Everything else the page would do with a pointer or a key is swallowed while watching.
+ inspectAt(x,y){const cell=globalThis.__MANRU_WORLD_HITTEST12__?.cellAtClient?.(x,y);if(cell)globalThis.__MANRU_INSPECT984__?.(cell)},
  bindViewerInput(){
   if(this.bound)return;this.bound=true;
   const wrap=document.getElementById('canvasWrap'),pts=new Map();let pinch=0;
@@ -523,15 +527,22 @@ const Spectate={
   const block=event=>{if(!state?.spectator||!onMap(event))return;event.stopImmediatePropagation();event.preventDefault()};
   addEventListener('keydown',event=>{if(!state?.spectator)return;if(event.target.closest?.('#spectateChat')||event.key==='Escape')return;event.stopImmediatePropagation();event.preventDefault()},true);
   addEventListener('keyup',event=>{if(!state?.spectator)return;if(event.target.closest?.('#spectateChat'))return;event.stopImmediatePropagation()},true);
-  addEventListener('contextmenu',block,true);
-  wrap.addEventListener('pointerdown',event=>{if(!state?.spectator||!onMap(event))return;event.stopImmediatePropagation();pts.set(event.pointerId,{x:event.clientX,y:event.clientY});if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}try{wrap.setPointerCapture(event.pointerId)}catch(error){ignoreError('pointer capture refused',error)}},true);
+  // Inspecting a cell: a long press on a touch screen, a right click on a desktop. The game's own input layer is hidden while
+  // watching (placeInput in ui.js), so this is the one place that answers it, every time.
+  // The press is timed by the viewer's frame loop (frame below), not a timer of its own.
+  const inspect=(x,y)=>this.inspectAt(x,y),dropHold=()=>{this.hold=null};
+  addEventListener('contextmenu',event=>{if(!state?.spectator||!onMap(event))return;block(event);if(event.pointerType!=='touch'&&!this.hold?.fired)inspect(event.clientX,event.clientY)},true);
+  wrap.addEventListener('pointerdown',event=>{if(!state?.spectator||!onMap(event))return;event.stopImmediatePropagation();pts.set(event.pointerId,{x:event.clientX,y:event.clientY});if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}try{wrap.setPointerCapture(event.pointerId)}catch(error){ignoreError('pointer capture refused',error)}
+   dropHold();if(pts.size===1&&event.pointerType!=='mouse')this.hold={id:event.pointerId,x:event.clientX,y:event.clientY,at:performance.now(),fired:false}},true);
   wrap.addEventListener('pointermove',event=>{
    if(!state?.spectator||!pts.has(event.pointerId))return;event.stopImmediatePropagation();
+   const hold=this.hold;if(hold&&!hold.fired&&(hold.id!==event.pointerId||Math.hypot(event.clientX-hold.x,event.clientY-hold.y)>12))dropHold();
+   if(this.hold&&!this.hold.fired)return; /* a finger resting still is a press, not a pan */
    const prev=pts.get(event.pointerId),dx=event.clientX-prev.x,dy=event.clientY-prev.y;pts.set(event.pointerId,{x:event.clientX,y:event.clientY});
    if(pts.size===1){CameraState.beginInspect();CameraState.panScreen(dx,dy)}
    else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0)CameraState.setZoom(CameraState.scale()/(isMobileViewport()?1.24:1.44)*d/pinch,false,{clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2});pinch=d}
   },true);
-  const up=event=>{if(!state?.spectator)return;event.stopImmediatePropagation();pts.delete(event.pointerId);pinch=0};
+  const up=event=>{if(!state?.spectator)return;event.stopImmediatePropagation();pts.delete(event.pointerId);pinch=0;if(this.hold&&(this.hold.id===event.pointerId||!pts.size))dropHold()};
   wrap.addEventListener('pointerup',up,true);wrap.addEventListener('pointercancel',up,true);
   wrap.addEventListener('wheel',event=>{if(!state?.spectator||!onMap(event))return;event.stopImmediatePropagation();event.preventDefault();CameraState.setZoom(CameraState.scale()/(isMobileViewport()?1.24:1.44)*(event.deltaY<0?1.12:1/1.12),false,{clientX:event.clientX,clientY:event.clientY})},{capture:true,passive:false});
   wrap.addEventListener('click',block,true);wrap.addEventListener('dblclick',block,true);

@@ -467,7 +467,7 @@ function updateAll(flushFrame=false){if(state?.debugBattle57)return;summonUpdate
   /* ---------------- mobile map input: tap destination, drag camera, hold inspect, pinch zoom ---------------- */
   function placeInput(){
     const input=Runtime81.input;if(!input)return;
-    if(!state||state.debugBattle57||runState57()!=='playing'){input.style.display='none';input.style.pointerEvents='none';return;}
+    if(!state||state.debugBattle57||state.spectator||runState57()!=='playing'){input.style.display='none';input.style.pointerEvents='none';return;}
     const r=C.getBoundingClientRect();
     input.style.display='block';input.style.left=r.left+'px';input.style.top=r.top+'px';input.style.width=r.width+'px';input.style.height=r.height+'px';input.style.pointerEvents=targeting81()?'none':'auto';
   }
