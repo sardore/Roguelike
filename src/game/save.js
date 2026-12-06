@@ -259,14 +259,16 @@ const RunLifecycle={
   refreshContinue(){
     const b=document.getElementById('continueBtn');if(!b)return;
     const recovery=globalThis.__MANRU_SAVE_SERVICE__?.recover(),yes=!!recovery?.ok&&!!recovery.candidate;
-    b.classList.toggle('noSave',!yes);b.disabled=!yes;b.onclick=RunLifecycle.continueRun;
+    b.classList.toggle('noSave',!yes);b.disabled=!yes;b.onclick=()=>{try{return RunLifecycle.continueRun()}catch(error){const span=b.querySelector('span');if(span)span.textContent='이어가기 실패: '+String(error).slice(0,120);console.warn('[manru] continue failed',error);return false}};
     b.querySelector('span').textContent=recovery?.candidate?.source==='palace-recovery'?'복구 지점에서 이어가기':'기록 이어가기';
   },
   continueRun(){
     requestGameFullscreen65();
     const recovery=SaveService.recover(),candidate=recovery.candidate;
-    if(!recovery.ok||!candidate){toast('v10.0.4에서 이어갈 탐사 기록이 없다.');return false}
+    const why=text=>{const span=document.querySelector('#continueBtn span');if(span)span.textContent='이어가기 실패: '+String(text).slice(0,120);console.warn('[manru] continue failed',text)};
+    if(!recovery.ok||!candidate){toast('v10.0.4에서 이어갈 탐사 기록이 없다.');why(recovery.failure||recovery.reason||'저장본 없음');return false}
     const loaded=RunLifecycle.runLoad({raw:candidate.raw});
+    if(!loaded)why(RuntimeState.lifecycle.last?.failure||'알 수 없음');
     if(loaded&&candidate.source==='palace-recovery'){
       try{sessionStorage.removeItem(PALACE_RECOVERY)}catch(error){ignoreError('could not clear used palace checkpoint',error)}
       toast(`최신 저장본이 없어 ${candidate.turn.toLocaleString('ko-KR')}턴의 복구 지점에서 이어간다.`);
