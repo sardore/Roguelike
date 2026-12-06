@@ -347,8 +347,8 @@ function buildMirrorTower(level){
  // ---- population and loot: rooms and balconies off the way on carry the rewards
  // Which enemies a floor brings: 윈도 haunts the lake floor, 파편 망령 and 공허 가오리 join above it, 혼백 사냥꾼 hunts the summit floor.
  const spawn=(name,p)=>{const dungeon=MIRROR_ROSTER_DUNGEON[name],mon=spawnNamed(name,p,dungeon?{placementMode:'exact',provenance:'subbranch-random-v3',legendDungeon47:dungeon}:{placementMode:'exact',provenance:'subbranch-random-v3'});if(mon)mon.branch105='mirror';return mon};
- const roster=MIRROR_ROSTERS[level-1],pickEnemy=()=>roster[rand(0,roster.length-1)],far=p=>Math.hypot(p.x-up.x,p.y-up.y)>8&&(!bossAt||Math.hypot(p.x-bossAt.x,p.y-bossAt.y)>5);
- const open=c=>m[c.y][c.x]===TT.FLOOR&&reach.has(k(c.x,c.y))&&far(c),take=list=>list.splice(rand(0,list.length-1),1)[0];
+ const roster=MIRROR_ROSTERS[level-1],pickEnemy=()=>roster[rand(0,roster.length-1)];
+ const open=c=>m[c.y][c.x]===TT.FLOOR&&reach.has(k(c.x,c.y)),take=list=>list.splice(rand(0,list.length-1),1)[0];
  for(const r of rooms){const cells=r.cells.filter(open);if(!cells.length)continue;const p=take(cells);if(onPath.has(k(p.x,p.y)))continue;if(rand(0,1))dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:rand(1,2)},p,{requireReachable:false});if(cells.length&&rand(0,1))spawn(pickEnemy(),take(cells))}
  // the treasure vault: one exclusive fixed piece and two premium randarts on the gilded floor, watched by two of the floor's own
  if(vault){
