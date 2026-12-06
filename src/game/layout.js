@@ -415,7 +415,7 @@ function imp78(x,y){if(!state)return true;if(x<=1||y<=1||x>=COLS-2||y>=ROWS-2)re
 // routing obstacles: widening can never cut a jamb or create a freestanding door.
 function placeProfileRooms105(m,p){
  const out=[],{columns,rows,cellW,cellH,x0,y0}=p;
- const landmarkRows=p.id==='canal'?[1,2]:[2,4],catalog=Object.keys(INDOOR_LANDMARKS[p.id]).filter(kind=>p.id!=='granary'||p.level>=2||kind!=='rats'),chosen=[];
+ const landmarkRows=p.id==='canal'?[1]:[2,4],catalog=Object.keys(INDOOR_LANDMARKS[p.id]).filter(kind=>p.id!=='granary'||p.level>=2||kind!=='rats'),chosen=[];
  p.landmarkSlots={};for(const row of landmarkRows){const options=catalog.filter(v=>!chosen.includes(v)),kind=choice(options);chosen.push(kind);p.landmarkSlots[row*columns+rand(0,columns-1)]=kind;}
  p.rowOffsets=[];let cursor=y0;for(let j=0;j<rows;j++){p.rowOffsets.push(cursor);cursor+=cellH+(p.id==='granary'&&landmarkRows.includes(j)?10:0);}p.routeMaxY=cursor-1;
  p.dangerIndices=p.id==='granary'&&p.level===2?choice([[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]).map((c,i)=>(1+i*2)*3+c):[];
