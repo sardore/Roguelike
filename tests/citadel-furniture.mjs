@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = `globalThis.cf={state:()=>state,TT,go:l=>{state.branchWorld105={version:1,pages:{}};state.branchContext105={id:'citadel',level:l};buildBranch('citadel',l)},pass:(x,y)=>ReachabilityService.playerPassable(x,y),stand:(m)=>PlacementService.monsterCanStand(m,m.x,m.y),jar:(x,y)=>destroyJar57(x,y,{forced:true,source:'tool'})};`;
+const bridge = `globalThis.cf={state:()=>state,TT,go:l=>{state.branchWorld105={version:1,pages:{}};state.branchContext105={id:'citadel',level:l};buildBranch('citadel',l)},pass:(x,y)=>ReachabilityService.playerPassable(x,y),stand:(m)=>PlacementService.monsterCanStand(m,m.x,m.y),jar:(x,y)=>destroyJar57(x,y,{forced:true,source:'tool'}),draw:(x,y)=>{const fg=[];X.save();drawBranchCell(state.map[y][x],x*TILE,y*TILE,x,y,fg);X.restore();return fg.filter(v=>v.x===x&&v.y===y).map(v=>v.t)}};`;
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -35,11 +35,13 @@ const out = await s.page.evaluate(() => {
     };
   }
   const st = cf.state(), jar = Object.entries(st.branchTerrain105.props).map(([key, p]) => { const [x, y] = key.split(',').map(Number); return { key, p, x, y }; }).find(q => q.p === 'urns' && st.map[q.y][q.x] === cf.TT.JAR);
-  if (jar) { cf.jar(jar.x, jar.y); r.jarBroken = { found: true, tile: st.map[jar.y][jar.x] !== cf.TT.JAR, prop: st.branchTerrain105.props[jar.key] ?? null }; } else r.jarBroken = { found: false };
+  if (jar) { const before = cf.draw(jar.x, jar.y); cf.jar(jar.x, jar.y); r.jarBroken = { found: true, before, tile: st.map[jar.y][jar.x] !== cf.TT.JAR, after: cf.draw(jar.x, jar.y) }; } else r.jarBroken = { found: false };
+  r.mismatch = Object.entries(st.branchTerrain105.props).map(([key, p]) => { const [x, y] = key.split(',').map(Number); const t = st.map[y][x]; return { p, t, d: cf.draw(x, y) }; }).filter(q => q.p !== 'anvil' && JSON.stringify(q.d) !== JSON.stringify(q.t === cf.TT.STONE_PATH ? [] : [q.t])).slice(0, 5);
   return r;
 });
 console.log(JSON.stringify(out));
-assert.ok(out.jarBroken.found && out.jarBroken.tile && out.jarBroken.prop === null, '깨진 흑성채 항아리 그림이 남는다 ' + JSON.stringify(out.jarBroken));
+assert.ok(out.jarBroken.found && out.jarBroken.tile && out.jarBroken.before.length === 1 && out.jarBroken.after.length === 0, '깨진 흑성채 항아리 그림이 남는다 ' + JSON.stringify(out.jarBroken));
+assert.deepEqual(out.mismatch, [], '흑성채 가구가 실제 지형과 다르게 그려진다');
 for (const lv of [1, 2, 3, 4]) {
   const o = out[lv];
   assert.ok(o.solid > o.total * .5, `${lv}층 가구 대부분이 막히지 않는다 ${o.solid}/${o.total}`);
