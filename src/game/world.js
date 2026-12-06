@@ -220,6 +220,7 @@ function setTerrainTile58(map,x,y,tile,placement={}){
     }
     layers.underlay[key]=base;layers.attachment[key]=attachment;
   }else{delete layers.underlay[key];delete layers.attachment[key]}
+  if(map===state?.map&&old!==tile&&state.branchContext105?.id==='citadel'){const props=state.branchTerrain105?.props,prop=props?.[key];if(prop&&CITADEL_FURNISH_TILES105[prop]===old)delete props[key];}
   if(map===state?.map&&old===TT.CRATE&&tile!==TT.CRATE){
     const palace=state.branchTerrain105?.palace105,chest=palace?.starterChest;
     if(chest?.x===x&&chest.y===y){delete palace.starterChest;delete palace.props[key];}
