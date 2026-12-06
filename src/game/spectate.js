@@ -225,7 +225,7 @@ const Spectate={
  },
  branchFilter(bt,inSeen){
   const walk=(v,depth)=>{
-   if(Array.isArray(v))return v.length&&v.every(row=>Array.isArray(row))?undefined:v.filter(e=>!e||typeof e!=='object'||!Number.isFinite(e.x)||inSeen(e.x+','+e.y));
+   if(Array.isArray(v))return v.length&&v.every(row=>Array.isArray(row))?undefined:v.filter(e=>!e||typeof e!=='object'||!Number.isFinite(e.x)||inSeen(Math.floor(e.x)+','+Math.floor(e.y))) /* a tree or light set off a cell's centre still belongs to that cell */;
    if(!v||typeof v!=='object')return v;
    const keys=Object.keys(v);
    if(keys.length&&keys.every(k=>/^-?\d+,-?\d+$/.test(k))){const r={};for(const k of keys)if(inSeen(k))r[k]=v[k];return r}

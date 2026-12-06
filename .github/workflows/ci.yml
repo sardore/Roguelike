@@ -53,6 +53,8 @@ jobs:
         run: node tests/vial-self.mjs
       - name: A void ray's swoop pushes its target one cell, not two
         run: node tests/swoop-push.mjs
+      - name: A spectator sees the thorn forest's trees and decorations on the cells the host has seen
+        run: node tests/spectate-thorn.mjs
       - name: The merchant's sale list scrolls inside its frame
         run: node tests/shop-scroll.mjs
       - name: A run saved in a shop goes on after the shop's lists change (an item no longer sold is sold out)
