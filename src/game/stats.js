@@ -390,8 +390,13 @@ const PlayStats={
   const leaf=mirrorLeafPrizes(),prizes=[...mirrorVaultPrizes(),leaf[rand(0,leaf.length-1)]];for(const it of prizes)PlacementService.placeItem({...it,count:1,identified:true,curseImmune991:true},state.player);
   lsRemove(MIRROR_GIFT_KEY);return prizes.length;
  },
- // Codes 2888 and 1004 entered with no run open wait here until a run starts or is continued.
- grantPendingGift(){if(lsGet(LAVA_GIFT_KEY)==='1'&&this.grantLavaTalismans())toast('용암부적 2장을 받았다.');if(lsGet(MIRROR_GIFT_KEY)==='pending'&&this.grantMirrorVault())toast('천면경탑 2층 유물창고와 3층 누각의 보물이 발치에 떨어졌다.')},
+ // Code 1005: a tier-4 random trinket (the ordinary tier-4 budget) for those who took the three-bag-slot trinket. No limit on uses.
+ grantCharmGift(){
+  PlacementService.placeItem({...makeRandart('trinket',4),count:1,identified:true,curseImmune991:true},state.player);
+  lsRemove(CHARM_GIFT_KEY);return true;
+ },
+ // Codes 2888, 1004 and 1005 entered with no run open wait here until a run starts or is continued.
+ grantPendingGift(){if(lsGet(CHARM_GIFT_KEY)==='pending'&&this.grantCharmGift())toast('T4 장신구가 발치에 떨어졌다.');if(lsGet(LAVA_GIFT_KEY)==='1'&&this.grantLavaTalismans())toast('용암부적 2장을 받았다.');if(lsGet(MIRROR_GIFT_KEY)==='pending'&&this.grantMirrorVault())toast('천면경탑 2층 유물창고와 3층 누각의 보물이 발치에 떨어졌다.')},
  async redeemRecoveryCode(code){
   const entered=String(code).trim();
   if(entered==='10002'){
@@ -424,6 +429,11 @@ const PlayStats={
    if(state&&!state.dead&&!state.victory&&!state.spectator){this.grantMirrorVault();this.close();toast('천면경탑 2층 유물창고와 3층 누각의 보물이 발치에 떨어졌다.');return ''}
    lsSet(MIRROR_GIFT_KEY,'pending');
    return '다음에 시작하거나 이어가는 탐사의 발치에 천면경탑 2층 유물창고와 3층 누각의 보물을 떨어뜨린다.';
+  }
+  if(entered==='1005'){
+   if(state&&!state.dead&&!state.victory&&!state.spectator){this.grantCharmGift();this.close();toast('T4 장신구가 발치에 떨어졌다.');return ''}
+   lsSet(CHARM_GIFT_KEY,'pending');
+   return '다음에 시작하거나 이어가는 탐사의 발치에 T4 무작위 장신구를 떨어뜨린다.';
   }
   return '알 수 없는 코드다.';
  },
