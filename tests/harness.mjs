@@ -113,13 +113,19 @@ export async function snapshot(s) {
     if (!env) return null;
     delete env.savedAt;
     // The save's own write time is the wall clock (Date.now at autosave), which can land one millisecond apart between identical seeded runs.
-    if (env.state) delete env.state.saveWrittenAt1004;
+    // How many saves a run made depends on when the debounced autosave found the page idle, not on the run itself.
+    if (env.state) { delete env.state.saveWrittenAt1004; delete env.state.saveSeq1004; }
     return JSON.stringify(env);
   });
 }
 
 export async function storageDump(s) {
   // the debug log's events differ between the QA and the single-file build (spectate connect lines), so only its presence is compared;
-  // the save's write time is the wall clock (see snapshot above): blank it so identical seeded runs dump identical text
-  return s.page.evaluate(() => Object.keys(localStorage).sort().map((k) => [k, k === 'manruDebugLog' ? '' : (globalThis.__MANRU_SAVE_CODEC__?.unpack(localStorage.getItem(k)) ?? localStorage.getItem(k)).replace(/"saveWrittenAt1004":\d+/g, '"saveWrittenAt1004":0')]));
+  // the save's write time is the wall clock (see snapshot above) and its write count follows the autosave timing: blank both so identical
+  // seeded runs dump identical text. That count also decides which of the two alternating slots holds the newer save, so the two slots
+  // are listed in a fixed order of their contents rather than by key.
+  const rows = await s.page.evaluate(() => Object.keys(localStorage).sort().map((k) => [k, k === 'manruDebugLog' ? '' : (globalThis.__MANRU_SAVE_CODEC__?.unpack(localStorage.getItem(k)) ?? localStorage.getItem(k)).replace(/"saveWrittenAt1004":\d+/g, '"saveWrittenAt1004":0').replace(/"saveSeq1004":\d+/g, '"saveSeq1004":0')]));
+  const slots = ['manru1004_active_run', 'manru1004_active_run_shadow'], held = rows.filter(([k]) => slots.includes(k));
+  if (held.length === 2) { const values = held.map(([, v]) => v).sort(); held[0][1] = values[0]; held[1][1] = values[1]; }
+  return rows;
 }
