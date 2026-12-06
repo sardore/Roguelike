@@ -373,7 +373,7 @@ function buildBranchAttempt(id,level,attempt){
  const def=BRANCH_DEFS105[id];if(!def||level<1||level>def.count)throw Error('Invalid branch depth');
  const carry=branchCarry(),world=state.branchWorld105;state={...carry,branchWorld105:world,floor:def.parent};GameState.initialize(state);
  if(id==='canal')state.branchWorld105.canalRevision105=1;
- [COLS,ROWS]=id==='palace'?[level===1?123:131,level===1?123:131]:id==='citadel'?[241,241]:id==='dojo'?(level===2?[155,137]:[213,65]):id==='mine'?[91,95]:id==='canal'?[103,69]:id==='granary'?[73,level===2?126:101]:id==='stockade'?[111,85]:id==='mirror'?MIRROR_TOWER_SIZE:id==='thorn'?THORN_SIZE:[105,87];const outdoor=['stockade','black','mine','citadel','mirror'].includes(id);
+ [COLS,ROWS]=id==='palace'?[level===1?123:131,level===1?123:131]:id==='citadel'?[241,241]:id==='dojo'?(level===2?[155,137]:[213,65]):id==='mine'?[91,95]:id==='canal'?[80,49]:id==='granary'?[73,level===2?126:101]:id==='stockade'?[111,85]:id==='mirror'?MIRROR_TOWER_SIZE:id==='thorn'?THORN_SIZE:[105,87];const outdoor=['stockade','black','mine','citadel','mirror'].includes(id);
  Object.assign(state,{terrainReactions105:newTerrainReactions105(),branchContext105:{id,level},branchPortals105:[],branchTerrain105:{heights:Array.from({length:ROWS},()=>Array(COLS).fill(0)),ramps:{},surfaces:{},props:{},landmarks:[]},map:Array.from({length:ROWS},()=>Array(COLS).fill(outdoor?TT.VOID:TT.WALL)),rooms:[],monsters:[],items:[],decals:[],decor:[],featureRooms:[],vaults:[],switches:[],rafts:[],routeTags:[],neutralInteractables58:[],seen:new Set(),visible:new Set(),grassTufts1020:new Set(),terrainUnderlay58:{},terrainAttachment58:{},stairs:{x:0,y:0},floorKeys:0,floorKeysRequired:0,floorTurn:0,layoutName:`${def.name} ${level}층 · ${def.titles[level-1]}`,specialFloor:true,generatedBuild:'10.0.6-branches-v2',visionPenalty:0,tempFields:[],tempTerrain74:[],elementFields74:[],legendDecor47:[],legendFireFields47:[],legendTerrain47:[],legendSkyAxes47:[],artifactFields46:[],gazeBursts57:[],jarGasFields57:[],silkTraps57:{},hiddenGroups60:[],hiddenLookup60:{},hiddenBase60:{},hiddenReplacement60:{},portalLinks981:{},portalEdges981:{},portalRooms981:[],discoveredPortals981:{},rumorSpaces1030:[],crumbleBase60:{},hazard1005:{armed:{},collapsed:{},lastWarn:{}},naturalPopulation57:{initial:0},martialEcho:null,pendingGroundItems57:[]});
  const ter=state.branchTerrain105,m=state.map;
  const result=id==='palace'?buildPalace(level):id==='citadel'?buildCitadel(level):id==='dojo'?buildDojo(level,attempt):id==='mine'?buildMine(level,attempt):id==='canal'||id==='granary'?buildIndoorBranch(id,level):id==='mirror'?buildMirrorTower(level):id==='thorn'?buildThornwood(level):buildMountainBranch(id,level);
@@ -858,7 +858,7 @@ function branchDrySearch(start,map=state.map,blocked=new Set()){
 }
 function buildIndoorBranch(id,level){
  const ter=state.branchTerrain105,m=state.map,def=BRANCH_DEFS105[id];state.keyPlan96=null;state.floor2Choice63=null;state.generationInProgress57=true;
- const canal=id==='canal';const profile=canal?{id,level,variant:rand(0,3),columns:3,rows:3,cellW:23,cellH:20,x0:3,y0:3,roomW:[8,13],roomH:[6,9],widths:[2,2,3]}:{id,level,variant:rand(0,3),columns:3,rows:level===2?7:6,cellW:22,cellH:12,x0:3,y0:3,roomW:[7,10],roomH:[6,8],widths:[1,1,2]};
+ const canal=id==='canal';const profile=canal?{id,level,variant:rand(0,3),columns:2,rows:2,cellW:23,cellH:20,x0:3,y0:3,roomW:[8,13],roomH:[6,9],widths:[2,2,3]}:{id,level,variant:rand(0,3),columns:3,rows:level===2?7:6,cellW:22,cellH:12,x0:3,y0:3,roomW:[7,10],roomH:[6,8],widths:[1,1,2]};
  const g=globalThis.__MANRU_ROOM_GEOMETRY105__.generate(m,0,profile);if(!g||g.rooms.length!==profile.columns*profile.rows)throw Error('Indoor room producer incomplete');
  const put=(x,y,t=TT.FLOOR)=>{if(x<1||y<1||x>=COLS-1||y>=ROWS-1)throw Error('Indoor bounds');setTerrainTile58(m,x,y,t);ter.surfaces[k(x,y)]='stone';};
  const rect=(x,y,w,h,t=TT.FLOOR)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)put(xx,yy,t)};
@@ -866,29 +866,29 @@ function buildIndoorBranch(id,level){
  const box=(x,y,w,h)=>{rect(x,y,w,h,TT.WALL);rect(x+1,y+1,w-2,h-2);const r={x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)};state.rooms.push(r);return r};
  ter.layoutVersion=5;ter.profile={...profile,rooms:undefined};ter.districts=g.rooms.map(r=>({x:r.x,y:r.y,w:r.w,h:r.h,kind:r.district105}));ter.reveals=[];ter.leaves={};ter.warningDoors=[];ter.warningTiles={};ter.landmarks=g.rooms.map((r,i)=>({x:r.cx,y:r.cy,label:r.landmark105?INDOOR_LANDMARKS[id][r.landmark105].name:canal?`${['석조 취수각','이끼 회랑','배수 작업실'][i%3]} ${i+1}`:`${['곡물 저장실','검수실','식량 적치실'][i%3]} ${i+1}`}));
  ter.giantRooms105=g.rooms.filter(r=>r.landmark105).map(r=>({...r,ports105:r.ports105.map(p=>({...p}))}));
- const eastLink=(r,x,y)=>{let port=r.ports105.find(p=>p.dx===1);if(!port){const candidates=[];for(let yy=r.y+2;yy<r.y+r.h-2;yy++)if(m[yy][r.x+r.w-2]===TT.FLOOR&&m[yy-1][r.x+r.w-1]===TT.WALL&&m[yy+1][r.x+r.w-1]===TT.WALL)candidates.push(yy);if(!candidates.length)throw Error('No east port');port={x:r.x+r.w-1,y:choice(candidates),dx:1,dy:0};r.ports105.push(port)}line({x:port.x+1,y:port.y},{x:75,y:port.y});line({x:75,y:port.y},{x:75,y});line({x:75,y},{x,y});put(port.x,port.y,TT.DOOR);};
+ const eastLink=(r,x,y)=>{let port=r.ports105.find(p=>p.dx===1);if(!port){const candidates=[];for(let yy=r.y+2;yy<r.y+r.h-2;yy++)if(m[yy][r.x+r.w-2]===TT.FLOOR&&m[yy-1][r.x+r.w-1]===TT.WALL&&m[yy+1][r.x+r.w-1]===TT.WALL)candidates.push(yy);if(!candidates.length)throw Error('No east port');port={x:r.x+r.w-1,y:choice(candidates),dx:1,dy:0};r.ports105.push(port)}line({x:port.x+1,y:port.y},{x:52,y:port.y});line({x:52,y:port.y},{x:52,y});line({x:52,y},{x,y});put(port.x,port.y,TT.DOOR);};
  const up={x:g.rooms[0].cx,y:g.rooms[0].cy},last=g.rooms.at(-1),down={x:last.cx,y:last.cy};
  // Preserve one entire connected maintenance lane. Water is produced only beside route spines, outside rooms.
  if(canal){const spine=new Set(g.edges.flatMap(e=>(e.route||[]).map(p=>k(p.x,p.y)))),insideRoom=(x,y)=>g.rooms.some(r=>x>=r.x-1&&y>=r.y-1&&x<=r.x+r.w&&y<=r.y+r.h);for(const e of g.edges)if(e.width>=2)for(const p of e.route||[])for(let o=1;o<e.width;o++){const x=p.x+(p.dir==='v'?o:0),y=p.y+(p.dir==='h'?o:0);if(m[y]?.[x]===TT.FLOOR&&!spine.has(k(x,y))&&!insideRoom(x,y))put(x,y,TT.WATER)}}
  // Optional flooded workshop. Its actual restore cells include masonry, furniture and mobs.
- if(canal){const b=box(78,4,23,24);eastLink(g.rooms[2],78,7);put(78,7,TT.DOOR);const cells=[];
-  for(let y=9;y<27;y++)for(let x=79;x<100;x++){let t=TT.FLOOR;if((x===85||x===93)&&y!==13&&y!==23)t=TT.WALL;if((x===82||x===97)&&y%5===0)t=TT.CRATE;cells.push({x,y,t,...(t===TT.CRATE?{underlay:TT.FLOOR}:{})});put(x,y,TT.WATER)}
-  const sw={id:`canal-workshop-${level}`,kind:'branch-reveal',x:81,y:7,used:false};put(sw.x,sw.y,TT.SWITCH);state.switches.push(sw);ter.reveals.push({switchId:sw.id,cells,monsterNames:['시종','객잔 경비병'],materialized:false,used:false});ter.landmarks.push({x:89,y:17,label:'물 아래의 석조 정비소'});
+ if(canal){const b=box(55,4,23,24);eastLink(g.rooms[profile.columns-1],55,7);put(55,7,TT.DOOR);const cells=[];
+  for(let y=9;y<27;y++)for(let x=56;x<77;x++){let t=TT.FLOOR;if((x===62||x===70)&&y!==13&&y!==23)t=TT.WALL;if((x===59||x===74)&&y%5===0)t=TT.CRATE;cells.push({x,y,t,...(t===TT.CRATE?{underlay:TT.FLOOR}:{})});put(x,y,TT.WATER)}
+  const sw={id:`canal-workshop-${level}`,kind:'branch-reveal',x:58,y:7,used:false};put(sw.x,sw.y,TT.SWITCH);state.switches.push(sw);ter.reveals.push({switchId:sw.id,cells,monsterNames:['시종','객잔 경비병'],materialized:false,used:false});ter.landmarks.push({x:66,y:17,label:'물 아래의 석조 정비소'});
  }
  if(canal){
-  box(82,55,9,10);rect(83,58,7,6,TT.WATER);eastLink(last,82,56);put(82,56,TT.LOCKED_GATE);
-  const gate={x:82,y:56,keyId:'brass',group:0,open:false},kr=g.rooms[Math.floor(g.rooms.length/2)],key={x:kr.cx,y:kr.cy,keyId:'brass',active:true};put(key.x,key.y,TT.KEY_TILE);state.keyPlan96={doors:[gate],keys:[key],ring:{brass:0},groups:[{keyId:'brass',doors:[gate]}],kind:'canal-final'};
+  box(59,29,9,10);rect(60,32,7,6,TT.WATER);eastLink(last,59,30);put(59,30,TT.LOCKED_GATE);
+  const gate={x:59,y:30,keyId:'brass',group:0,open:false},kr=g.rooms[Math.floor(g.rooms.length/2)],key={x:kr.cx,y:kr.cy,keyId:'brass',active:true};put(key.x,key.y,TT.KEY_TILE);state.keyPlan96={doors:[gate],keys:[key],ring:{brass:0},groups:[{keyId:'brass',doors:[gate]}],kind:'canal-final'};
   // Sparse 7x6 traversal graph. Junctions and holes are intentional; no filled leaf slab.
   const pattern=[[1,0],[0,1],[0,2],[1,3],[0,4],[1,5],[2,5],[3,4],[2,3],[2,2],[3,1],[3,2],[4,3],[4,4],[5,5],[6,5],[6,4],[5,3],[6,2],[6,1],[5,0],[4,1],[3,0],[2,0]],mirror=rand(0,1);
-  const witness=pattern.map(([x,y])=>({x:83+(mirror?6-x:x),y:58+y}));for(const q of witness){put(q.x,q.y,TT.PAPER_BRIDGE);ter.leaves[k(q.x,q.y)]=true;}
-  const bankStart={x:witness[0].x,y:57},bankEnd={x:witness.at(-1).x,y:57};ter.puzzle={bankStart,bankEnd,witness,gate,leaves:witness.length,bounds:{x:82,y:55,w:9,h:10}};
-  const planned=new Map();for(let y=58;y<64;y++)for(let x=83;x<90;x++)planned.set(k(x,y),TT.WALL);
-  const seen=new Set(),route=[{x:83,y:58},{x:88,y:58},{x:88,y:61},{x:84,y:61},{x:84,y:63},{x:89,y:63}],carve=p=>{planned.set(k(p.x,p.y),TT.FLOOR);seen.add(k(p.x,p.y))};
+  const witness=pattern.map(([x,y])=>({x:60+(mirror?6-x:x),y:32+y}));for(const q of witness){put(q.x,q.y,TT.PAPER_BRIDGE);ter.leaves[k(q.x,q.y)]=true;}
+  const bankStart={x:witness[0].x,y:31},bankEnd={x:witness.at(-1).x,y:31};ter.puzzle={bankStart,bankEnd,witness,gate,leaves:witness.length,bounds:{x:59,y:29,w:9,h:10}};
+  const planned=new Map();for(let y=32;y<38;y++)for(let x=60;x<67;x++)planned.set(k(x,y),TT.WALL);
+  const seen=new Set(),route=[{x:60,y:32},{x:65,y:32},{x:65,y:35},{x:61,y:35},{x:61,y:37},{x:66,y:37}],carve=p=>{planned.set(k(p.x,p.y),TT.FLOOR);seen.add(k(p.x,p.y))};
   for(let i=1;i<route.length;i++){let{x,y}=route[i-1];carve({x,y});while(x!==route[i].x||y!==route[i].y){if(x!==route[i].x)x+=Math.sign(route[i].x-x);else y+=Math.sign(route[i].y-y);carve({x,y})}}
-  for(const q of [{x:85,y:59},{x:86,y:62}])carve(q);
-  const cells=[...planned].map(([kk,t])=>{const[x,y]=kk.split(',').map(Number);return{x,y,t}}),future=m.map(row=>row.slice());for(const c of cells)future[c.y][c.x]=c.t;const d=branchDrySearch({x:83,y:57},future),reward=[...seen].map(kk=>({kk,d:d.get(kk)})).sort((a,b)=>b.d-a.d)[0];const[rx,ry]=reward.kk.split(',').map(Number);
-  const sw={id:'canal-leaf-maze',kind:'branch-reveal',x:83,y:57,used:false};put(sw.x,sw.y,TT.SWITCH);state.switches.push(sw);ter.reveals.push({switchId:sw.id,cells,monsterNames:[],materialized:false,used:false,reward:{x:rx,y:ry}});
-  PlacementService.placeItem({name:'안내서',type:'guide',branchGuide105:true,guideHint105:'밟은 잎은 다음 실제 행동 뒤 영구히 가라앉는다. 대각선을 포함한 8방향으로 모든 잎을 지우고 처음 뭍으로 돌아와 스위치를 누르자.',desc:'물 위에 떠다니는 잎들을 모두 없애서 스위치가 작동될 수 있도록 하라.',identified:true,count:1},{x:83,y:56},{requireReachable:false});ter.landmarks.push({x:86,y:60,label:'잎막이 수문실 · 영구 붕괴 퍼즐'});
+  for(const q of [{x:62,y:33},{x:63,y:36}])carve(q);
+  const cells=[...planned].map(([kk,t])=>{const[x,y]=kk.split(',').map(Number);return{x,y,t}}),future=m.map(row=>row.slice());for(const c of cells)future[c.y][c.x]=c.t;const d=branchDrySearch({x:60,y:31},future),reward=[...seen].map(kk=>({kk,d:d.get(kk)})).sort((a,b)=>b.d-a.d)[0];const[rx,ry]=reward.kk.split(',').map(Number);
+  const sw={id:'canal-leaf-maze',kind:'branch-reveal',x:60,y:31,used:false};put(sw.x,sw.y,TT.SWITCH);state.switches.push(sw);ter.reveals.push({switchId:sw.id,cells,monsterNames:[],materialized:false,used:false,reward:{x:rx,y:ry}});
+  PlacementService.placeItem({name:'안내서',type:'guide',branchGuide105:true,guideHint105:'밟은 잎은 다음 실제 행동 뒤 영구히 가라앉는다. 대각선을 포함한 8방향으로 모든 잎을 지우고 처음 뭍으로 돌아와 스위치를 누르자.',desc:'물 위에 떠다니는 잎들을 모두 없애서 스위치가 작동될 수 있도록 하라.',identified:true,count:1},{x:60,y:30},{requireReachable:false});ter.landmarks.push({x:63,y:34,label:'잎막이 수문실 · 영구 붕괴 퍼즐'});
  }
  // Alarm rooms are graph shortcuts distributed through the same random room generator.
  if(!canal&&level===2){ter.dangerRoutes=[];
@@ -937,7 +937,7 @@ function validateIndoorBranch(){
  if(ter.finalSentinel){const p=ter.finalSentinel,block=new Set(DIRS8.map(([dx,dy])=>k(p.x+dx,p.y+dy)));block.add(k(p.x,p.y));out.sentinel=!branchDrySearch(state.fixedStart,state.map,block).has(k(ter.finalReward.x,ter.finalReward.y))}
  out.giants=(ter.giantRooms105||[]).map(r=>{const cells=[];for(let y=r.y+1;y<r.y+r.h-1;y++)for(let x=r.x+1;x<r.x+r.w-1;x++)if(!tileBlocks(state.map[y][x])&&![TT.WATER,TT.VOID,TT.LAVA,TT.MERCURY].includes(state.map[y][x]))cells.push({x,y});return{kind:r.landmark105,area:r.w*r.h,ports:r.ports105.length,ok:r.ports105.length>=1&&cells.every(q=>reach.has(k(q.x,q.y)))&&(r.rewardCells105||[]).every(q=>reach.has(k(q.x,q.y)))}});
  out.floatingDoors=[];for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if([TT.DOOR,TT.LOCKED_GATE].includes(state.map[y][x])&&!((state.map[y][x-1]===TT.WALL&&state.map[y][x+1]===TT.WALL)||(state.map[y-1][x]===TT.WALL&&state.map[y+1][x]===TT.WALL)))out.floatingDoors.push({x,y});
- out.ok=(ter.layoutVersion<5||out.giants.length===2&&new Set(out.giants.map(r=>r.kind)).size===2&&out.giants.every(r=>r.ok))&&!out.floatingDoors.length&&out.portals&&out.actors&&out.puzzle&&out.reveals&&out.detours.every(d=>d.ok)&&out.sentinel&&out.keyReachable!==false&&out.lockedBank!==false&&out.openBank!==false;return out;
+ out.ok=(ter.layoutVersion<5||out.giants.length===(ter.profile?.id==='canal'?1:2)&&new Set(out.giants.map(r=>r.kind)).size===out.giants.length&&out.giants.every(r=>r.ok))&&!out.floatingDoors.length&&out.portals&&out.actors&&out.puzzle&&out.reveals&&out.detours.every(d=>d.ok)&&out.sentinel&&out.keyReachable!==false&&out.lockedBank!==false&&out.openBank!==false;return out;
 }
 function branchDistrictAt(x,y,world=state){
  const ter=world?.branchTerrain105;if(!ter)return branchDistrictPalette(world?.branchContext105?.id,0);
