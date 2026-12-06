@@ -1523,21 +1523,25 @@ function floor21Islands(){
    height.push(q.length<8?1:1+((x*73856093^y*19349663)>>>0)%3)}
   c={sig,id,height,W,land};FLOOR21_ISLANDS.set(m,c);return c;
 }
-function floor21Face(x,y){
-  const c=floor21Islands();if(c.land(x,y))return null;
-  for(let d=1;d<=3;d++){if(!c.land(x,y-d))continue;const h=c.height[c.id[(y-d)*c.W+x]];return d<=h?{d,h}:null}
-  return null;
-}
-function drawFloor21Underside(x,y,px,py){
-  // a straight wall face like the mirror tower's: stone courses stacked h cells deep under the island's edge, darker toward the base
-  const f=floor21Face(x,y);if(!f)return;const{d,h}=f,left=floor21Face(x-1,y),right=floor21Face(x+1,y),t0=(d-1)/h,t1=d/h;
-  const shade=t=>`rgb(${Math.round(92-46*t)},${Math.round(104-52*t)},${Math.round(150-62*t)})`;
-  X.save();const g=X.createLinearGradient(0,py,0,py+32);g.addColorStop(0,shade(t0));g.addColorStop(1,shade(t1));X.fillStyle=g;X.fillRect(px,py,32,32);
-  X.fillStyle='rgba(7,10,24,.5)';for(const yy of[0,16]){X.fillRect(px,py+yy,32,1);const off=((d*2+(yy?1:0))%2)*16;for(let xx=off;xx<32;xx+=32)X.fillRect(px+xx,py+yy,1,16)}
-  X.fillStyle='rgba(194,224,255,.08)';X.fillRect(px,py+1,32,1);X.fillRect(px,py+17,32,1);
-  if(d===1){X.fillStyle='rgba(82,225,223,.6)';X.fillRect(px,py,32,2)}
-  if(d===h){X.fillStyle='rgba(4,6,16,.85)';X.fillRect(px,py+29,32,3);X.fillStyle='rgba(82,225,223,.18)';X.fillRect(px,py+28,32,1)}
-  if(!left){X.fillStyle='rgba(194,255,255,.16)';X.fillRect(px,py,2,32)}if(!right){X.fillStyle='rgba(4,6,16,.45)';X.fillRect(px+29,py,3,32)}
+// Drawn after the tiles like the mirror tower's walls: each island's face hangs h cells below its southern edge over whatever lies
+// there, and fades out gradually near the player or a visible monster (glassNear) so nothing behind it is hidden.
+function drawFloor21Bodies(b){
+  if(state?.floor!==21||state.branchContext105||state.artifactDungeon46)return;const c=floor21Islands(),m=state.map;
+  const shade=t=>`rgb(${Math.round(92-46*t)},${Math.round(104-52*t)},${Math.round(150-62*t)})`;X.save();
+  for(let y=Math.max(0,b.y0-3);y<=b.y1;y++)for(let x=Math.max(0,b.x0);x<=b.x1;x++){
+    if(!c.land(x,y)||c.land(x,y+1)||!state.seen.has(k(x,y)))continue;
+    const h=c.height[c.id[y*c.W+x]],lit=state.visible.has(k(x,y))?1:.6,left=c.land(x-1,y)&&!c.land(x-1,y+1),right=c.land(x+1,y)&&!c.land(x+1,y+1);
+    for(let d=1;d<=h;d++){
+      const yy=y+d;if(yy>=m.length)break;if(c.land(x,yy)&&c.id[yy*c.W+x]===c.id[y*c.W+x])break;
+      const a=lit*glassNear(x,yy);if(a<=.02)continue;X.globalAlpha=a;const px=x*TILE,py=yy*TILE,t0=(d-1)/h,t1=d/h;
+      const g=X.createLinearGradient(0,py,0,py+32);g.addColorStop(0,shade(t0));g.addColorStop(1,shade(t1));X.fillStyle=g;X.fillRect(px,py,32,32);
+      X.fillStyle='rgba(7,10,24,.5)';for(const o of[0,16]){X.fillRect(px,py+o,32,1);if((d+(o?1:0))%2)X.fillRect(px+16,py+o,1,16);else X.fillRect(px,py+o,1,16)}
+      X.fillStyle='rgba(194,224,255,.08)';X.fillRect(px,py+1,32,1);X.fillRect(px,py+17,32,1);
+      if(d===1){X.fillStyle='rgba(82,225,223,.6)';X.fillRect(px,py,32,2)}
+      if(d===h){X.fillStyle='rgba(4,6,16,.85)';X.fillRect(px,py+29,32,3);X.fillStyle='rgba(82,225,223,.18)';X.fillRect(px,py+28,32,1)}
+      if(!left){X.fillStyle='rgba(194,255,255,.16)';X.fillRect(px,py,2,32)}if(!right){X.fillStyle='rgba(4,6,16,.45)';X.fillRect(px+29,py,3,32)}
+    }
+  }
   X.restore();
 }
 function drawLightGrassSpecialTerrain(tile,px,py,x,y,now){if(tile===TT.LIGHT_GRASS){return drawBotanical(X,tile,px,py,x,y,regionIndex())}return drawHiddenSpecialTerrain(tile,px,py,x,y,now)}
@@ -1549,7 +1553,6 @@ function drawHiddenSpecialTerrain(tile,px,py,x,y,now){
     if(tile===TT.WATER&&[6,10].includes(f)){X.fillStyle='rgba(55,89,92,.12)';X.fillRect(px,py,32,32);X.strokeStyle='rgba(166,188,174,.12)';X.beginPath();X.moveTo(px+3,py+9+(x%4));X.lineTo(px+27,py+9+(x%4));X.stroke()}
     else if(tile===TT.WATER&&f===11){X.fillStyle='rgba(223,91,194,.13)';X.fillRect(px,py,32,32);X.strokeStyle='rgba(255,190,231,.22)';X.beginPath();X.arc(px+16,py+16,8+(x+y)%5,0,Math.PI*1.4);X.stroke()}
     else if(tile===TT.VOID&&[21,25].includes(f)){X.fillStyle='rgba(18,28,83,.32)';X.fillRect(px,py,32,32);X.fillStyle='rgba(69,232,238,.28)';X.fillRect(px+(x*7+y*3)%27+2,py+(x*5+y*11)%27+2,2,2)}
-    if(tile===TT.VOID&&f===21)drawFloor21Underside(x,y,px,py);
     else if(tile===TT.MERCURY&&[23,25].includes(f)){X.fillStyle='rgba(198,243,255,.18)';X.fillRect(px,py,32,32);X.fillStyle='rgba(255,255,255,.22)';X.fillRect(px+5,py+6+(x+y)%8,21,2)}
     else if(tile===TT.GRASS&&f===24){X.fillStyle='rgba(68,159,75,.15)';X.fillRect(px,py,32,32)}
     return true;
@@ -2313,6 +2316,7 @@ function drawSubstrate(px,py,x,y,colors,visible){
     // trees are objects: once their base is in view the whole tree is, so they are drawn after the tile fog and never cut by it
     drawThornForest(b);
     drawGlassTowerBodies(b,now);
+    drawFloor21Bodies(b);
     drawCityBodies(b,now);
 
     const floorLoot=[];
