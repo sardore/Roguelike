@@ -178,7 +178,7 @@ function movePlatform57(platform,dx,dy){
   return{ok:true,riders:riders.length,oldCells,newCells}
 }
 const TERRAIN_SURFACE_KEYS58=Object.freeze(['SHALLOW_WATER','PALACE_LOW','PALACE_MID','PALACE_UPPER','PALACE_HIGH','ICE','FLOOR','GRASS','LIGHT_GRASS','WOOD_FLOOR','MOON_STONE','DARK_WOOD','GILDED_FLOOR','STONE_PATH','CARPET']);
-const TERRAIN_OVERLAY_KEYS58=Object.freeze(['STEPPING_STONE','BASIN','CRYSTAL','REED','MOON_GATE','PALACE_WALL_LAMP','TABLE','SCREEN','JAR','CRATE','BENCH','RACK','LOW_FENCE','FLOWERBED','STONE_PILLAR','LANTERN_POST','WALL_BANNER','WINDOW','ROCK','STATUE','PAPER_CRANE','LOTUS_FLOWER','INCENSE_STAND','IRON_HOOK','GOLD_LAMP','PETAL_MAT','GARDEN_TREE','PEACH_TREE','RUMOR_BED','RUMOR_MED_CABINET','RUMOR_GAS_PIPE','RUMOR_FLOOD_GRATE','RUMOR_ARCHIVE_PILE','RUMOR_WEAPON_RACK','RUMOR_SILK_DIVAN','RUMOR_RITUAL_OBELISK','RUMOR_CHARRED_COUNTER','RUMOR_INVESTIGATION_BOARD','RUMOR_SMUGGLER_BUNDLE','RUMOR_GREENHOUSE_FRAME','BED','BOOK_STACK','SOUL_LAMP','UNDERWORLD_STELE','SPIDER_LILY','SOUL_CAIRN','UNDERWORLD_BELL']);
+const TERRAIN_OVERLAY_KEYS58=Object.freeze(['STEPPING_STONE','BASIN','CRYSTAL','REED','MOON_GATE','PALACE_WALL_LAMP','TABLE','SCREEN','JAR','CRATE','BENCH','RACK','LOW_FENCE','FLOWERBED','STONE_PILLAR','LANTERN_POST','WALL_BANNER','WINDOW','ROCK','STATUE','PAPER_CRANE','LOTUS_FLOWER','INCENSE_STAND','IRON_HOOK','GOLD_LAMP','PETAL_MAT','GARDEN_TREE','PEACH_TREE','RUMOR_BED','RUMOR_MED_CABINET','RUMOR_GAS_PIPE','RUMOR_FLOOD_GRATE','RUMOR_ARCHIVE_PILE','RUMOR_WEAPON_RACK','RUMOR_SILK_DIVAN','RUMOR_RITUAL_OBELISK','RUMOR_CHARRED_COUNTER','RUMOR_INVESTIGATION_BOARD','RUMOR_SMUGGLER_BUNDLE','RUMOR_GREENHOUSE_FRAME','BED','BOOK_STACK','SOUL_LAMP','UNDERWORLD_STELE','SPIDER_LILY','SOUL_CAIRN','UNDERWORLD_BELL','ANVIL']);
 const TERRAIN_WALL_OVERLAY_KEYS58=Object.freeze(['WALL_BANNER','WINDOW','PALACE_WALL_LAMP']);
 let TERRAIN_LAYER_CACHE58=null;
 function terrainLayerCatalog58(){
@@ -437,6 +437,7 @@ function pickup(...args){
     [TT.SPIDER_LILY,{desc:'저승 문턱에 핀다는 피안화 무리. 꽃과 잎이 서로 만나지 못해, 잎 없는 줄기 끝에서 가느다란 꽃잎만 푸른 빛을 띠고 흔들린다.',hint:'지나갈 수 없는 꽃밭이다. 시야는 막지 않는다. 불속성이 닿으면 탄다.'}],
     [TT.SOUL_CAIRN,{desc:'길 잃은 넋을 달래려 쌓은 돌탑. 돌마다 이름 모를 사람의 손자국이 있고, 맨 위 돌 곁에 매단 종이 한 장이 푸르게 빛난다.',hint:'지나갈 수 없는 구조물이다. 시야는 막지 않는다. 땅속성이 닿으면 무너진다.'}],
     [TT.UNDERWORLD_BELL,{desc:'죽은 이를 부를 때 치던 명종. 추에는 혀가 없는데도 가까이 서면 낮은 울림이 가슴뼈에 먼저 닿는다.',hint:'지나갈 수 없는 구조물이다. 시야는 막지 않는다.'}],
+    [TT.ANVIL,{desc:'흑성채 단조실의 무쇠 모루. 망치 자국이 겹겹이 패였고 뿔 끝만 반들반들하다.',hint:'곁에 서서 상호작용하면 같은 장비 두 개를 합쳐 강화 +1 장비 하나를 만든다. 지나갈 수 있다.'}],
     [TT.RACK,{desc:'도구와 병기를 걸어 두는 진열 선반. 빈 칸의 모양으로 무엇이 사라졌는지만 짐작할 수 있다.',hint:'장도리·손도끼 같은 연장으로 부술 수 있다.'}],
     [TT.LOW_FENCE,{desc:'구역을 느슨하게 나누는 낮은 목책. 침입을 막기보다는 사람의 동선을 유도하기 위한 구조다.',hint:'장도리·손도끼 같은 연장으로 부술 수 있다.'}],
     [TT.CARPET,{desc:'회랑을 따라 깔린 두꺼운 융단. 발소리를 죽이고 바닥의 오래된 균열을 감춘다.'}],
