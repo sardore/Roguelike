@@ -932,7 +932,7 @@ const HIDDEN_ROUTE_STATE={revision:3,hiddenSeq:0,lastFloor:0};
     const lower=[[30,H-5],[42,H-7],[53,H-10],[64,H-12],[75,H-17],[W-8,H-25]];
     const side=[[6,H-20],[7,H-31],[13,H-39],[16,8],[27,7],[37,12],[48,7],[59,11],[70,6],[W-7,H-8],[W-14,H-5],[W-6,H-37],[11,H-5],[37,H-4]];
     const all=[...main,...upper,...lower,...side],seen=new Set(),islands=[];
-    for(const [x,y] of all){const kk=x+','+y;if(seen.has(kk))continue;seen.add(kk);const major=main.some(p=>p[0]===x&&p[1]===y),r=carveBlob(m,x,y,major?3:2,major?3:2,TT.FLOOR);islands.push(r);if((x+y)%3!==0)setTerrainTile58(m,x,y,TT.STAMINA_PAD)}
+    for(const [x,y] of all){const kk=x+','+y;if(seen.has(kk))continue;seen.add(kk);const major=main.some(p=>p[0]===x&&p[1]===y),r=carveBlob(m,x,y,major?3:2,major?3:2,TT.FLOOR);islands.push(r)}
     const link=(arr,frag=()=>false)=>{for(let i=0;i<arr.length-1;i++)phaseRoute(m,{x:arr[i][0],y:arr[i][1]},{x:arr[i+1][0],y:arr[i+1][1]},frag(i))};
     link(main,i=>i%3===1);phaseRoute(m,{x:main[2][0],y:main[2][1]},{x:upper[0][0],y:upper[0][1]},false);link(upper,i=>i%2===0);phaseRoute(m,{x:upper.at(-1)[0],y:upper.at(-1)[1]},{x:main[8][0],y:main[8][1]},true);
     phaseRoute(m,{x:main[3][0],y:main[3][1]},{x:lower[0][0],y:lower[0][1]},true);link(lower,i=>i%2===1);phaseRoute(m,{x:lower.at(-1)[0],y:lower.at(-1)[1]},{x:main[8][0],y:main[8][1]},false);
@@ -1760,7 +1760,7 @@ const HIDDEN_ROUTE_STATE={revision:3,hiddenSeq:0,lastFloor:0};
   function special21_(){
     const rooms=state.rooms||[];for(const r of rooms)markRoom(r,r.w>=9?'f21_hub':'f21_island');
     const hubs=rooms.filter(r=>r.w>=9).slice(0,10);for(let i=0;i<hubs.length;i+=3){const a=hubs[i],b=hubs[i+1];if(a&&b)addBridge(roomCenter(a),roomCenter(b),TT.PAPER_BRIDGE,1)}
-    for(const r of hubs.slice(2,8)){for(let y=r.cy-1;y<=r.cy+1;y++)for(let x=r.cx-1;x<=r.cx+1;x++)if(in980(x,y)&&isFloorLike(state.map[y][x])){setTerrainTile58(state.map,x,y,TT.MOON_STONE);markFloor(x,y,'f21_observatory')}if(in980(r.cx,r.cy))setTerrainTile58(state.map,r.cx,r.cy,hash980(r.cx,r.cy,47)>.5?TT.STAMINA_PAD:TT.GOLD_LAMP);addNamedFeature('위상 관측섬',r,'special')}
+    for(const r of hubs.slice(2,8)){for(let y=r.cy-1;y<=r.cy+1;y++)for(let x=r.cx-1;x<=r.cx+1;x++)if(in980(x,y)&&isFloorLike(state.map[y][x])){setTerrainTile58(state.map,x,y,TT.MOON_STONE);markFloor(x,y,'f21_observatory')}if(in980(r.cx,r.cy))setTerrainTile58(state.map,r.cx,r.cy,TT.GOLD_LAMP);addNamedFeature('위상 관측섬',r,'special')}
     for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(state.map[y][x]===TT.VOID)markFloor(x,y,'f21_void');
   }
   function special22_(){

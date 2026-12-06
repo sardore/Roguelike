@@ -1511,6 +1511,35 @@ function drawStructureSpecialTerrain(tile,px,py,x,y,now,X){
     if(tile===TT.RUMOR_GREENHOUSE_FRAME){X.strokeStyle='#7b9887';X.lineWidth=3;X.strokeRect(px+5,py+5,22,24);X.strokeStyle='#bad3c6';X.lineWidth=1;X.beginPath();X.moveTo(px+16,py+5);X.lineTo(px+16,py+29);X.moveTo(px+5,py+16);X.lineTo(px+27,py+16);X.stroke();X.fillStyle='rgba(166,216,197,.18)';X.fillRect(px+7,py+7,18,20);X.fillStyle='#4d774c';X.fillRect(px+9,py+21,5,6);X.fillRect(px+19,py+18,4,9);X.fillStyle='#4a6556';X.beginPath();X.moveTo(px+27,py+5);X.lineTo(px+30,py+7.5);X.lineTo(px+30,py+30);X.lineTo(px+27,py+29);X.closePath();X.fill();X.fillStyle='#a8c4b6';X.beginPath();X.moveTo(px+5,py+5);X.lineTo(px+8,py+2.8);X.lineTo(px+30,py+2.8);X.lineTo(px+27,py+5);X.closePath();X.fill();X.fillStyle='rgba(8,14,10,.32)';X.fillRect(px+5,py+29,23,1.8);return true}
     return drawLightGrassSpecialTerrain(tile,px,py,x,y,now)
   }
+// 21F's islands float at different heights over the void: each island (a connected run of land) gets a height of 1-3 cells,
+// drawn as the rock underside hanging below its southern edge, so a taller island shows a deeper cliff under it.
+const FLOOR21_ISLANDS=new WeakMap();
+function floor21Islands(){
+  const m=state.map;let c=FLOOR21_ISLANDS.get(m);const sig=m.length+':'+m.reduce((n,row)=>n+row.reduce((a,t)=>a+(t===TT.VOID?1:0),0),0);
+  if(c&&c.sig===sig)return c;
+  const H=m.length,W=m[0].length,land=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&m[y][x]!==TT.VOID&&m[y][x]!==TT.HIDDEN_BRIDGE,id=new Int32Array(W*H).fill(-1),height=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!land(x,y)||id[y*W+x]>=0)continue;const n=height.length,q=[[x,y]];id[y*W+x]=n;
+   for(let i=0;i<q.length;i++){const[a,b]=q[i];for(const[dx,dy]of DIRS4){const nx=a+dx,ny=b+dy;if(land(nx,ny)&&id[ny*W+nx]<0){id[ny*W+nx]=n;q.push([nx,ny])}}}
+   height.push(q.length<8?1:1+((x*73856093^y*19349663)>>>0)%3)}
+  c={sig,id,height,W,land};FLOOR21_ISLANDS.set(m,c);return c;
+}
+function floor21Face(x,y){
+  const c=floor21Islands();if(c.land(x,y))return null;
+  for(let d=1;d<=3;d++){if(!c.land(x,y-d))continue;const h=c.height[c.id[(y-d)*c.W+x]];return d<=h?{d,h}:null}
+  return null;
+}
+function drawFloor21Underside(x,y,px,py){
+  // a straight wall face like the mirror tower's: stone courses stacked h cells deep under the island's edge, darker toward the base
+  const f=floor21Face(x,y);if(!f)return;const{d,h}=f,left=floor21Face(x-1,y),right=floor21Face(x+1,y),t0=(d-1)/h,t1=d/h;
+  const shade=t=>`rgb(${Math.round(92-46*t)},${Math.round(104-52*t)},${Math.round(150-62*t)})`;
+  X.save();const g=X.createLinearGradient(0,py,0,py+32);g.addColorStop(0,shade(t0));g.addColorStop(1,shade(t1));X.fillStyle=g;X.fillRect(px,py,32,32);
+  X.fillStyle='rgba(7,10,24,.5)';for(const yy of[0,16]){X.fillRect(px,py+yy,32,1);const off=((d*2+(yy?1:0))%2)*16;for(let xx=off;xx<32;xx+=32)X.fillRect(px+xx,py+yy,1,16)}
+  X.fillStyle='rgba(194,224,255,.08)';X.fillRect(px,py+1,32,1);X.fillRect(px,py+17,32,1);
+  if(d===1){X.fillStyle='rgba(82,225,223,.6)';X.fillRect(px,py,32,2)}
+  if(d===h){X.fillStyle='rgba(4,6,16,.85)';X.fillRect(px,py+29,32,3);X.fillStyle='rgba(82,225,223,.18)';X.fillRect(px,py+28,32,1)}
+  if(!left){X.fillStyle='rgba(194,255,255,.16)';X.fillRect(px,py,2,32)}if(!right){X.fillStyle='rgba(4,6,16,.45)';X.fillRect(px+29,py,3,32)}
+  X.restore();
+}
 function drawLightGrassSpecialTerrain(tile,px,py,x,y,now){if(tile===TT.LIGHT_GRASS){return drawBotanical(X,tile,px,py,x,y,regionIndex())}return drawHiddenSpecialTerrain(tile,px,py,x,y,now)}
 function drawHiddenSpecialTerrain(tile,px,py,x,y,now){
     if(tile===TT.HIDDEN_BRIDGE){const base=state.hiddenBase60?.[k(x,y)]??TT.VOID;drawStairSpecialTerrain(base,px,py,x,y,now);const pulse=.10+.08*Math.sin(now/240+x+y);X.fillStyle=`rgba(100,238,238,${pulse})`;X.fillRect(px+14,py+14,4,4);X.fillStyle=`rgba(230,255,255,${pulse*.7})`;X.fillRect(px+15,py+7,2,3);return true}
@@ -1520,6 +1549,7 @@ function drawHiddenSpecialTerrain(tile,px,py,x,y,now){
     if(tile===TT.WATER&&[6,10].includes(f)){X.fillStyle='rgba(55,89,92,.12)';X.fillRect(px,py,32,32);X.strokeStyle='rgba(166,188,174,.12)';X.beginPath();X.moveTo(px+3,py+9+(x%4));X.lineTo(px+27,py+9+(x%4));X.stroke()}
     else if(tile===TT.WATER&&f===11){X.fillStyle='rgba(223,91,194,.13)';X.fillRect(px,py,32,32);X.strokeStyle='rgba(255,190,231,.22)';X.beginPath();X.arc(px+16,py+16,8+(x+y)%5,0,Math.PI*1.4);X.stroke()}
     else if(tile===TT.VOID&&[21,25].includes(f)){X.fillStyle='rgba(18,28,83,.32)';X.fillRect(px,py,32,32);X.fillStyle='rgba(69,232,238,.28)';X.fillRect(px+(x*7+y*3)%27+2,py+(x*5+y*11)%27+2,2,2)}
+    if(tile===TT.VOID&&f===21)drawFloor21Underside(x,y,px,py);
     else if(tile===TT.MERCURY&&[23,25].includes(f)){X.fillStyle='rgba(198,243,255,.18)';X.fillRect(px,py,32,32);X.fillStyle='rgba(255,255,255,.22)';X.fillRect(px+5,py+6+(x+y)%8,21,2)}
     else if(tile===TT.GRASS&&f===24){X.fillStyle='rgba(68,159,75,.15)';X.fillRect(px,py,32,32)}
     return true;
