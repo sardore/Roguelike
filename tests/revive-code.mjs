@@ -41,7 +41,7 @@ try{
   assert.equal(out.mirrorDrop,4,'1004 drops the three vault prizes and one pavilion prize by the player');
   assert.deepEqual(out.mirrorTiers,[3,3,4],'1004: two tier-3 vault randarts and one tier-4 pavilion randart '+JSON.stringify(out.mirrorTiers));
   assert.ok(out.mirrorExclusive,'1004 includes the exclusive vault piece');
-  assert.equal(out.mirrorAgain,'이미 받은 코드다.','1004 works once per device');
+  assert.equal(out.mirrorAgain,'','1004 can be used again');
   assert.match(out.lavaPending,/다음에/,'2888 with no run waits for the next run');
   assert.equal(out.lavaAfterRevive,2,'the waiting gift lands in the continued run');
   assert.equal(out.revive,'','1024 revives');
