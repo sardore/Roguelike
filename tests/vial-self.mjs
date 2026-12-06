@@ -1,4 +1,4 @@
-// Run after npm run build:qa. 표식 진액(핏빛·균사·거미·가시·부패)을 자기 자리에 뿌리면 소회복 비약만큼(핏빛은 중회복 비약만큼) 여덟 턴에 걸쳐 회복하고, 균사는 재생·해독, 거미는 이동 속도 2배, 가시는 모든 원소 저항 +3, 부패는 해로운 상태 해제.
+// Run after npm run build:qa. 표식 진액(핏빛·균사·거미·가시·부패)을 자기 자리에 뿌리면 소회복 비약만큼(핏빛은 중회복 비약만큼) 열 턴에 걸쳐 회복하고, 균사는 재생·해독, 거미는 이동 속도 2배, 가시는 모든 원소 저항 +3, 부패는 해로운 상태 해제.
 // 다른 빛깔의 가시 표식을 끼고 있으면 표식도 그 빛깔로 바뀐다. 인벤토리 아이콘은 일반 물약과 같은 방식(그린 병 + 무늬)으로 그린다.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ try {
     r.cost0 = vf.moveCost(); r.res0 = vf.resist('fire');
     for (const k of ['blood', 'fungus', 'web', 'thorn', 'rot']) {
       p.hp = Math.round(p.maxHp / 3); S.status.poison = 5; S.status.bleed = 4;
-      const before = p.hp; vf.throwVial({ ...def(k), count: 1 }, p.x, p.y); const atOnce = p.hp - before; if (k === 'web') r.cost1 = vf.moveCost(); if (k === 'thorn') r.res1 = vf.resist('fire'); const st0 = Object.fromEntries(['webHaste105', 'thornResist105', 'regen', 'poisonResist57'].map(n => [n, S.status[n] || 0])); for (let i = 0; i < 9; i++) { S.status.poison = 0; S.status.bleed = 0; vf.turn() } if (k === 'fungus' || k === 'rot') { S.status.poison = 5; S.status.bleed = 4; vf.throwVial({ ...def(k), count: 1 }, p.x, p.y); S.vialHeal105 = null }
+      const before = p.hp; vf.throwVial({ ...def(k), count: 1 }, p.x, p.y); const atOnce = p.hp - before; if (k === 'web') r.cost1 = vf.moveCost(); if (k === 'thorn') r.res1 = vf.resist('fire'); const st0 = Object.fromEntries(['webHaste105', 'thornResist105', 'regen', 'poisonResist57'].map(n => [n, S.status[n] || 0])); for (let i = 0; i < 11; i++) { S.status.poison = 0; S.status.bleed = 0; vf.turn() } if (k === 'fungus' || k === 'rot') { S.status.poison = 5; S.status.bleed = 4; vf.throwVial({ ...def(k), count: 1 }, p.x, p.y); S.vialHeal105 = null }
       r[k] = { atOnce, healed: p.hp - before, st: { ...st0, poison: S.status.poison || 0, bleed: S.status.bleed || 0 } };
     }
     r.max = p.maxHp;

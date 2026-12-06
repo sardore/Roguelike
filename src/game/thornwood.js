@@ -248,8 +248,8 @@ function thornFungusThrow(item,tx,ty){
  for(const status of kinds)spawnJarGasField57(tx,ty,{status,duration:10,maxRadius:3,burstRadius:2,source:p});
  burst(tx,ty,THORN_POTION_FX.fungus.col,22,1);identifyItem(item,'사용 효과 관찰');const say={poison:'독',blind:'실명',drunk:'환각'};addLog(`${item.name}: 떨어진 자리에서 ${kinds.map(s=>say[s]).join('·')} 가스가 피어올랐다.`)}
 // a mark vial splashed on the thrower's own cell: it heals and leaves a buff of its own colour, and it coats a worn thorn mark of another colour
-const THORN_VIAL_HEAL_TURNS=8;
-const THORN_SELF_SPLASH=Object.freeze({ // heal: [share of max health, least amount], as much as the small (.32, 10) and medium (.6, 18) healing draughts, given back over eight turns
+const THORN_VIAL_HEAL_TURNS=10;
+const THORN_SELF_SPLASH=Object.freeze({ // heal: [share of max health, least amount], as much as the small (.32, 10) and medium (.6, 18) healing draughts, given back over ten turns
  blood:{heal:[.6,18],say:'중회복 비약만큼 회복'},
  fungus:{heal:[.32,10],st:{regen:10,poisonResist57:10},clear:['poison','illness'],say:'재생 10턴·독 저항 10턴·중독과 중병 해제'},
  web:{heal:[.32,10],st:{webHaste105:6},say:'이동 속도 2배 6턴'},
