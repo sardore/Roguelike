@@ -588,7 +588,10 @@ function buildThornwood(level){
    else if(!stairs){const give=run.dir==='down'?(b.theme===4?'fungus':b.theme===2?'web':null):(b.theme===3?'fungus':b.theme===2?'blood':null),
      // the thorn and rot halls hand out one of the three marks' vials at random
      pickGive=give||(b.theme===0&&run.dir==='down'&&run.theme==='blood'?'fungus':(b.theme===0||b.theme===1)?(b.randomGive||(b.randomGive=pick(['fungus','web','blood']))):null),def2=pickGive&&POT.find(q=>q.thornPotion105===pickGive);
-    if(def2)PlacementService.placeItem({...clone(def2),count:2,...tag},{x:r.x,y:r.y},{requireReachable:false})}}
+    // already carrying two or more of that vial: the hall leaves charcoal instead
+    const held=def2?(state.player.inventory||[]).filter(i=>i?.thornPotion105===pickGive).reduce((a,i)=>a+(i.count||1),0):0,coal=held>=2&&foodDef('검게 탄 숯');
+    if(coal)PlacementService.placeItem({...clone(coal),count:2,...tag},{x:r.x,y:r.y},{requireReachable:false});
+    else if(def2)PlacementService.placeItem({...clone(def2),count:2,...tag},{x:r.x,y:r.y},{requireReachable:false})}}
  }
  // ---- zone-aware dressing: thorn bushes along the trails (never on the lane that carries the way on), the red ones likelier in the blood zone
  const zoneAt=(x,y)=>thornZoneAt(x,y,T),near4=(x,y,t)=>DIRS4.some(([dx,dy])=>m[y+dy]?.[x+dx]===t);
