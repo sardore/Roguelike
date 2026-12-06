@@ -2311,7 +2311,7 @@ function drawSubstrate(px,py,x,y,colors,visible){
       if(cells){X.clip();const g=X.createRadialGradient(gx,gy,3,gx,gy,rad);g.addColorStop(0,color.replace('ALPHA',alpha));g.addColorStop(1,color.replace('ALPHA','0'));X.fillStyle=g;X.fillRect(gx-rad,gy-rad,rad*2,rad*2)}X.restore();
     };
     if(!state.debugBattle57)glowAt58(VIS.playerX,VIS.playerY,'rgba(211,158,88,ALPHA)',68,.10);
-    if(VisibilityService.isVisible(state.stairs.x,state.stairs.y))glowAt58(state.stairs.x,state.stairs.y,'rgba(211,171,91,ALPHA)',50,.10);
+    if(state.stairs&&VisibilityService.isVisible(state.stairs.x,state.stairs.y))glowAt58(state.stairs.x,state.stairs.y,'rgba(211,171,91,ALPHA)',50,.10);
     for(const it of state.items||[])if(inB58(it,b,2)&&VisibilityService.isVisible(it.x,it.y)&&['relic','sealed'].includes(it.rarity))glowAt58(it.x,it.y,it.rarity==='sealed'?'rgba(176,76,59,ALPHA)':'rgba(214,166,70,ALPHA)',42,.10);
     X.globalCompositeOperation='source-over';
     drawMonsterWarningAuras(now,b);drawFX(now);
