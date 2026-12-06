@@ -7,7 +7,7 @@ import { assembleGame, QA_MARKER } from '../tools/lib/game.mjs';
 import { launch, openSession, startRun, dismissModals } from './harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bridge = `globalThis.cf={state:()=>state,TT,go:l=>{state.branchWorld105={version:1,pages:{}};state.branchContext105={id:'citadel',level:l};buildBranch('citadel',l)},pass:(x,y)=>ReachabilityService.playerPassable(x,y),stand:(m)=>PlacementService.monsterCanStand(m,m.x,m.y)};`;
+const bridge = `globalThis.cf={state:()=>state,TT,go:l=>{state.branchWorld105={version:1,pages:{}};state.branchContext105={id:'citadel',level:l};buildBranch('citadel',l)},pass:(x,y)=>ReachabilityService.playerPassable(x,y),stand:(m)=>PlacementService.monsterCanStand(m,m.x,m.y),jar:(x,y)=>destroyJar57(x,y,{forced:true,source:'tool'})};`;
 const runtime = assembleGame(path.join(repo, 'src')).text.replace(QA_MARKER, fs.readFileSync(path.join(repo, 'src/qa/qa.js'), 'utf8') + '\n' + bridge);
 const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -34,9 +34,12 @@ const out = await s.page.evaluate(() => {
       buried: st.monsters.filter(m => { const p = props[m.x + ',' + m.y]; return p && st.map[m.y][m.x] !== T.STONE_PATH && !m.flying; }).length,
     };
   }
+  const st = cf.state(), jar = Object.entries(st.branchTerrain105.props).map(([key, p]) => { const [x, y] = key.split(',').map(Number); return { key, p, x, y }; }).find(q => q.p === 'urns' && st.map[q.y][q.x] === cf.TT.JAR);
+  if (jar) { cf.jar(jar.x, jar.y); r.jarBroken = { found: true, tile: st.map[jar.y][jar.x] !== cf.TT.JAR, prop: st.branchTerrain105.props[jar.key] ?? null }; } else r.jarBroken = { found: false };
   return r;
 });
 console.log(JSON.stringify(out));
+assert.ok(out.jarBroken.found && out.jarBroken.tile && out.jarBroken.prop === null, '깨진 흑성채 항아리 그림이 남는다 ' + JSON.stringify(out.jarBroken));
 for (const lv of [1, 2, 3, 4]) {
   const o = out[lv];
   assert.ok(o.solid > o.total * .5, `${lv}층 가구 대부분이 막히지 않는다 ${o.solid}/${o.total}`);

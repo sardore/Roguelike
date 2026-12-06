@@ -10,5 +10,5 @@ const real = parse(read('src/game/branches.js').match(/CITADEL_FURNISH_TILES105=
 const render = read('src/game/render.js');
 const drawn = parse(render.match(/CITADEL_PROP_TILES=Object\.freeze\(\{([^}]*)\}/)[1]);
 for (const [prop, tile] of Object.entries(real)) assert.equal(drawn[prop], tile, `${prop}: 실제 ${tile}인데 ${drawn[prop]}로 그림`);
-assert.match(render, /real==null\|\|t===real/, '부서진 가구의 그림이 남음');
+assert.match(read('src/game/world.js'), /CITADEL_FURNISH_TILES105\[prop\]===old\)delete props\[key\]/, '부서진 가구의 그림이 남음');
 console.log('ok citadel-props');
