@@ -18,12 +18,14 @@ try {
   const host = await s.page.evaluate(() => {
     const S = sp.state(); S.tutorialEntry60 = { completed: true }; S.player.hp = S.player.maxHp = 1e6;
     sp.go({ id: 'x', kind: 'branch', x: S.player.x, y: S.player.y, to: 'mirror:1', arrival: 'up' });
+    const rafts = (sp.state().rafts || []).filter(r => r.mirrorRaft105); for (const r of rafts) sp.state().seen.add(r.x + ',' + r.y); // the host has seen the moving platforms
     const frame = sp.S.diff(sp.S.project(), null);
     window.__frame = frame;
-    return { ctx: sp.state().branchContext105?.id, towers: frame.set.branchWorld105?.mirror105?.towers?.length || 0, real: sp.state().branchWorld105?.mirror105?.towers?.length || 0 };
+    return { rafts: rafts.length, sentRafts: (frame.set.rafts || []).filter(r => r.mirrorRaft105).length, ctx: sp.state().branchContext105?.id, towers: frame.set.branchWorld105?.mirror105?.towers?.length || 0, real: sp.state().branchWorld105?.mirror105?.towers?.length || 0 };
   });
   assert.equal(host.ctx, 'mirror', '천면경탑 진입 실패 ' + JSON.stringify(host));
   assert.ok(host.real > 0 && host.towers === host.real, '관전 프레임에 탑 계획이 없음 ' + JSON.stringify(host));
+  assert.ok(host.rafts > 0 && host.sentRafts === host.rafts, '관전 프레임에 이동 발판이 없음 ' + JSON.stringify(host));
   await s.page.evaluate(() => { sp.S.applyFrame({ kind: 'full', seq: 1, frame: window.__frame }); });
   await s.tick(400);
   const viewer = await s.page.evaluate(() => ({ spectator: !!sp.state().spectator, towers: sp.state().branchWorld105?.mirror105?.towers?.length || 0 }));
