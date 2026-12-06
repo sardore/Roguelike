@@ -385,8 +385,13 @@ const PlayStats={
   if(proto){giveItem(proto);giveItem(proto)}
   lsRemove(LAVA_GIFT_KEY);return !!proto;
  },
- // Code 2888 entered with no run open waits here until a run starts or is continued.
- grantPendingGift(){if(lsGet(LAVA_GIFT_KEY)==='1'&&this.grantLavaTalismans())toast('용암부적 2장을 받았다.')},
+ // Code 1004: the Thousand-Mirror Tower's floor 2 vault, whose prizes were never laid out, dropped on the floor around the player. Once per device.
+ grantMirrorVault(){
+  const prizes=mirrorVaultPrizes();for(const it of prizes)PlacementService.placeItem({...it,count:1,identified:true,curseImmune991:true},state.player);
+  lsSet(MIRROR_GIFT_KEY,'done');return prizes.length;
+ },
+ // Codes 2888 and 1004 entered with no run open wait here until a run starts or is continued.
+ grantPendingGift(){if(lsGet(LAVA_GIFT_KEY)==='1'&&this.grantLavaTalismans())toast('용암부적 2장을 받았다.');if(lsGet(MIRROR_GIFT_KEY)==='pending'&&this.grantMirrorVault())toast('천면경탑 유물창고의 보물이 발치에 떨어졌다.')},
  async redeemRecoveryCode(code){
   const entered=String(code).trim();
   if(entered==='10002'){
@@ -414,6 +419,12 @@ const PlayStats={
    if(state&&!state.dead&&!state.victory){this.grantLavaTalismans();this.close();toast('용암부적 2장을 받았다.');return ''}
    lsSet(LAVA_GIFT_KEY,'1');
    return '다음에 시작하거나 이어가는 탐사에 용암부적 2장을 넣는다.';
+  }
+  if(entered==='1004'){
+   if(lsGet(MIRROR_GIFT_KEY)==='done')return '이미 받은 코드다.';
+   if(state&&!state.dead&&!state.victory&&!state.spectator){this.grantMirrorVault();this.close();toast('천면경탑 유물창고의 보물이 발치에 떨어졌다.');return ''}
+   lsSet(MIRROR_GIFT_KEY,'pending');
+   return '다음에 시작하거나 이어가는 탐사의 발치에 천면경탑 유물창고의 보물을 떨어뜨린다.';
   }
   return '알 수 없는 코드다.';
  },
