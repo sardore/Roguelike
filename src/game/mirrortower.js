@@ -350,7 +350,7 @@ function buildMirrorTower(level){
  const roster=MIRROR_ROSTERS[level-1],pickEnemy=()=>roster[rand(0,roster.length-1)];
  const open=c=>m[c.y][c.x]===TT.FLOOR&&reach.has(k(c.x,c.y)),take=list=>list.splice(rand(0,list.length-1),1)[0];
  for(const r of rooms){const cells=r.cells.filter(open);if(!cells.length)continue;const p=take(cells);if(onPath.has(k(p.x,p.y)))continue;if(rand(0,1))dropFloorLoot(p);else PlacementService.placeItem({...clone(naturalFoodPick()),count:rand(1,2)},p,{requireReachable:false});if(cells.length&&rand(0,1))spawn(pickEnemy(),take(cells))}
- // the treasure vault: one exclusive fixed piece and two premium randarts on the gilded floor, watched by two of the floor's own
+ // the treasure vault: one exclusive fixed piece and two tier-3 randarts on the gilded floor, watched by two of the floor's own
  if(vault){
   const cells=vault.cells.filter(c=>open(c)&&!onPath.has(k(c.x,c.y))),cx=vault.cells.reduce((n,c)=>n+c.x,0)/vault.cells.length,cy=vault.cells.reduce((n,c)=>n+c.y,0)/vault.cells.length;
   const spots=[];for(const c of cells.slice().sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy)))if(spots.length<3&&spots.every(s=>Math.hypot(s.x-c.x,s.y-c.y)>=2.5))spots.push(c);
@@ -359,7 +359,7 @@ function buildMirrorTower(level){
   const guards=cells.filter(c=>!spots.some(s=>Math.hypot(s.x-c.x,s.y-c.y)<2));for(let n=0;n<2&&guards.length;n++)spawn(pickEnemy(),take(guards));
  }
  if(pavilion){
-  const prizes=[makeRandart('relic',5,{premium:true}),makeRandart('trinket',5,{premium:true})];
+  const prizes=mirrorLeafPrizes();
   pavilion.reward.forEach((c,i)=>PlacementService.placeItem({...prizes[i],count:1,identified:true,curseImmune991:true,choiceGroup:'mirror-leaf'},c,{requireReachable:false}));
  }
  for(const mz of mazes)for(const d of mz.dead.filter((_,i)=>i%3===2)){if(open(d)&&!onPath.has(k(d.x,d.y)))dropFloorLoot(d)}
@@ -390,13 +390,15 @@ function mirrorTowerMaze(t,m,zone,owner,doors,put){
  const dead=cells.filter(c=>deg(c.x,c.y)===1&&!(Math.abs(c.x-t.cx)<=1&&Math.abs(c.y-t.cy)<=1)),bends=cells.filter(c=>deg(c.x,c.y)===2&&!(open(c.x-1,c.y)&&open(c.x+1,c.y))&&!(open(c.x,c.y-1)&&open(c.x,c.y+1)));
  return{t,cells,dead,bends,plaza};
 }
-// The floor 2 vault's three prizes: one exclusive fixed piece the player does not own yet and two premium randarts.
+// The floor 2 vault's three prizes: one exclusive fixed piece the player does not own yet and two tier-3 randarts.
 function mirrorVaultPrizes(){
  const owned=new Set([...state.player.inventory,state.player.relic,state.player.trinket].filter(Boolean).map(x=>x.name)),exclusive=[...RELICS,...TRINKETS].filter(x=>x.vaultOnly&&!x.thornTheme105&&!owned.has(x.name)),prizes=[]; // 가시숲's marks are the forest's own, never a tower prize
  if(exclusive.length)prizes.push({...clone(exclusive[rand(0,exclusive.length-1)])});
- while(prizes.length<3)prizes.push(makeRandart(prizes.length%2?'trinket':'relic',5,{premium:true}));
+ while(prizes.length<3)prizes.push(makeRandart(prizes.length%2?'trinket':'relic',3));
  return prizes;
 }
+// The floor 3 leaf pavilion's pair, of which the player keeps one: a tier-4 randart relic and a tier-4 randart trinket.
+function mirrorLeafPrizes(){return[makeRandart('relic',4),makeRandart('trinket',4)]}
 function mirrorTowerAt(x,y,list){return list.find(t=>mirrorTowerContains(t,x,y))||null}
 // Inspect text for the tower's own pieces.
 function mirrorTowerInfo(t,x,y){
