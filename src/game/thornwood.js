@@ -138,13 +138,13 @@ const THORN_REMAIN_OF=Object.freeze({'쐐기벌레':'쐐기 허물','벌레덤�
 const THORN_BREW_LIMIT=4,THORN_BREW_MAX=6,THORN_REMAIN_CAP=5,THORN_REMAIN_BASE=.26,THORN_REMAIN_DECAY=.62;
 // what each remain pulls toward when brewed: its own kinds of vial are common, the three marks' vials (blood, fungus, web) are very rare
 const THORN_REMAIN_BREW=Object.freeze({
- '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,mud:3.75,glow:1,blood:.06,fungus:.06,web:.06},
- '포자 줄기':{rot:8,thorn:3,honey:1.5,mud:5,glow:1,fungus:.15,blood:.05,web:.05},
+ '쐐기 허물':{thorn:10,rot:3,shell:2,honey:1,mud:4.88,glow:1.3,blood:.06,fungus:.06,web:.06},
+ '포자 줄기':{rot:8,thorn:3,honey:1.5,mud:6.5,glow:1.3,fungus:.15,blood:.05,web:.05},
  // the one remain that draws out the marks' own vials
- '나방 가루':{shell:4,honey:3,thorn:1,glow:2,mud:2,blood:3,fungus:3,web:3},
- '말벌 침':{honey:10,thorn:3,shell:2,glow:3.75,mud:1.5,blood:.15,fungus:.05,web:.05},
- '개미 턱':{rot:6,shell:5,thorn:3,mud:7.5,glow:1.25,fungus:.08,blood:.05,web:.05},
- '허물 조각':{shell:10,rot:2,honey:2,glow:5,mud:2,web:.12,blood:.05,fungus:.05}});
+ '나방 가루':{shell:4,honey:3,thorn:1,glow:2.6,mud:2.6,blood:3,fungus:3,web:3},
+ '말벌 침':{honey:10,thorn:3,shell:2,glow:4.88,mud:1.95,blood:.15,fungus:.05,web:.05},
+ '개미 턱':{rot:6,shell:5,thorn:3,mud:9.75,glow:1.62,fungus:.08,blood:.05,web:.05},
+ '허물 조각':{shell:10,rot:2,honey:2,glow:6.5,mud:2.6,web:.12,blood:.05,fungus:.05}});
 // a thorn mark worn as the relic takes its wearer's death once, whatever the death: the mark crumbles, the harmful states are washed
 // off and the wearer gets up again at half health where they fell (out of water or the void the way the wards do it, off lava or
 // mercury onto the nearest firm ground). The forest takes its price: two pieces of the gear being worn (as many as can still take
@@ -195,6 +195,7 @@ function thornBrew(sel){
  const weights={};let total=0;
  for(const v of sel){const n=Math.max(1,v.n|0);total+=n;const d=THORN_REMAIN_BREW[v.item.name];if(d)for(const[t,w]of Object.entries(d))weights[t]=(weights[t]||0)+w*n*n}
  for(const t of THORN_MARK_VIALS)if(weights[t])weights[t]*=Math.max(1,total);
+ for(const t of ['glow','mud'])if(weights[t])weights[t]*=Math.max(1,total/2); // the rare vials thicken as more remains go in, so a fuller pot really is likelier to give them
  const themes=Object.keys(weights),rnd=globalThis.__MANRU_RANDOM57__;let potion=null;
  if(themes.length&&rnd()<Math.min(.92,.72+.05*Math.max(0,total-2))){let r=rnd()*themes.reduce((a,t)=>a+weights[t],0);let pick=themes[0];for(const t of themes){if((r-=weights[t])<0){pick=t;break}}potion=THORN_POTION_OF[pick]}
  else{const pool=['heal_small','heal_small','heal_medium','cleanse','focus','makgeolli','smoke'];potion=pool[Math.floor(rnd()*pool.length)]}
@@ -218,7 +219,7 @@ function thornMudThrow(item,tx,ty){
  addField('rootWall',tx,ty,2,cells,{rootWall105:{id:'player',faction:entityFaction(p),credit:'player',element:'earth',damage:14,stunTurns:2}});
  burst(tx,ty,'#9a6a3a',16,.8);impact(tx,ty,'#6e4726',3);addLog(`${item.name}: 떨어진 자리 둘레 네 칸에 흙벽이 솟을 채비를 한다.`)}
 // the glow vial: it goes off at once, all round the drinker, in holy light; the drinker pays with five turns of blindness and a great noise
-const THORN_GLOW={damage:60,reach:3,stun:5,noise:24,color:'#fff1a8',rgb:'255,240,170'};
+const THORN_GLOW={damage:60,reach:8,stun:5,noise:24,color:'#fff1a8',rgb:'255,240,170'};
 function thornGlowDrink(item){
  const p=state.player,r=THORN_GLOW,rays=flashBombRays(p,r.reach,DIRS8),cells=[{x:p.x,y:p.y},...rays.flatMap(q=>q.cells)];
  flashDetonateFx(p,rays,{element:'holy',rgb:r.rgb,color:r.color});
