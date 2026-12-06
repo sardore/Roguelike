@@ -67,6 +67,8 @@ jobs:
         run: node tests/item-codex-randart.mjs
       - name: The canal, cut to a 2x2 grid, still builds its workshop, leaf puzzle and key
         run: node tests/canal-size.mjs
+      - name: Citadel props match tiles
+        run: node tests/citadel-props.mjs
       - name: A thorn hall leaves charcoal instead of a vial the player already carries two of
         run: node tests/hall-reward-charcoal.mjs
       - name: The merchant's sale list scrolls inside its frame
