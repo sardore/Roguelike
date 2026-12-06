@@ -59,7 +59,7 @@ function drawPotSteam(q,px,py,now){
  q.restore();
 }
 function drawSharedProp(ctx,t,px,py,region=0,variant=0,now=0,lit=true,appearance='default'){
- const supported=[TT.STEPPING_STONE,TT.BASIN,TT.CRYSTAL,TT.REED,TT.MOON_GATE,TT.TABLE,TT.BENCH,TT.JAR,TT.RACK,TT.BED,TT.RUMOR_BED,TT.BOOK_STACK,TT.STONE_PILLAR,TT.STATUE,TT.ROCK,TT.LANTERN_POST,TT.GOLD_LAMP,TT.INCENSE_STAND,TT.ARMORY,TT.CACHE,TT.VAULT,TT.MIRROR,TT.ALTAR,TT.FOUNTAIN,TT.LOW_FENCE,TT.SCREEN,TT.BRAZIER,TT.COOKPOT,TT.RUMOR_WEAPON_RACK,TT.RUMOR_MED_CABINET,TT.SWITCH,TT.SOUL_LAMP,TT.UNDERWORLD_STELE,TT.SPIDER_LILY,TT.SOUL_CAIRN,TT.UNDERWORLD_BELL];
+ const supported=[TT.STEPPING_STONE,TT.BASIN,TT.CRYSTAL,TT.REED,TT.MOON_GATE,TT.TABLE,TT.BENCH,TT.JAR,TT.RACK,TT.BED,TT.RUMOR_BED,TT.BOOK_STACK,TT.STONE_PILLAR,TT.STATUE,TT.ROCK,TT.LANTERN_POST,TT.GOLD_LAMP,TT.INCENSE_STAND,TT.ARMORY,TT.CACHE,TT.VAULT,TT.MIRROR,TT.ALTAR,TT.FOUNTAIN,TT.LOW_FENCE,TT.SCREEN,TT.BRAZIER,TT.COOKPOT,TT.RUMOR_WEAPON_RACK,TT.RUMOR_MED_CABINET,TT.SWITCH,TT.SOUL_LAMP,TT.UNDERWORLD_STELE,TT.SPIDER_LILY,TT.SOUL_CAIRN,TT.UNDERWORLD_BELL,TT.ANVIL];
  if(!supported.includes(t))return false;
  const frame=[TT.FOUNTAIN,TT.INCENSE_STAND,TT.CRYSTAL,TT.BASIN,TT.SOUL_LAMP,TT.SPIDER_LILY,TT.SOUL_CAIRN].includes(t)?Math.floor(now/240)%4:0,key=[t,region,variant&3,frame,lit?1:0,t===TT.MIRROR?appearance:'default'].join(':');let c=SHARED_PROP_ART.get(key);
  if(!c){c=document.createElement('canvas');c.width=c.height=48;const q=c.getContext('2d');q.scale(1.5,1.5);
@@ -151,6 +151,12 @@ function drawSharedProp(ctx,t,px,py,region=0,variant=0,now=0,lit=true,appearance
    ellipse('#0f1330',cx,cy+.9,rx+.8,ry+.8);q.fillStyle=grad(cx-rx,cy-ry,rx*2,ry*2,c1,c2,'#1c2143');q.beginPath();q.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);q.fill();rect('rgba(195,205,245,.35)',cx-rx*.5,cy-ry*.7,rx*.9,.8)}
   line('#6f7fb8',20,9,24,15,.7);poly('#bdf1ff',[[23,13],[26,14],[25,19],[22,18]]);rect('#52d6f8',23.4,14.5,1.3,.6);rect('#52d6f8',23.2,16,1.6,.6);
   const g=q.createRadialGradient(24,16,0,24,16,6);g.addColorStop(0,'rgba(122,228,255,'+(.3+frame*.06)+')');g.addColorStop(1,'rgba(122,228,255,0)');q.fillStyle=g;q.fillRect(16,8,16,16)}
+ else if(t===TT.ANVIL){
+  ellipse('rgba(8,10,16,.45)',16,28,12,2.4);
+  poly(grad(9,20,14,8,'#4a4f58','#2f333b','#15171c'),[[11,19],[21,19],[23,27],[9,27]]);rect('#1b1d23',7,26,18,3);rect('#5d636d',7,26,18,.8);
+  poly(grad(3,10,26,9,'#9aa1ab','#646b76','#2b2f36'),[[2,12],[7,11],[27,11],[30,12],[27,15],[22,16],[22,19],[10,19],[10,16],[6,15]]);
+  rect('#d3d9e1',7,11,20,.9);rect('rgba(255,200,120,.35)',13,12,6,.6);line('#20232a',10,16,22,16,.8);
+ }
  else if(t===TT.UNDERWORLD_BELL){
   for(const xx of[6,23]){rect(grad(xx,6,3,22,'#6a78b0','#3e4876','#181d3c'),xx,6,3,22);rect('#a6b4e6',xx,6,.7,22)}
   rect(grad(4,5,24,3,'#7482b8','#465080','#1c2142'),4,5,24,3);rect('#aebbea',4,5,24,.7);
@@ -1455,7 +1461,7 @@ function drawStructureSpecialTerrain(tile,px,py,x,y,now,X){
     if(tile===TT.CRATE){const v=structureVisualPosition(k(x,y),x,y,now);drawCrateX(X,px+(v.x-x)*TILE,py+(v.y-y)*TILE);return true}
     if(tile===TT.BENCH){return drawSharedProp(X,tile,px,py,regionIndex(),0,now,!terrainUnlit105(x,y))}
     if(tile===TT.FLOWERBED){return drawBotanical(X,tile,px,py,x,y,regionIndex())}
-    if(tile===TT.STEPPING_STONE||tile===TT.BASIN||tile===TT.CRYSTAL||tile===TT.REED||tile===TT.MOON_GATE||tile===TT.SOUL_LAMP||tile===TT.UNDERWORLD_STELE||tile===TT.SPIDER_LILY||tile===TT.SOUL_CAIRN||tile===TT.UNDERWORLD_BELL){return drawSharedProp(X,tile,px,py,regionIndex(),0,now,!terrainUnlit105(x,y))}
+    if(tile===TT.STEPPING_STONE||tile===TT.BASIN||tile===TT.CRYSTAL||tile===TT.REED||tile===TT.MOON_GATE||tile===TT.SOUL_LAMP||tile===TT.UNDERWORLD_STELE||tile===TT.SPIDER_LILY||tile===TT.SOUL_CAIRN||tile===TT.UNDERWORLD_BELL||tile===TT.ANVIL){return drawSharedProp(X,tile,px,py,regionIndex(),0,now,!terrainUnlit105(x,y))}
     if(tile===TT.ROCK){return drawSharedProp(X,tile,px,py,regionIndex(),0,now,!terrainUnlit105(x,y))}
     if(tile===TT.STATUE){return drawSharedProp(X,tile,px,py,regionIndex(),0,now,!terrainUnlit105(x,y))}
     if(tile===TT.RACK){return drawSharedProp(X,tile,px,py,regionIndex(),0,now,!terrainUnlit105(x,y))}
@@ -5989,7 +5995,7 @@ function drawCitadelCell(t,px,py,x,y,foreground=null){
  }
 
  else floor();if(relic&&t!==TT.WALL&&t!==TT.VOID&&t!==TT.WATER&&t!==TT.LAVA&&t!==TT.MERCURY)drawCitadelRelic(q,relic,x,y);if(search&&![TT.WALL,TT.VOID,TT.WATER,TT.LAVA,TT.MERCURY].includes(t))drawCitadelSearch(q,search,x,y);BRANCH_TILE_CACHE.set(key,{stamp,canvas:c});}
- X.drawImage(c,px,py,32,32);if(t===TT.DOOR||t===TT.OPEN_DOOR)drawDoor(px,py,t===TT.OPEN_DOOR);const anvil=foreground&&ter.props[k(x,y)]==='anvil'&&t===TT.STONE_PATH;if(anvil)foreground.push({t:TT.ARMORY,px,py,x,y});
+ X.drawImage(c,px,py,32,32);if(t===TT.DOOR||t===TT.OPEN_DOOR)drawDoor(px,py,t===TT.OPEN_DOOR);
  if(t===TT.PORTAL){const p=state.branchPortals105.find(p=>p.x===x&&p.y===y);if(p)drawBranchDoor(px,py,p);}else if(t===TT.SWITCH&&foreground){foreground.push({t,px,py,x,y});}else if(![TT.VOID,TT.WALL,TT.DRAWBRIDGE_DOWN,TT.STONE_PATH,TT.FLOOR,TT.DOOR,TT.OPEN_DOOR].includes(t)){if(foreground){foreground.push({t,px,py,x,y});return true;}X.save();if(!drawSpecialTerrain(t,px,py,x,y,performance.now()))drawInteractiveTerrain(t,px,py,x,y,performance.now());X.restore();}return true;
 }
 function drawCitadelActor(q,m,frame){const b=frame?1:0,{r}=drawKit(q),type=m.citadelActor105,pR9=(_,color,points)=>{q.fillStyle=color;q.beginPath();points.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();q.fill();};q.fillStyle='#0c122480';q.beginPath();q.ellipse(16,33,12,2,0,0,Math.PI*2);q.fill();if(type==='wing'){pR9(q,'#51465f',[[14,15],[1,6+b],[3,23],[11,26],[16,20],[22,26],[31,23],[30,6-b],[18,15]]);r('#aaa0bb',5,13,2,9);r('#aaa0bb',26,13,2,9);}if(type==='bell'){pR9(q,'#9a845e',[[12,3+b],[20,3+b],[23,19+b],[27,23+b],[5,23+b],[9,19+b]]);r('#d2bd89',9,20+b,15,3);r('#152335',13,11+b,7,6);r('#9ed3df',14,13+b,2,2);r('#9ed3df',18,13+b,2,2);r('#728ba3',14,24,4,7);return;}pR9(q,type==='tomb'?'#535f68':'#38465d',[[9,14+b],[23,14+b],[27,28],[22,32],[8,32],[5,27]]);r('#879ab0',10,16+b,12,3);r('#667b94',12,19+b,9,8);r('#b59b70',15,18+b,2,11);r('#222d42',11,4+b,11,10);r('#9aabc0',10,5+b,13,3);r('#879aaf',9,8+b,15,2);r('#c5a278',13,10+b,7,1);r('#633b56',21,11+b,3,17);r('#131c2b',8,31,6,3);r('#131c2b',20,31,6,3);if(type==='lancer'||type==='tomb'){r('#ab9170',27,7,2,25);pR9(q,'#d2dce4',[[28,1],[24,9],[31,9]]);}else if(type==='crossbow'){r('#ab9170',2,19,13,3);r('#d6dce1',7,14,2,16);r('#2d384c',1,21,2,6);}else if(type==='chain'){q.strokeStyle='#b7c5d1';q.beginPath();q.moveTo(7,20);q.lineTo(2,25);q.lineTo(3,32);q.lineTo(7,30);q.stroke();r('#b3bdc8',2,30,6,2);}}
