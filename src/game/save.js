@@ -636,8 +636,19 @@ function loadGame(...args){requestGameFullscreen65();return RunLifecycle.runLoad
         // turn untouched in the other slot, so a failed write still has a
         // recoverable run without copying both saves into a journal each turn.
         const key=plain.saveSeq1004%2?SAVE1004:SHADOW;
+        // A full storage quota must not lock a run out: free what can be rebuilt or lost, one tier at a time, and try again.
+        // The other slot (the last good save) is never touched; the slot being overwritten goes last.
+        const frees=[
+          ()=>{purgeLegacy1004();localStorage.removeItem(PlayStats.LOG_KEY)},
+          ()=>{const q=PlayStats.queue();if(q.some(r=>r?.ghost))PlayStats.saveQueue(q.map(r=>{const{ghost,...rest}=r||{};return rest}))},
+          ()=>localStorage.removeItem(DEADSAVE),
+          ()=>localStorage.removeItem(key)
+        ];
         try{
-          localStorage.setItem(key,raw);
+          for(let tier=0;;tier++){
+            try{localStorage.setItem(key,raw);break}
+            catch(quota){if(tier>=frees.length)throw quota;try{frees[tier]()}catch(error){ignoreError('could not free storage for the save',error)}}
+          }
           if(localStorage.getItem(key)!==raw)throw Error('save read-back mismatch');
           result=SaveService.record({ok:true,committed:true,source:'active-run',reason,primaryWritten:key===SAVE1004,shadowWritten:key===SHADOW,failure:null});
         }catch(e){

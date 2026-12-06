@@ -73,6 +73,8 @@ jobs:
         run: node tests/shop-scroll.mjs
       - name: A run saved in a shop goes on after the shop's lists change (an item no longer sold is sold out)
         run: node tests/shop-save-continue.mjs
+      - name: A full storage quota does not lock a saved run out
+        run: node tests/save-quota.mjs
       - name: A note's dog-ear turns the way the player pulls it and carries on that way when let go
         run: node tests/story-peel.mjs
       - name: Behaviour and screenshots on the QA build (seeded replay, V40 saves, floors, debug arena, pinned fonts)
