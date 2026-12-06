@@ -12,7 +12,7 @@ const bridge=`globalThis.probeRevive=async()=>{
  out.lavaCode=await PlayStats.redeemRecoveryCode('2888');
  out.lavaGain=state.player.inventory.reduce((n,i)=>n+(i.talismanKind==='f_lava'?(i.count||1):0),0)-lavaBefore;
  {const near=()=>state.items.filter(i=>i.curseImmune991&&Math.max(Math.abs(i.x-state.player.x),Math.abs(i.y-state.player.y))<=3).length,n0=near();
-  out.mirrorCode=await PlayStats.redeemRecoveryCode('1004');out.mirrorDrop=near()-n0;out.mirrorExclusive=state.items.some(i=>i.vaultOnly);out.mirrorTiers=state.items.filter(i=>i.randart&&i.curseImmune991).map(i=>i.tier).sort();out.mirrorAgain=await PlayStats.redeemRecoveryCode('1004');{const n1=near(),had=new Set(state.items);out.charmCode=await PlayStats.redeemRecoveryCode('1005');out.charmDrop=near()-n1;out.charmItems=state.items.filter(i=>!had.has(i)).map(i=>[i.type,i.randart,i.tier])}}
+  out.mirrorCode=await PlayStats.redeemRecoveryCode('1004');out.mirrorDrop=near()-n0;out.mirrorExclusive=state.items.some(i=>i.vaultOnly);out.mirrorTiers=state.items.filter(i=>i.randart&&i.curseImmune991).map(i=>i.tier).sort();out.mirrorAgain=await PlayStats.redeemRecoveryCode('1004');{const n1=near(),had=new Set(state.items);out.charmCode=await PlayStats.redeemRecoveryCode('1005');out.charmDrop=near()-n1;out.charmItems=state.items.filter(i=>!had.has(i)).map(i=>[i.type,i.randart,i.tier,i.bagSlots])}}
  state.player.hp=0;die('시험');
  out.dead={dead:state.dead,kept:!!ls('manru1004_dead_run_save'),activeCleared:!ls('manru1004_active_run')&&!ls('manru1004_active_run_shadow'),canContinue:!!SaveService.recover().candidate};
  out.wrong=await PlayStats.redeemRecoveryCode('1025');
@@ -44,7 +44,7 @@ try{
   assert.equal(out.mirrorAgain,'','1004 can be used again');
   assert.equal(out.charmCode,'','1005 is accepted during a run');
   assert.equal(out.charmDrop,1,'1005 drops one trinket by the player');
-  assert.deepEqual(out.charmItems,[['trinket',true,4]],'1005 gives a tier-4 random trinket '+JSON.stringify(out.charmItems));
+  assert.deepEqual(out.charmItems,[['trinket',true,4,3]],'1005 gives a tier-4 random trinket with three bag slots '+JSON.stringify(out.charmItems));
   assert.match(out.lavaPending,/다음에/,'2888 with no run waits for the next run');
   assert.equal(out.lavaAfterRevive,2,'the waiting gift lands in the continued run');
   assert.equal(out.revive,'','1024 revives');
