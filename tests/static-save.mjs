@@ -26,11 +26,12 @@ const out = await s.page.evaluate(() => {
     for (let i = 0; i < 40; i++) ss.wait();
     const pending = ss.flushNow();
     const second = ss.save();
-    const q = JSON.parse(localStorage.getItem(second.primaryWritten ? 'manru1004_active_run' : 'manru1004_shadow_run'));
+    const stored = localStorage.getItem(second.primaryWritten ? 'manru1004_active_run' : 'manru1004_active_run_shadow'), plain = globalThis.__MANRU_SAVE_CODEC__.unpack(stored), q = JSON.parse(plain);
+    const t0 = performance.now(); globalThis.__MANRU_SAVE_CODEC__.pack(plain); const packMs = Math.round(performance.now() - t0);
     const body = q.state || q, T = body.branchTerrain105;
     const keys = T.citadel105 ? ['cellOwner105', 'relicCells105', 'towers'] : ['roomCells', 'facades', 'floors'];
     const sub = T.citadel105 || T.palace105;
-    r[to] = { first: first.ok, second: second.ok, restored: keys.every(k => sub[k] && Object.keys(sub[k]).length > 0), pending: pending?.ok ?? null, turn: body.turn };
+    r[to] = { first: first.ok, second: second.ok, restored: keys.every(k => sub[k] && Object.keys(sub[k]).length > 0), pending: pending?.ok ?? null, turn: body.turn, packed: stored.startsWith('LZ1:'), plainKB: Math.round(plain.length / 1024), storedKB: Math.round(stored.length / 1024), packMs };
   }
   return r;
 });
@@ -38,6 +39,7 @@ console.log(JSON.stringify(out));
 for (const [to, o] of Object.entries(out)) {
   assert.ok(o.first && o.second, to + ' 저장 실패');
   assert.ok(o.restored, to + ' 저장본에 생성 데이터가 빠졌다');
+  assert.ok(o.packed && o.storedKB * 3 < o.plainKB, to + ' 저장본이 압축되지 않았다');
 }
 assert.deepEqual(errors, []);
 await browser.close();

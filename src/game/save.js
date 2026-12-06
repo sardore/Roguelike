@@ -470,8 +470,8 @@ function loadGame(...args){requestGameFullscreen65();return RunLifecycle.runLoad
       }catch(error){ignoreError('legacy save cleanup could not scan storage',error)}
     }
     // r57: legacy autosave writers and registrations are deleted at their canonical sources.
-    function candidate1004(raw,source='unknown'){
-      if(!raw)return null;
+    function candidate1004(packed,source='unknown'){
+      const raw=SAVE_CODEC1004.unpack(packed);if(!raw)return null;
       try{
         const q=JSON.parse(raw),meta=q?.format==='MANRU_SAVE'&&q.state?q.state:q;
         if((q?.format==='MANRU_SAVE'&&q.version>70)||!RunLifecycle.accepts(meta))return null;
@@ -498,7 +498,7 @@ function loadGame(...args){requestGameFullscreen65();return RunLifecycle.runLoad
           // Both alternating slots are already durable. Reading the newer slot must
           // not duplicate two large floor snapshots into a third transaction journal.
           if(best.source==='recovery'){
-            localStorage.setItem(SAVE1004,best.raw);if(localStorage.getItem(SAVE1004)!==best.raw)throw Error('recovery read-back mismatch');
+            const packed=SAVE_CODEC1004.pack(best.raw);localStorage.setItem(SAVE1004,packed);if(localStorage.getItem(SAVE1004)!==packed)throw Error('recovery read-back mismatch');
             sessionStorage.removeItem(BOOT_RECOVERY);
           }
           return{ok:true,candidate:best};
@@ -508,14 +508,14 @@ function loadGame(...args){requestGameFullscreen65();return RunLifecycle.runLoad
       deadRuns:deadRuns1004,death:deathMeta1004,purgeLegacy:purgeLegacy1004,
       // Revive code: the run as of its last save, under a new run id (so the dead-run guards do not refuse it), at full health. It can be used once per death.
       revive(){
-        let raw=null;try{raw=localStorage.getItem(DEADSAVE)}catch(error){ignoreError('dead run unreadable',error)}
+        let raw=null;try{raw=SAVE_CODEC1004.unpack(localStorage.getItem(DEADSAVE))}catch(error){ignoreError('dead run unreadable',error)}
         if(!raw)return{ok:false,reason:'none'};
         try{
           const q=JSON.parse(raw),body=q?.format==='MANRU_SAVE'&&q.state?q.state:q;
           if(!body?.player||!(body.player.maxHp>0))return{ok:false,reason:'corrupt'};
           body.runId984=crypto?.randomUUID?.()||String(Date.now());body.player.hp=body.player.maxHp;body.status={};
           body.saveSeq1004=(Number(body.saveSeq1004)||0)+1;body.saveWrittenAt1004=Date.now();
-          const revived=JSON.stringify(q===body?body:{...q,state:body}),result=SaveService.transact([[SAVE1004,revived],[SHADOW,null]],'revive');
+          const revived=JSON.stringify(q===body?body:{...q,state:body}),result=SaveService.transact([[SAVE1004,SAVE_CODEC1004.pack(revived)],[SHADOW,null]],'revive');
           if(!result.ok)return{ok:false,reason:'write'};
           try{localStorage.removeItem(DEADSAVE)}catch(error){ignoreError('could not clear the revived dead run',error)}
           return{ok:true};
@@ -606,7 +606,7 @@ function loadGame(...args){requestGameFullscreen65();return RunLifecycle.runLoad
           // Free the older slot first so the copy never needs three full saves at once (a deep run can fill the storage quota).
           try{
            let kept=null,keptSeq=-1,keptSlot=null;
-           for(const slot of [SAVE1004,SHADOW]){const text=localStorage.getItem(slot);if(!text)continue;const q=JSON.parse(text),meta=q?.format==='MANRU_SAVE'&&q.state?q.state:q,seq=Number(meta?.saveSeq1004)||0;if(seq>keptSeq){kept=text;keptSeq=seq;keptSlot=slot}}
+           for(const slot of [SAVE1004,SHADOW]){const text=localStorage.getItem(slot);if(!text)continue;const q=JSON.parse(SAVE_CODEC1004.unpack(text)),meta=q?.format==='MANRU_SAVE'&&q.state?q.state:q,seq=Number(meta?.saveSeq1004)||0;if(seq>keptSeq){kept=text;keptSeq=seq;keptSlot=slot}}
            if(kept){
             for(const slot of [SAVE1004,SHADOW])if(slot!==keptSlot)localStorage.removeItem(slot);
             localStorage.setItem(DEADSAVE,kept);
@@ -635,21 +635,21 @@ function loadGame(...args){requestGameFullscreen65();return RunLifecycle.runLoad
         // The two save slots alternate. A completed write leaves the previous
         // turn untouched in the other slot, so a failed write still has a
         // recoverable run without copying both saves into a journal each turn.
-        const key=plain.saveSeq1004%2?SAVE1004:SHADOW;
+        const key=plain.saveSeq1004%2?SAVE1004:SHADOW,stored=SAVE_CODEC1004.pack(raw);
         // A full storage quota must not lock a run out: free what can be rebuilt or lost, one tier at a time, and try again.
         // The other slot (the last good save) is never touched; the slot being overwritten goes last.
         const frees=[
-          ()=>{purgeLegacy1004();localStorage.removeItem(PlayStats.LOG_KEY)},
+          ()=>{purgeLegacy1004();localStorage.removeItem(PlayStats.LOG_KEY);localStorage.removeItem('manruLatestDeath')},
           ()=>{const q=PlayStats.queue();if(q.some(r=>r?.ghost))PlayStats.saveQueue(q.map(r=>{const{ghost,...rest}=r||{};return rest}))},
           ()=>localStorage.removeItem(DEADSAVE),
           ()=>localStorage.removeItem(key)
         ];
         try{
           for(let tier=0;;tier++){
-            try{localStorage.setItem(key,raw);break}
+            try{localStorage.setItem(key,stored);break}
             catch(quota){if(tier>=frees.length)throw quota;try{frees[tier]()}catch(error){ignoreError('could not free storage for the save',error)}}
           }
-          if(localStorage.getItem(key)!==raw)throw Error('save read-back mismatch');
+          if(localStorage.getItem(key)!==stored)throw Error('save read-back mismatch');
           result=SaveService.record({ok:true,committed:true,source:'active-run',reason,primaryWritten:key===SAVE1004,shadowWritten:key===SHADOW,failure:null});
         }catch(e){
           result=SaveService.record({ok:false,committed:false,source:'active-run',reason,primaryWritten:false,shadowWritten:false,failure:'write',message:String(e)});
