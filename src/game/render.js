@@ -1524,7 +1524,7 @@ function floor21Islands(){
   c={sig,id,height,W,land};FLOOR21_ISLANDS.set(m,c);return c;
 }
 // Drawn after the tiles like the mirror tower's walls: each island's face hangs h cells below its southern edge over whatever lies
-// there, and fades out gradually near the player or a visible monster (glassNear) so nothing behind it is hidden.
+// there, solid at the island's rim and growing more transparent the lower it reaches, so the depth reads as height above the void.
 function drawFloor21Bodies(b){
   if(state?.floor!==21||state.branchContext105||state.artifactDungeon46)return;const c=floor21Islands(),m=state.map;
   const shade=t=>`rgb(${Math.round(92-46*t)},${Math.round(104-52*t)},${Math.round(150-62*t)})`;X.save();
@@ -1533,13 +1533,17 @@ function drawFloor21Bodies(b){
     const h=c.height[c.id[y*c.W+x]],lit=state.visible.has(k(x,y))?1:.6,left=c.land(x-1,y)&&!c.land(x-1,y+1),right=c.land(x+1,y)&&!c.land(x+1,y+1);
     for(let d=1;d<=h;d++){
       const yy=y+d;if(yy>=m.length)break;if(c.land(x,yy)&&c.id[yy*c.W+x]===c.id[y*c.W+x])break;
-      const a=lit*glassNear(x,yy);if(a<=.02)continue;X.globalAlpha=a;const px=x*TILE,py=yy*TILE,t0=(d-1)/h,t1=d/h;
-      const g=X.createLinearGradient(0,py,0,py+32);g.addColorStop(0,shade(t0));g.addColorStop(1,shade(t1));X.fillStyle=g;X.fillRect(px,py,32,32);
-      X.fillStyle='rgba(7,10,24,.5)';for(const o of[0,16]){X.fillRect(px,py+o,32,1);if((d+(o?1:0))%2)X.fillRect(px+16,py+o,1,16);else X.fillRect(px,py+o,1,16)}
-      X.fillStyle='rgba(194,224,255,.08)';X.fillRect(px,py+1,32,1);X.fillRect(px,py+17,32,1);
-      if(d===1){X.fillStyle='rgba(82,225,223,.6)';X.fillRect(px,py,32,2)}
-      if(d===h){X.fillStyle='rgba(4,6,16,.85)';X.fillRect(px,py+29,32,3);X.fillStyle='rgba(82,225,223,.18)';X.fillRect(px,py+28,32,1)}
-      if(!left){X.fillStyle='rgba(194,255,255,.16)';X.fillRect(px,py,2,32)}if(!right){X.fillStyle='rgba(4,6,16,.45)';X.fillRect(px+29,py,3,32)}
+      const px=x*TILE,py=yy*TILE,t0=(d-1)/h,t1=d/h;
+      // four bands per cell, each a little fainter than the one above: opaque at the rim, almost gone at the bottom
+      for(let band=0;band<4;band++){
+        const mid=(d-1+(band+.5)/4)/h;X.save();X.beginPath();X.rect(px,py+band*8,32,8);X.clip();X.globalAlpha=lit*Math.max(0,1-mid*.92);
+        const g=X.createLinearGradient(0,py,0,py+32);g.addColorStop(0,shade(t0));g.addColorStop(1,shade(t1));X.fillStyle=g;X.fillRect(px,py,32,32);
+        X.fillStyle='rgba(7,10,24,.5)';for(const o of[0,16]){X.fillRect(px,py+o,32,1);if((d+(o?1:0))%2)X.fillRect(px+16,py+o,1,16);else X.fillRect(px,py+o,1,16)}
+        X.fillStyle='rgba(194,224,255,.08)';X.fillRect(px,py+1,32,1);X.fillRect(px,py+17,32,1);
+        if(d===1){X.fillStyle='rgba(82,225,223,.6)';X.fillRect(px,py,32,2)}
+        if(!left){X.fillStyle='rgba(194,255,255,.16)';X.fillRect(px,py,2,32)}if(!right){X.fillStyle='rgba(4,6,16,.45)';X.fillRect(px+29,py,3,32)}
+        X.restore();
+      }
     }
   }
   X.restore();
