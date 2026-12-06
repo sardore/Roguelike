@@ -4,6 +4,13 @@ const ItemCodex=(()=>{
  // Acquisitions that disappear before the next save still belong to the run that earned them.
  const pending=new WeakMap();
  const maxText=1000;
+ // An item made in the run (a randart) has no catalog entry to fall back on: its look and its numbers are kept with the record.
+ const KEPT=['art','tier','rarity','premium','randart','atk','def','eva','will','vision','focus','speed','range','ability','resist','bagSlots','regenEvery','killHeal','killFocus','thorns','lowHpAtk','lowHpDef','critAdd','moveMul','atkCostMul','statusGuard','quirk','bane','strike'];
+ function kept(item){
+  const out={};
+  for(const field of KEPT){const v=item?.[field];if(v==null||typeof v==='function')continue;if(typeof v==='object'){const json=JSON.stringify(v);if(json.length>600)continue;out[field]=JSON.parse(json)}else out[field]=typeof v==='string'?v.slice(0,maxText):v}
+  return out;
+ }
  let catalog, lastRaw, lastEntries;
 
  function identity(item){
@@ -22,7 +29,7 @@ const ItemCodex=(()=>{
    const [id,item]=row;
    if(typeof id!=='string'||id.length>193||typeof item?.name!=='string'||!item.name||item.name.length>160||
       typeof item.type!=='string'||item.type==='painting'||!id.startsWith(item.type+':'))continue;
-   entries.set(id,{type:item.type,name:item.name,desc:typeof item.desc==='string'?item.desc.slice(0,maxText):''});
+   entries.set(id,{...kept(item),type:item.type,name:item.name,desc:typeof item.desc==='string'?item.desc.slice(0,maxText):''});
   }
   lastRaw=raw;lastEntries=entries;
   return entries;
@@ -36,7 +43,7 @@ const ItemCodex=(()=>{
   if(!id)return;
   let acquired=pending.get(run);
   if(!acquired){acquired=new Map();pending.set(run,acquired)}
-  if(!acquired.has(id))acquired.set(id,{type:item.type,name:item.name.slice(0,160),desc:typeof item.desc==='string'?item.desc.slice(0,maxText):''});
+  if(!acquired.has(id))acquired.set(id,{...(definitions().has(id)?{}:kept(item)),type:item.type,name:item.name.slice(0,160),desc:typeof item.desc==='string'?item.desc.slice(0,maxText):''});
  }
 
  function discoverOwned(run){
