@@ -474,7 +474,12 @@ function basicAttack(){
   if(!ranged){const gx=p.x+f.x,gy=p.y+f.y;if(!state._manualTerrainTargetR8&&!findMonsterAt(gx,gy)&&isCuttableGrowth(state.map?.[gy]?.[gx])){if(state.status.stealth>0)state.status.stealth=0;cutGrowthTerrain(gx,gy,act,attackTurnCost(w));updateAttackButton();return true}}
   // Tool weapons use one semantic furniture policy. Structural walls, doors, gates, stonework, windows and progression objects are never members.
   if(!ranged&&w.breakPower){const bx=p.x+f.x,by=p.y+f.y,t=state.map?.[by]?.[bx];if(!state._manualTerrainTargetR8&&!findMonsterAt(bx,by)&&t!==TT.JAR&&isToolBreakableTerrain57(t)){const elem=weaponElement105(w);if(elem)emitElementContact105(elem,[{x:bx,y:by}],effectSource57(p),{terrainAttack105:true});if(!(elem==='fire'&&elementMaterial105(t,'wood',bx,by)))breakFurnitureTerrain57(bx,by,w);if(state.status.stealth>0)state.status.stealth=0;commitPlayerAction57(act,attackTurnCost(w));updateAttackButton();return true}}
-  const manual=state._manualTerrainTargetR8;if(manual){const check=combatTerrainTargetCheckR8(manual,range);if(!check.ok){state._manualTerrainTargetR8=null;toast(check.reason);return false;}}
+  const manual=state._manualTerrainTargetR8;
+  // A reach weapon cuts growth anywhere in its reach: growth it is aimed at, or the first growth along its facing with nothing in front.
+  if(!ranged){let cut=manual&&entityDistance57(manual,p)<=range&&isCuttableGrowth(state.map?.[manual.y]?.[manual.x])&&!findMonsterAt(manual.x,manual.y)?{x:manual.x,y:manual.y}:null;
+   if(!manual)for(let i=1;i<=range&&!cut;i++){const x=p.x+f.x*i,y=p.y+f.y*i,t=state.map?.[y]?.[x];if(t==null||findMonsterAt(x,y))break;if(isCuttableGrowth(t)){cut={x,y};break}if(tileBlocksSight(t)||tileBlocks(t))break}
+   if(cut){state._manualTerrainTargetR8=null;const fx=Math.sign(cut.x-p.x),fy=Math.sign(cut.y-p.y);if(fx||fy)p.facing={x:fx,y:fy};if(state.status.stealth>0)state.status.stealth=0;cutGrowthTerrain(cut.x,cut.y,act,attackTurnCost(w));updateAttackButton();return true}}
+  if(manual){const check=combatTerrainTargetCheckR8(manual,range);if(!check.ok){state._manualTerrainTargetR8=null;toast(check.reason);return false;}}
   let ammoCtx=null;if(ranged&&globalThis.__MANRU_AMMO_ATTACK__){ammoCtx=globalThis.__MANRU_AMMO_ATTACK__.prepare?.();if(ammoCtx&&!ammoCtx.ok)return false;if(ammoCtx?.ammo)state._activeAmmo967=ammoCtx.ammo}
   let target=manual?{...manual,hp:1,maxHp:1}:adjacentAttackTargetR(),last={x:p.x+f.x,y:p.y+f.y};
   // Whatever the strike is aimed at (a ranged shot or the foe that stands next to the player), the player turns to it: the next strike reaches along the new facing.
