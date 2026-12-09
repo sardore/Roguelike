@@ -79,6 +79,8 @@ jobs:
         run: node tests/floor21-pads.mjs
       - name: A mirror teleport grants the first-discovery guaranteed evade
         run: node tests/mirror-teleport-grace.mjs
+      - name: A spear cuts bamboo and hedges anywhere in its reach
+        run: node tests/spear-bamboo.mjs
       - name: A note's dog-ear turns the way the player pulls it and carries on that way when let go
         run: node tests/story-peel.mjs
       - name: Behaviour and screenshots on the QA build (seeded replay, V40 saves, floors, debug arena, pinned fonts)
