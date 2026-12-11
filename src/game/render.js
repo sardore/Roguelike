@@ -1520,15 +1520,14 @@ function floor21Islands(){
   const H=m.length,W=m[0].length,land=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&m[y][x]!==TT.VOID&&m[y][x]!==TT.HIDDEN_BRIDGE,id=new Int32Array(W*H).fill(-1),height=[];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!land(x,y)||id[y*W+x]>=0)continue;const n=height.length,q=[[x,y]];id[y*W+x]=n;
    for(let i=0;i<q.length;i++){const[a,b]=q[i];for(const[dx,dy]of DIRS4){const nx=a+dx,ny=b+dy;if(land(nx,ny)&&id[ny*W+nx]<0){id[ny*W+nx]=n;q.push([nx,ny])}}}
-   height.push(state.floor===16?4:q.length<8?1:1+((x*73856093^y*19349663)>>>0)%3)}
+   height.push(q.length<8?1:1+((x*73856093^y*19349663)>>>0)%3)}
   c={sig,id,height,W,land};FLOOR21_ISLANDS.set(m,c);return c;
 }
 // Drawn after the tiles like the mirror tower's walls: each island's face hangs h cells below its southern edge over whatever lies
 // there, solid at the island's rim and growing more transparent the lower it reaches, so the depth reads as height above the void.
-// Floor 21 floats blue islands over the void sea; floor 16's lift shaft drops away under the landings as warm granite.
-function drawVoidBodies(b){
-  if(![16,21].includes(state?.floor)||state.branchContext105||state.artifactDungeon46)return;const c=floor21Islands(),m=state.map,granite=state.floor===16;
-  const shade=granite?t=>`rgb(${Math.round(118-70*t)},${Math.round(98-62*t)},${Math.round(80-52*t)})`:t=>`rgb(${Math.round(92-46*t)},${Math.round(104-52*t)},${Math.round(150-62*t)})`,rim=granite?'rgba(214,168,95,.55)':'rgba(82,225,223,.6)',light=granite?'rgba(255,226,180,.1)':'rgba(194,224,255,.08)';X.save();
+function drawFloor21Bodies(b){
+  if(state?.floor!==21||state.branchContext105||state.artifactDungeon46)return;const c=floor21Islands(),m=state.map;
+  const shade=t=>`rgb(${Math.round(92-46*t)},${Math.round(104-52*t)},${Math.round(150-62*t)})`;X.save();
   for(let y=Math.max(0,b.y0-3);y<=b.y1;y++)for(let x=Math.max(0,b.x0);x<=b.x1;x++){
     if(!c.land(x,y)||c.land(x,y+1)||!state.seen.has(k(x,y)))continue;
     const h=c.height[c.id[y*c.W+x]],lit=state.visible.has(k(x,y))?1:.6,left=c.land(x-1,y)&&!c.land(x-1,y+1),right=c.land(x+1,y)&&!c.land(x+1,y+1);
@@ -1540,8 +1539,8 @@ function drawVoidBodies(b){
         const mid=(d-1+(band+.5)/4)/h;X.save();X.beginPath();X.rect(px,py+band*8,32,8);X.clip();X.globalAlpha=lit*Math.max(0,1-mid*.92);
         const g=X.createLinearGradient(0,py,0,py+32);g.addColorStop(0,shade(t0));g.addColorStop(1,shade(t1));X.fillStyle=g;X.fillRect(px,py,32,32);
         X.fillStyle='rgba(7,10,24,.5)';for(const o of[0,16]){X.fillRect(px,py+o,32,1);if((d+(o?1:0))%2)X.fillRect(px+16,py+o,1,16);else X.fillRect(px,py+o,1,16)}
-        X.fillStyle=light;X.fillRect(px,py+1,32,1);X.fillRect(px,py+17,32,1);
-        if(d===1){X.fillStyle=rim;X.fillRect(px,py,32,2)}
+        X.fillStyle='rgba(194,224,255,.08)';X.fillRect(px,py+1,32,1);X.fillRect(px,py+17,32,1);
+        if(d===1){X.fillStyle='rgba(82,225,223,.6)';X.fillRect(px,py,32,2)}
         if(!left){X.fillStyle='rgba(194,255,255,.16)';X.fillRect(px,py,2,32)}if(!right){X.fillStyle='rgba(4,6,16,.45)';X.fillRect(px+29,py,3,32)}
         X.restore();
       }
@@ -2270,13 +2269,14 @@ function drawSubstrate(px,py,x,y,colors,visible){
     const terrainProps63=[];
     for(let y=b.y0;y<=b.y1;y++)for(let x=b.x0;x<=b.x1;x++){
       const kk=k(x,y);if(!state.seen.has(kk)&&!(mine&&mineScenerySeen(x,y)))continue;const vis=state.visible.has(kk)||(mine&&mineSceneryVisible(x,y)),terrainTime=vis?now:0,px=x*TILE,py=y*TILE,t=mine&&mineHidden(x,y)?TT.VOID:state.map[y][x];
-      if(t===TT.WALL&&ordinaryWallMass&&!cityOn()&&enclosedWall(x,y))continue;
+      if(t===TT.WALL&&ordinaryWallMass&&!cityOn()&&!cliffOn()&&enclosedWall(x,y))continue;
       X.save();
       const edged=t===TT.WALL&&(state.branchContext105||state.artifactDungeon46)&&!wallKeepsOwnArt(x,y);
       if(drawBranchCell(t,px,py,x,y,terrainProps63)){if(edged)carryWallEdges(px,py,x,y);X.restore();continue}
       if(state.artifactDungeon46&&globalThis.__MANRU_LEGEND_TERRAIN47__?.drawCell?.(t,px,py,x,y,now,true)){if(edged)carryWallEdges(px,py,x,y);X.restore();continue}
       X.globalAlpha=1;const base=terrainBaseTile58(x,y,t);
       if(cityOn()&&drawCityTile(base,t,px,py,x,y,terrainTime,terrainProps63)){X.restore();continue}
+      if(cliffOn()&&drawCliffTile(base,t,px,py,x,y,terrainTime,terrainProps63)){X.restore();continue}
       if(base===TT.WALL)drawWallTexture(px,py,x,y,colors);else{drawSubstrate(px,py,x,y,colors,vis);if(base!==TT.FLOOR&&base!==TT.GRASS){if(!drawSpecialTerrain(base,px,py,x,y,terrainTime))drawInteractiveTerrain(base,px,py,x,y,terrainTime)}}
       if(t!==base&&t!==TT.FLOOR&&t!==TT.GRASS&&t!==TT.WALL)terrainProps63.push({t,px,py,x,y});
       X.restore();
@@ -2292,7 +2292,7 @@ function drawSubstrate(px,py,x,y,colors,visible){
     const props=[];
     for(const d of state.decor||[])if(d.layer==='object'&&inB58(d,b,1)&&state.seen.has(k(d.x,d.y)))props.push({y:d.y+.78,o:d});
     props.sort((a,b)=>a.y-b.y);
-    if(!state.artifactDungeon46&&!cityOn()&&(!state.branchContext105||['canal','granary'].includes(state.branchContext105.id)))drawWallMass(b);
+    if(!state.artifactDungeon46&&!cityOn()&&!cliffOn()&&(!state.branchContext105||['canal','granary'].includes(state.branchContext105.id)))drawWallMass(b);
     drawDepthOcclusion(now,b);
     for(const l of state.branchTerrain105?.mine105?.lanterns||[])if(l.x>=b.x0&&l.x<=b.x1&&l.y>=b.y0&&l.y<=b.y1&&state.seen.has(k(l.x,l.y)))terrainProps63.push({t:TT.LANTERN_POST,px:l.x*TILE,py:l.y*TILE,x:l.x,y:l.y});
     // All physical props share one foreground pass above projected architecture, below FOV and actors.
@@ -2321,8 +2321,9 @@ function drawSubstrate(px,py,x,y,colors,visible){
     // trees are objects: once their base is in view the whole tree is, so they are drawn after the tile fog and never cut by it
     drawThornForest(b);
     drawGlassTowerBodies(b,now);
-    drawVoidBodies(b);
+    drawFloor21Bodies(b);
     drawCityBodies(b,now);
+    drawCliffBodies(b,now);
 
     const floorLoot=[];
     for(const it of state.items||[])if(inB58(it,b,1)&&VisibilityService.isVisible(it.x,it.y)&&!cityHidesItem(it.x,it.y))floorLoot.push({y:it.y+.62,o:it});

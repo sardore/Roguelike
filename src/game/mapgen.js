@@ -2591,7 +2591,7 @@ function selectCoreDestination54(owner=null,target=state.player){
   }
   function rebuildSpecial60(f){
     const authored=[16,23,24].includes(f),savedMonsters=authored?[]:[...(state.monsters||[])],savedItems=[...(state.items||[])],boss=savedMonsters.find(m=>m.boss)||null;[COLS,ROWS]=SIZE60[f]||[COLS,ROWS];state.map=makeEmptyMap();state.rooms=[];state.decals=[];state.decor=[];state.rafts=[];state.routeTags=[];state.switches=[];state.vaults=[];state.featureRooms=[];state.guardRooms59=[];state.secretTreasure=null;state.specialFloor=true;state.fixedStart=null;state.fixedExit=null;state.visionPenalty=0;state.requiresBlink=false;initHidden60();state.floorSeed60=Math.floor(globalThis.__MANRU_RANDOM57__()*1000000);
-    const builders={2:buildFloor2Maze,4:buildChoice,6:buildPavilion,8:buildBamboo,11:buildRiver,13:buildFloor13RoomMaze,16:buildGateLift,18:buildWarehouse,21:buildFloor21VoidSea,22:buildTemple,23:buildDrownedCity,24:buildPeach};
+    const builders={2:buildFloor2Maze,4:buildChoice,6:buildPavilion,8:buildBamboo,11:buildRiver,13:buildFloor13RoomMaze,16:buildCliffKeep,18:buildWarehouse,21:buildFloor21VoidSea,22:buildTemple,23:buildDrownedCity,24:buildPeach};
     if(BOSS_FLOORS.has(f)){if(!boss)return;buildBossArena(f,state.map,boss)}else builders[f](state.map);
     if([4,6,8,13,22].includes(f))repairRequired60();
     if(!BOSS_FLOORS.has(f)&&![16,23,24].includes(f))enrichSpecial94(f);
@@ -2953,7 +2953,7 @@ const REGIONS=[
   [1,5,'청풍루','붉은 등불과 비단, 끝없이 이어지는 연회장과 객실.','#4d2924','#231814','#c77e53'],
   [6,10,'수묵원','객주 안인데 비가 내리는 수묵 정원. 물과 대나무 사이의 종이 다리를 건넌다.','#35423a','#17231d','#8aa58d'],
   [11,15,'유혹의 내실','자줏빛 비단과 거울이 방의 경계를 뒤틀어 놓는다.','#49334e','#211522','#bd7eac'],
-  [16,20,'지하 장고','16층 성문 승강장에서 승강 갱도를 건너 경계대의 성채로 오르면 장독과 철판 창고가 이어지고, 20층 형틀 심부로 내려간다.','#4b3a30','#211914','#a77755'],
+  [16,20,'지하 장고','16층 벼랑 산성에서 잔도와 승강기로 구름 위 성벽에 오르면 경계대가 버린 성채가 이어지고, 20층 형틀 심부로 내려간다.','#4b3a30','#211914','#a77755'],
   [21,25,'만루의 심장','황금 기와와 원혼, 수은 연못과 거대한 공동.','#5a4930','#211a12','#d1b25f']
 ];
 function choice(arr){ return arr[Math.floor(globalThis.__MANRU_RANDOM57__()*arr.length)]; }
