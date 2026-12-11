@@ -174,7 +174,7 @@ function movePlatform57(platform,dx,dy){
   platform.x+=dx;platform.y+=dy;
   for(const entity of riders){if(state.items.includes(entity))PlacementService.moveItem(entity,entity.x+dx,entity.y+dy);else OccupancyService.move(entity,entity.x+dx,entity.y+dy,{forced:true})}
   for(const entity of riders)if(!state.items.includes(entity))globalThis.__MANRU_HAZARD_CORE__?.standing?.(entity,'platform');
-  if(riderSet.has(state.player)){resolvePlayerLanding57(state.player.x,state.player.y,{cause:'platform',hazard:false,resetVisual:true});addLog(state.branchContext105?.id==='palace'?'뗏목이 용궁 수원 사이로 미끄러진다.':'뗏목이 향수강을 따라 미끄러진다.')}
+  if(riderSet.has(state.player)){resolvePlayerLanding57(state.player.x,state.player.y,{cause:'platform',hazard:false,resetVisual:true});addLog(platform.f16Lift?'승강판이 쇠사슬 소리를 내며 갱도를 지난다.':state.branchContext105?.id==='palace'?'뗏목이 용궁 수원 사이로 미끄러진다.':'뗏목이 향수강을 따라 미끄러진다.')}
   return{ok:true,riders:riders.length,oldCells,newCells}
 }
 const TERRAIN_SURFACE_KEYS58=Object.freeze(['SHALLOW_WATER','PALACE_LOW','PALACE_MID','PALACE_UPPER','PALACE_HIGH','ICE','FLOOR','GRASS','LIGHT_GRASS','WOOD_FLOOR','MOON_STONE','DARK_WOOD','GILDED_FLOOR','STONE_PATH','CARPET']);

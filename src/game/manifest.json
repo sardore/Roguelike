@@ -11,6 +11,7 @@
   "mapgen.js",
   "special.js",
   "drownedcity.js",
+  "gatelift.js",
   "branches.js",
   "mirrortower.js",
   "mirrorart.js",

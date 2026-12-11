@@ -342,7 +342,8 @@ function combatInvulnerability(entity){
  if(entity?.intent54?.data?.invulnerable57)return '용미 쓸기 중인 용왕은 무적이다.';
  return null;
 }
-function updateRafts(){if(!state?.rafts?.length)return;for(const raft of state.rafts){const horizontal=raft.axis==='x',next=(horizontal?raft.x:raft.y)+raft.dir;if(next<raft.min||next>raft.max){raft.dir*=-1;continue}movePlatform57(raft,horizontal?raft.dir:0,horizontal?0:raft.dir)}}
+// A platform reverses at either end of its run. One may wait there a few rounds (dwell) and move several cells a round (speed).
+function updateRafts(){if(!state?.rafts?.length)return;for(const raft of state.rafts){if(raft.dwellLeft>0){raft.dwellLeft--;continue}for(let step=0;step<(raft.speed||1);step++){const horizontal=raft.axis==='x',next=(horizontal?raft.x:raft.y)+raft.dir;if(next<raft.min||next>raft.max){raft.dir*=-1;raft.dwellLeft=raft.dwell||0;break}movePlatform57(raft,horizontal?raft.dir:0,horizontal?0:raft.dir)}}globalThis.__MANRU_GATELIFT16__?.tick?.()}
 function monsterSenseRadius(mon){
   let base=mon.crossfire?.range||(mon.boss?99:(mon.ranged||mon.support?7:mon.fast?6:5));
   return mon.gaze||mon.losLostSummon57?Math.max(base,6):base
@@ -2887,6 +2888,7 @@ function silkConnectionCells54(a,b){
   /* ---------- custom population for rebuilt geometry ---------- */
   function spawnNear60(name,x,y,r=5){const d=MONSTERS.find(v=>v.name===name);if(!d)return null;const mon=scaledMonster(d),reach=state.floor===24?reach24State60({entranceOpen:true,allowBlink:false,ignoreOccupants:true}).cells:null;for(let rad=0;rad<=r;rad++)for(let oy=-rad;oy<=rad;oy++)for(let ox=-rad;ox<=rad;ox++){const xx=x+ox,yy=y+oy;if(xx<=0||yy<=0||xx>=COLS-1||yy>=ROWS-1||(reach&&!reach.has(k(xx,yy))))continue;if(PlacementService.monsterCanStand(mon,xx,yy)){Object.assign(mon,{x:xx,y:yy});OccupancyService.addMonster(mon);return mon}}return null}
 function spawnAuthoredEncounters60(){
+    if(state.floor===16){globalThis.__MANRU_GATELIFT16__.spawn(spawnNear60);return true}
     if(state.floor===23){const q=state.floor23,dragon=spawnNear60('여의 수룡',q.bossSpawn.x,q.bossSpawn.y,4);if(!dragon)throw new Error('F23 dragon spawn failed');dragon.hpThreshold57={ratio:.5,event:'f23-progress-key'};dragon.guardPost57=true;dragon.guardHome57={x:q.bossSpawn.x,y:q.bossSpawn.y};for(const id of q.switchIds){const sw=state.switches.find(v=>v.id===id);if(!sw)throw new Error(`F23 missing switch ${id}`);const guard=spawnNear60('보주의 파수꾼',sw.x+2,sw.y,3);if(guard){guard.guardPost57=true;guard.guardHome57={x:guard.x,y:guard.y}}}for(const e of q.city?.encounters||[]){const mon=spawnNear60(e.name,e.x,e.y,e.r||2);if(mon){mon.guardPost57=true;mon.guardHome57={x:mon.x,y:mon.y}}}return true}
     if(state.floor===24){const q=state.floor24,g=spawnNear60('구미묘',q.gumimyoSpawn.x,q.gumimyoSpawn.y,5);if(!g)throw new Error('F24 gumimyo spawn failed');g.livesRemaining57=g.revivalLives57;g.revivePhase57='normal';g.dormant57=true;g.baseAtk57=g.atk;g.baseDef57=g.def;g.baseEva57=g.eva;applyMonsterRevivalStats(g);const guard=spawnNear60('보주의 파수꾼',q.entranceKey.x+3,q.entranceKey.y,4);if(guard){guard.guardPost57=true;guard.guardHome57={x:guard.x,y:guard.y}}return true}
     return false;
@@ -3091,7 +3093,7 @@ function releaseKeeperExit54(mon){
   const MANRU_TURN_ABORT=Symbol('MANRU_TURN_ABORT');
   const modal52=()=>!gameplayInputAllowed57();
   function onTypedGateOpened60(plan,keyId){if(state.floor!==24||keyId!=='brass'||plan?.kind!=='f24-grand-entrance'||!state.floor24)return false;state.floor24.chaseStarted=true;const g=(state.monsters||[]).find(m=>m.floor24Chaser57);if(g){g.dormant57=false;g.alerted=true;g.exitPressureSpeedBudget57=0;g.searchTurns=Math.max(g.searchTurns||0,18);g.lastSeenPosition={x:state.player.x,y:state.player.y,bornTurn:state.floorTurn||0}}addLog('대형 현관이 열리자 건물 깊숙한 곳에서 구미묘의 울음이 울렸다.');return true}
-  const TARGET61={2:13,4:16,6:25,8:24,11:35,13:39,16:55,18:55,21:40,22:58,23:16,24:13};
+  const TARGET61={2:13,4:16,6:25,8:24,11:35,13:39,16:30,18:55,21:40,22:58,23:16,24:13};
 function latePackCaps1027(){const f=state?.floor||1;if(f>=24)return{normal:4,dense:5,context:6,local:5,denseLocal:6,contextLocal:7,wide:8,denseWide:9,contextWide:10};if(f===23)return{normal:3,dense:4,context:5,local:4,denseLocal:5,contextLocal:6,wide:7,denseWide:8,contextWide:9};if(f===22)return{normal:3,dense:4,context:5,local:4,denseLocal:5,contextLocal:5,wide:6,denseWide:7,contextWide:8};if(f<11)return{normal:2,dense:3,context:4,local:2,denseLocal:3,contextLocal:4,wide:4,denseWide:5,contextWide:6};return{normal:2,dense:3,context:4,local:3,denseLocal:4,contextLocal:5,wide:5,denseWide:6,contextWide:7}}
 function fixedEncounterMonster1027(m){return !!(m?.boss||m?.elite1023||m?.storyPhase992||m?.name==='여의 수룡'||m?.fixedEncounter1027)}
 function equipmentOpeningBonus105(actor,target){const w=actor?.weapon||{};return (w.edgeBonus&&target?.maxHp>0&&target.hp/target.maxHp>=.75?4:0)+(w.breakPower&&target?.kind==='construct'?Math.max(1,w.breakPower):0)}

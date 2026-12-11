@@ -1520,14 +1520,15 @@ function floor21Islands(){
   const H=m.length,W=m[0].length,land=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&m[y][x]!==TT.VOID&&m[y][x]!==TT.HIDDEN_BRIDGE,id=new Int32Array(W*H).fill(-1),height=[];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!land(x,y)||id[y*W+x]>=0)continue;const n=height.length,q=[[x,y]];id[y*W+x]=n;
    for(let i=0;i<q.length;i++){const[a,b]=q[i];for(const[dx,dy]of DIRS4){const nx=a+dx,ny=b+dy;if(land(nx,ny)&&id[ny*W+nx]<0){id[ny*W+nx]=n;q.push([nx,ny])}}}
-   height.push(q.length<8?1:1+((x*73856093^y*19349663)>>>0)%3)}
+   height.push(state.floor===16?4:q.length<8?1:1+((x*73856093^y*19349663)>>>0)%3)}
   c={sig,id,height,W,land};FLOOR21_ISLANDS.set(m,c);return c;
 }
 // Drawn after the tiles like the mirror tower's walls: each island's face hangs h cells below its southern edge over whatever lies
 // there, solid at the island's rim and growing more transparent the lower it reaches, so the depth reads as height above the void.
-function drawFloor21Bodies(b){
-  if(state?.floor!==21||state.branchContext105||state.artifactDungeon46)return;const c=floor21Islands(),m=state.map;
-  const shade=t=>`rgb(${Math.round(92-46*t)},${Math.round(104-52*t)},${Math.round(150-62*t)})`;X.save();
+// Floor 21 floats blue islands over the void sea; floor 16's lift shaft drops away under the landings as warm granite.
+function drawVoidBodies(b){
+  if(![16,21].includes(state?.floor)||state.branchContext105||state.artifactDungeon46)return;const c=floor21Islands(),m=state.map,granite=state.floor===16;
+  const shade=granite?t=>`rgb(${Math.round(118-70*t)},${Math.round(98-62*t)},${Math.round(80-52*t)})`:t=>`rgb(${Math.round(92-46*t)},${Math.round(104-52*t)},${Math.round(150-62*t)})`,rim=granite?'rgba(214,168,95,.55)':'rgba(82,225,223,.6)',light=granite?'rgba(255,226,180,.1)':'rgba(194,224,255,.08)';X.save();
   for(let y=Math.max(0,b.y0-3);y<=b.y1;y++)for(let x=Math.max(0,b.x0);x<=b.x1;x++){
     if(!c.land(x,y)||c.land(x,y+1)||!state.seen.has(k(x,y)))continue;
     const h=c.height[c.id[y*c.W+x]],lit=state.visible.has(k(x,y))?1:.6,left=c.land(x-1,y)&&!c.land(x-1,y+1),right=c.land(x+1,y)&&!c.land(x+1,y+1);
@@ -1539,8 +1540,8 @@ function drawFloor21Bodies(b){
         const mid=(d-1+(band+.5)/4)/h;X.save();X.beginPath();X.rect(px,py+band*8,32,8);X.clip();X.globalAlpha=lit*Math.max(0,1-mid*.92);
         const g=X.createLinearGradient(0,py,0,py+32);g.addColorStop(0,shade(t0));g.addColorStop(1,shade(t1));X.fillStyle=g;X.fillRect(px,py,32,32);
         X.fillStyle='rgba(7,10,24,.5)';for(const o of[0,16]){X.fillRect(px,py+o,32,1);if((d+(o?1:0))%2)X.fillRect(px+16,py+o,1,16);else X.fillRect(px,py+o,1,16)}
-        X.fillStyle='rgba(194,224,255,.08)';X.fillRect(px,py+1,32,1);X.fillRect(px,py+17,32,1);
-        if(d===1){X.fillStyle='rgba(82,225,223,.6)';X.fillRect(px,py,32,2)}
+        X.fillStyle=light;X.fillRect(px,py+1,32,1);X.fillRect(px,py+17,32,1);
+        if(d===1){X.fillStyle=rim;X.fillRect(px,py,32,2)}
         if(!left){X.fillStyle='rgba(194,255,255,.16)';X.fillRect(px,py,2,32)}if(!right){X.fillStyle='rgba(4,6,16,.45)';X.fillRect(px+29,py,3,32)}
         X.restore();
       }
@@ -2320,7 +2321,7 @@ function drawSubstrate(px,py,x,y,colors,visible){
     // trees are objects: once their base is in view the whole tree is, so they are drawn after the tile fog and never cut by it
     drawThornForest(b);
     drawGlassTowerBodies(b,now);
-    drawFloor21Bodies(b);
+    drawVoidBodies(b);
     drawCityBodies(b,now);
 
     const floorLoot=[];
@@ -6633,7 +6634,7 @@ function rollbackFloorColors971(){
     if(!state)return 0;
     // Authored late-game special floors own their material map. Recoloring them here destroys
     // producer-authored wood/stone zoning and used to leave furniture underlays out of sync.
-    if(state.specialFloor&&[23,24].includes(state.floor)){state.floorColorRollback971=0;return 0}
+    if(state.specialFloor&&[16,23,24].includes(state.floor)){state.floorColorRollback971=0;return 0}
     let n=0;const legacy=new Set([TT.WOOD_FLOOR,TT.MOON_STONE,TT.DARK_WOOD,TT.GILDED_FLOOR]),layers=terrainMapLayers58(state.map);
     for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
       const key=k(x,y),top=state.map[y][x],under=layers.underlay[key];

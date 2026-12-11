@@ -464,7 +464,7 @@ function connectProfileRooms105(m,a,b,width,p){
   function refineF2Floor96(){if(state.floor!==2)return;const cx=Math.floor(COLS/2);for(let y=3;y<=9;y++)for(let x=cx-10;x<=cx+10;x++)if(state.map[y]?.[x]===TT.CARPET)setTerrainTile58(state.map,x,y,TT.FLOOR);for(let y=4;y<=8;y++)for(let x=cx-4;x<=cx+4;x++)if(in85(x,y)&&state.map[y][x]===TT.FLOOR)setTerrainTile58(state.map,x,y,TT.CARPET);for(let y=10;y<ROWS-5;y++){for(let x=cx-1;x<=cx+1;x++)if(in85(x,y)&&[TT.FLOOR,TT.CARPET].includes(state.map[y][x]))setTerrainTile58(state.map,x,y,TT.CARPET)}}
   // Special maps that were visually too open receive structural partitions, not prop scatter.
   function densifySpecial96(){
-    if(!state.specialFloor||[23,24].includes(state.floor))return;const m=state.map,cx=Math.floor(COLS/2),cy=Math.floor(ROWS/2);
+    if(!state.specialFloor||[16,23,24].includes(state.floor))return;const m=state.map,cx=Math.floor(COLS/2),cy=Math.floor(ROWS/2);
     if(state.floor===16){
       // Outer approach gets two compact guard compounds so the field reads as a fortress approach, not a huge lawn.
       const fieldEnd=Math.floor(COLS*.27),specs=[[5,8,9,8],[Math.max(14,fieldEnd-11),ROWS-17,9,8]];for(const [x0,y0,w,h] of specs){if(x0+w>=fieldEnd)continue;for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(in85(x,y))setTerrainTile58(m,x,y,(x===x0||x===x0+w-1||y===y0||y===y0+h-1)?TT.WALL:TT.GRASS);const dx=x0+Math.floor(w/2);setTerrainTile58(m,dx,y0+h-1,TT.DOOR);if(in85(dx,y0+2))setTerrainTile58(m,dx,y0+2,TT.CACHE);state.rooms.push({x:x0,y:y0,w,h,cx:x0+Math.floor(w/2),cy:y0+Math.floor(h/2)})}

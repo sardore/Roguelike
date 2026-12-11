@@ -1871,7 +1871,7 @@ const HIDDEN_ROUTE_STATE={revision:3,hiddenSeq:0,lastFloor:0};
     for(const r of rooms)markRoom(r,styles[hash980(r.cx,r.cy,801)>.5?0:1]);
     V980.modules.push('lock-fallback-visual-only');
   }
-  function qualityApply(renderPrep=true){if(state?.specialFloor&&[23,24].includes(state.floor)){state.qualityVersion980=V980.version;state.qualityModules980=[];if(renderPrep){VisibilityService.compute();vfBuildDecor()}return}
+  function qualityApply(renderPrep=true){if(state?.specialFloor&&[16,23,24].includes(state.floor)){state.qualityVersion980=V980.version;state.qualityModules980=[];if(renderPrep){VisibilityService.compute();vfBuildDecor()}return}
     if(!state||state.qualityVersion980===V980.version||state.floor<6)return;
     state.floorStyle980={};state.wallStyle980={};V980.modules=[];
     state.qualityLockFallback980=false;
@@ -2127,7 +2127,7 @@ const HIDDEN_ROUTE_STATE={revision:3,hiddenSeq:0,lastFloor:0};
     }
     state.floor21BlinkAuditR43={ok:false,changed:0,range,preReach:false,selectable:true,stateCount:reach.stateCount};return state.floor21BlinkAuditR43;
   }
-  function postApply(){if(state?.specialFloor&&[23,24].includes(state.floor)){const special=globalThis.__MANRU_SPECIAL_FLOORS60__,sv=special?.validate?.()||{ok:false,reason:'missing-special-validator'},current=special?.flood?.(state.player)||new Map(),currentStateReachExit=current.has(key980(state.stairs.x,state.stairs.y)),progressionReachExit=state.floor===23?!!(sv.centerOpen&&sv.dragonReady&&sv.safeDrop):!!sv.progressionReachAfterGate;state.qualityVersion981=V981.version;state.qualityAudit981={currentStateReachExit,progressionReachExit,specialProgression:!!sv.ok,specialValidation:sv};VisibilityService.compute();state.decor=[];vfBuildDecor();return}
+  function postApply(){if(state?.specialFloor&&[16,23,24].includes(state.floor)){const special=globalThis.__MANRU_SPECIAL_FLOORS60__,sv=special?.validate?.()||{ok:false,reason:'missing-special-validator'},current=special?.flood?.(state.player)||new Map(),currentStateReachExit=current.has(key980(state.stairs.x,state.stairs.y)),progressionReachExit=state.floor===23?!!(sv.centerOpen&&sv.dragonReady&&sv.safeDrop):!!sv.progressionReachAfterGate;state.qualityVersion981=V981.version;state.qualityAudit981={currentStateReachExit,progressionReachExit,specialProgression:!!sv.ok,specialValidation:sv};VisibilityService.compute();state.decor=[];vfBuildDecor();return}
     if(!state||state.qualityVersion981===V981.version)return;
     try{
       if(state.floor>=6){if(state.floor===13)rebuild13_();else{if(state.floor===6)augment6_();densifyFixed();if(state.floor===11)repair11_()}}
@@ -2234,7 +2234,7 @@ function placeGuaranteedRelics(){
   if(state.floor===6&&!state.items.some(i=>i.rescueRelic1005==='drown')){const q=ReachabilityService.hazardSafeCell({safeLandFor1005},state.player.x+2,state.player.y);PlacementService.placeItem({...structuredClone(WARD_DROWN),x:q.x,y:q.y,rescueRelic1005:'drown'});addRouteTag(q.x,q.y,'수중 정자 구조함 · 익사 대비 유물');state.guaranteedRelic1005='drown'}
   if(state.floor===20&&!state.items.some(i=>i.rescueRelic1005==='void')){let q=ReachabilityService.hazardSafeCell({safeLandFor1005},55,25);PlacementService.placeItem({...structuredClone(WARD_VOID),x:q.x,y:q.y,rescueRelic1005:'void'});addRouteTag(q.x,q.y,'봉쇄 관측고 · 다음 구역 공허 대비 유물');state.guaranteedRelic1005='void'}
 }
-function remodel(){if(state?.specialFloor&&[23,24].includes(state.floor)){VisibilityService.compute();vfBuildDecor?.();state.routeMetric1005=routeMetric();return}if(!state)return;state.routeDesign1005=null;state.routeKeyShrine1005=null;semanticDoors();repairEntities();if(strictLockFloors().includes(state.floor))ensureStrictLocks96();semanticDoors();repairEntities();placeGuaranteedRelics();repairLateItems();window.__MANRU_RUNTIME81__?.Integrity81?.repair?.();VisibilityService.compute();vfBuildDecor?.();state.routeMetric1005=routeMetric();}
+function remodel(){if(state?.specialFloor&&[16,23,24].includes(state.floor)){VisibilityService.compute();vfBuildDecor?.();state.routeMetric1005=routeMetric();return}if(!state)return;state.routeDesign1005=null;state.routeKeyShrine1005=null;semanticDoors();repairEntities();if(strictLockFloors().includes(state.floor))ensureStrictLocks96();semanticDoors();repairEntities();placeGuaranteedRelics();repairLateItems();window.__MANRU_RUNTIME81__?.Integrity81?.repair?.();VisibilityService.compute();vfBuildDecor?.();state.routeMetric1005=routeMetric();}
 /* Remove visually meaningless plain doors globally. Locked gates are untouched.
    A real door must sit in a wall throat: passable on exactly one opposing axis,
    blocked on the perpendicular axis. This changes no key topology. */
@@ -2365,7 +2365,7 @@ function populateFloor2Branches(){
 }
 const GenerationValidator=Object.freeze({
  normal(strictFloor){
-  const authored=[23,24].includes(state.floor);if(authored){const check=globalThis.__MANRU_SPECIAL_FLOORS60__?.validate?.();state.specialProgressionValidation57=check;if(!check?.ok)return{accepted:false,failure:{specialProgression:check},rejection:{specialProgression:true}}};
+  const authored=[16,23,24].includes(state.floor);if(authored){const check=globalThis.__MANRU_SPECIAL_FLOORS60__?.validate?.();state.specialProgressionValidation57=check;if(!check?.ok)return{accepted:false,failure:{specialProgression:check},rejection:{specialProgression:true}}};
   if(state.floor===1){const tutorial=tutorialEntryAudit();state.tutorialEntryAudit60=tutorial;if(!tutorial.ok)return{accepted:false,failure:{tutorial},rejection:{tutorial:true}};const reach=ReachabilityService.playerSearch(state.player,{ignoreOccupants:true}).cells,encounters=state.monsters.filter(m=>m.hp>0&&monsterRewardPolicy(m).xp&&reach.has(k(m.x,m.y))),xp=encounters.reduce((n,m)=>n+(m.xp||0),0);state.earlyProgression58={xp,required:xpRequirementForLevel57(2),encounters:encounters.length,ok:xp>=xpRequirementForLevel57(2)};if(!state.earlyProgression58.ok)return{accepted:false,failure:{earlyProgression:state.earlyProgression58},rejection:{earlyProgression:true}}}
 
   if(state.floor===2&&state.floor2Choice63?.version>=4){const a=state.floor2Choice63.encounterAudit68;if(!a||a.failures.length||a.packs.some(p=>p.actual<p.expected)||a.rewards.some(r=>r.actual!==r.expected))return{accepted:false,failure:{floor2Encounters:a},rejection:{floor2Encounters:true}}}
@@ -2590,11 +2590,11 @@ function selectCoreDestination54(owner=null,target=state.player){
     resetVisualState();VisibilityService.compute();for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){VisibilityService.rememberKey(k(x,y));VisibilityService.addVisibleKey(k(x,y))}drawMap(true);return true}finally{if(savedMonsters)state.monsters=savedMonsters}
   }
   function rebuildSpecial60(f){
-    const authored=[23,24].includes(f),savedMonsters=authored?[]:[...(state.monsters||[])],savedItems=[...(state.items||[])],boss=savedMonsters.find(m=>m.boss)||null;[COLS,ROWS]=SIZE60[f]||[COLS,ROWS];state.map=makeEmptyMap();state.rooms=[];state.decals=[];state.decor=[];state.rafts=[];state.routeTags=[];state.switches=[];state.vaults=[];state.featureRooms=[];state.guardRooms59=[];state.secretTreasure=null;state.specialFloor=true;state.fixedStart=null;state.fixedExit=null;state.visionPenalty=0;state.requiresBlink=false;initHidden60();state.floorSeed60=Math.floor(globalThis.__MANRU_RANDOM57__()*1000000);
-    const builders={2:buildFloor2Maze,4:buildChoice,6:buildPavilion,8:buildBamboo,11:buildRiver,13:buildFloor13RoomMaze,16:buildFloor16Fortress,18:buildWarehouse,21:buildFloor21VoidSea,22:buildTemple,23:buildDrownedCity,24:buildPeach};
+    const authored=[16,23,24].includes(f),savedMonsters=authored?[]:[...(state.monsters||[])],savedItems=[...(state.items||[])],boss=savedMonsters.find(m=>m.boss)||null;[COLS,ROWS]=SIZE60[f]||[COLS,ROWS];state.map=makeEmptyMap();state.rooms=[];state.decals=[];state.decor=[];state.rafts=[];state.routeTags=[];state.switches=[];state.vaults=[];state.featureRooms=[];state.guardRooms59=[];state.secretTreasure=null;state.specialFloor=true;state.fixedStart=null;state.fixedExit=null;state.visionPenalty=0;state.requiresBlink=false;initHidden60();state.floorSeed60=Math.floor(globalThis.__MANRU_RANDOM57__()*1000000);
+    const builders={2:buildFloor2Maze,4:buildChoice,6:buildPavilion,8:buildBamboo,11:buildRiver,13:buildFloor13RoomMaze,16:buildGateLift,18:buildWarehouse,21:buildFloor21VoidSea,22:buildTemple,23:buildDrownedCity,24:buildPeach};
     if(BOSS_FLOORS.has(f)){if(!boss)return;buildBossArena(f,state.map,boss)}else builders[f](state.map);
     if([4,6,8,13,22].includes(f))repairRequired60();
-    if(!BOSS_FLOORS.has(f)&&![23,24].includes(f))enrichSpecial94(f);
+    if(!BOSS_FLOORS.has(f)&&![16,23,24].includes(f))enrichSpecial94(f);
     relocate60(savedMonsters,savedItems);if(authored)spawnAuthoredEncounters60();else{state._spawnV60=true;try{spawnLayoutExtras()}finally{state._spawnV60=false}}state._lastPlayerPos60={x:state.player.x,y:state.player.y};state.specialRevision60=4;state.seen=new Set();state.visible=new Set();VisibilityService.compute();vfBuildDecor();;
   }
   function addCrosslinks71(){
@@ -2953,7 +2953,7 @@ const REGIONS=[
   [1,5,'청풍루','붉은 등불과 비단, 끝없이 이어지는 연회장과 객실.','#4d2924','#231814','#c77e53'],
   [6,10,'수묵원','객주 안인데 비가 내리는 수묵 정원. 물과 대나무 사이의 종이 다리를 건넌다.','#35423a','#17231d','#8aa58d'],
   [11,15,'유혹의 내실','자줏빛 비단과 거울이 방의 경계를 뒤틀어 놓는다.','#49334e','#211522','#bd7eac'],
-  [16,20,'지하 장고','16층 성채의 용암 해자를 넘으면 장독과 철판 창고가 이어지고, 20층 형틀 심부로 내려간다.','#4b3a30','#211914','#a77755'],
+  [16,20,'지하 장고','16층 성문 승강장에서 승강 갱도를 건너 경계대의 성채로 오르면 장독과 철판 창고가 이어지고, 20층 형틀 심부로 내려간다.','#4b3a30','#211914','#a77755'],
   [21,25,'만루의 심장','황금 기와와 원혼, 수은 연못과 거대한 공동.','#5a4930','#211a12','#d1b25f']
 ];
 function choice(arr){ return arr[Math.floor(globalThis.__MANRU_RANDOM57__()*arr.length)]; }
@@ -3157,7 +3157,7 @@ function movePlayer(dx,dy,{automatic=false}={}){
 }
   const SIZE60={
     2:[87,57],4:[85,55],5:[73,51],6:[89,59],8:[87,57],10:[75,53],11:[93,63],13:[89,59],15:[75,53],
-    16:[95,63],18:[93,61],20:[111,85],21:[99,67],22:[95,65],23:[139,99],24:[95,63],25:[89,59]
+    16:[95,67],18:[93,61],20:[111,85],21:[99,67],22:[95,65],23:[139,99],24:[95,63],25:[89,59]
   };
   function qaClearHostiles60(){const n=(state.monsters||[]).filter(m=>m.hp>0).length;state.monsters=[];return n}
   function qaF24VisualTargets60(){
