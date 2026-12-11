@@ -1838,7 +1838,7 @@ function vfFrontWall(x,y){return state.map[y]?.[x]===TT.WALL&&y<ROWS-1&&state.ma
 function vfDecorFloor(x,y){if(x<0||y<0||x>=COLS||y>=ROWS)return false;return [TT.FLOOR,TT.GRASS,TT.GOLD,TT.FLOOR].includes(state.map[y][x])}
 function vfAddDecor(list,x,y,kind,layer,opt={}){list.push({x,y,kind,layer,alpha:opt.alpha??1,flip:!!opt.flip,region:vfRegion()})}
 function vfBuildDecor(){
- if(!state)return;if(state.artifactDungeon46){state.decor=[];return}
+ if(!state)return;if(state.artifactDungeon46||cliffOn()){state.decor=[];return}
  const z=vfRegion(),a=[],wallKinds=[['scroll'],['vines','scroll'],['silk','scroll'],['chains','scroll'],['relief','scroll']][z];
  for(let y=0;y<ROWS-1;y++){let x=0;while(x<COLS){if(!vfFrontWall(x,y)){x++;continue}const start=x;while(x<COLS&&vfFrontWall(x,y))x++;const len=x-start,spacing=z===1?5:4;for(let xx=start;xx<x;xx++){if(vfDecorFloor(xx,y+1))vfAddDecor(a,xx,y+1,'trim','ground',{alpha:.8});if(len>=3&&(xx-start)%spacing===Math.floor(vfHash(start,y,811)*spacing))vfAddDecor(a,xx,y,wallKinds[(xx+y)%wallKinds.length],'wall',{alpha:.92})}}}
  for(const r of state.rooms||[]){if(r.w<5||r.h<5)continue;if(vfDecorFloor(r.cx,r.cy)&&vfHash(r.x,r.y,79)>.5)vfAddDecor(a,r.cx,r.cy,'rug','ground',{alpha:.34})}

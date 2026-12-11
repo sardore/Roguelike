@@ -1,251 +1,225 @@
-// 16층 · 속 빈 성채. 경계대가 철수 명령을 받고 버린 성채의 안쪽이다. 허가도면은 반듯한 사각 성이지만, 안은 거대한 공동(空洞)을
-// 둘러싸고 회랑·마루·비계가 제멋대로 덧대어져 있다(증축). cliffart.js가 도면의 청사진 선을 실제 성채 위에 겹쳐 그린다.
-// 아래에서 위로: 철수 대기소(시작, 하층 기단) → 공동 비계 통로 → 승강장. 여기서 내성벽 회랑으로 오르는 길이 둘이다.
-//  · 승강기: 갱도를 오르내리는 승강판. 승강판이 닿아 있을 때만 위아래 석문이 열린다. 빠르지만 회랑 경비 한가운데로 내린다.
-//  · 지그재그 비계 → 옹성 문루: 바깥문과 안문이 번갈아 열린다(문루 안 도르래). 둘 다 열리는 때는 없다.
-// 그 밖에: 승강장 동쪽 비계 끝의 공심돈(속 빈 망루), 대기소 북쪽 평형추 다리(무게판에 무게가 있는 동안만 내려온다) → 서쪽 기단 → 암문.
-// 암문은 안쪽에서만 빗장을 풀 수 있다. 한 번 열면 회랑과 대기소가 이어지는 지름길이 된다.
-// 회랑 안: 경계대 막사 마루와 전돌 바닥, 장독, 우물. 공동 건너 내궁은 빛판 다리나 큰 벽(7턴마다 두 턴 열린다)으로 들어간다.
-// 내궁 종각의 신호종을 쳐야 장대(계단) 문이 열린다.
-//
-// 구역(zone): v 공동 · c 석축 벽 · r 하층 기단 · p 비계 · b 평형추 다리 자리 · l 승강 갱도 · w 내성벽 · t 회랑 · o 옹성 문루
-//            y 전돌 바닥 · g 마루 · i 공심돈 안 · k 장대 단 · e 장대 난간 · s 장대 계단 · n 내궁 · W 내궁 벽 · G 큰 벽 · q 석교 · L 빛판
-const CLIFFKEEP16=Object.freeze({
-  size:[95,67],
-  wall:[[6,37],[16,36.5],[28,35],[40,34],[52,33],[62,30],[71,25],[78,18],[83,10],[86,2]],
-  camp:{x:16,y:57,rx:11,ry:6},
-  westLedge:{x:9,y:43.5,rx:5,ry:3},westStair:[[9,41],[10,38.5],[11,37]],
-  palace:{x:31,y:10.5,rx:17,ry:5.4},lightSpan:{x:24},causeway:{x:41},
-  landing:{x:55,y:52,rx:6,ry:2.8},
-  pinnacle:{x:80,y:45,rx:6.5,ry:4.5},
-  tower:{x:80,y:44,r:2.6},
-  plankWalk:[[26,57],[34,59],[43,57],[50,53.5]],
-  switchback:[[50,51],[45,48.5],[49,45],[43,42],[33,40.5],[29,37.5]],
-  ropeBridge:[[60,52],[67,49],[74,46]],
-  ongseong:{t:.29,r:4.6},
-  bastions:[{t:.47,r:2.8},{t:.62,r:2.8},{t:.76,r:2.8}],
-  lift:{x:53},
-  keep:{x:76,y:9,rx:7.5,ry:4.6},
-  buildings:[{id:1,name:'경계대 막사',x:8,y:27,w:9,h:3,rise:2,roof:'tile'},{id:2,name:'경계대 막사',x:44,y:24,w:9,h:3,rise:2,roof:'tile'},{id:3,name:'보급 창고',x:56,y:20,w:6,h:3,rise:2,roof:'thatch'},{id:4,name:'초소',x:66,y:14,w:4,h:2,rise:1,roof:'thatch'},{id:5,name:'내궁 정전',x:25,y:7,w:13,h:4,rise:3,roof:'palace'}],
-  belfry:{x:41,y:9},
-  jars:{x:20,y:28,w:4,h:2},
-  well:{x:34,y:27},
-  start:{x:16,y:58}
-});
-// smooth value noise on a lattice of hash2 values
-function cliffNoise(x,y,s){const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
-  const a=hash2(x0,y0,s),b=hash2(x0+1,y0,s),c=hash2(x0,y0+1,s),d=hash2(x0+1,y0+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-// signed distance to the wall line: negative inside (north-west of the line), with the line parameter t∈[0,1]
-function cliffWallSide(x,y){
-  const P=CLIFFKEEP16.wall;let best=1e9,side=1,tt=0,len=0,acc=0;const lens=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);lens.push(l);len+=l}
-  for(let i=1;i<P.length;i++){const [ax,ay]=P[i-1],[bx,by]=P[i],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l2)),qx=ax+dx*u,qy=ay+dy*u,d=Math.hypot(x-qx,y-qy);
-    if(d<best){best=d;side=(dx*(y-ay)-dy*(x-ax))>=0?1:-1;tt=(acc+u*lens[i-1])/len}acc+=lens[i-1]}
-  return{d:best*side,t:tt};
-}
-function cliffWallPoint(t){const P=CLIFFKEEP16.wall;let len=0;const lens=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);lens.push(l);len+=l}
-  let r=t*len;for(let i=1;i<P.length;i++){if(r<=lens[i-1]||i===P.length-1){const u=Math.min(1,r/lens[i-1]),[ax,ay]=P[i-1],[bx,by]=P[i],dx=(bx-ax)/lens[i-1],dy=(by-ay)/lens[i-1];return{x:ax+(bx-ax)*u,y:ay+(by-ay)*u,nx:-dy,ny:dx}}r-=lens[i-1]}}
-function cliffSegDist(x,y,pts){let best=1e9;for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i],dx=bx-ax,dy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));best=Math.min(best,Math.hypot(x-ax-dx*u,y-ay-dy*u))}return best}
+// 16층 · 단성(段城). 경계대가 철수 명령을 받고 버린 성채의 안쪽이다. 남쪽 승강장에서 북쪽 장대까지 한 축 위에 다섯 단이
+// 차례로 높아진다. 단마다 방과 복도가 빽빽하게 들어찬 닫힌 건물이고, 단과 단 사이는 석축(R)이 가른다. 좌우는 대칭이다.
+//   입장  대승강장: 벽 두른 큰 승강판에 실린 채로 들어와 곧장 0단 앞마당까지 올라간다
+//   0단 대문간(전돌)        승강장 앞마당, 양옆 경계대 숙소와 곳간. 서쪽 암문 계단의 아래 끝, 동쪽 승강기의 아래 문
+//   1단 문루(박석)          위병소와 옹성 앞길, 가운데 옹성: 양옆 바깥문과 북쪽 안문이 번갈아 열린다(옹성 안 도르래)
+//   2단 회랑(다듬은 돌)     가운데 열주 회랑, 무기고·위병실·마루 숙소·광. 동쪽 승강기는 0단에서 곧장 2단으로
+//   3단 내궁(대리석)        가운데 큰 계단 위 큰 벽(7턴마다 두 턴 열린다), 양옆 우물 위 빛판 다리, 서회랑·서재·침전, 종각
+//   4단 장대(판석)          신호종을 쳐야 장대 문이 열린다. 계단(출구)
+// 구역: # 바위 · W 벽 · R 석축 · a 전돌 · b/e 마루 · c 박석 · o 옹성 · d 회랑 · f 대리석 · g 판석 · S 계단 · E 대승강장 갱도
+//      v 우물 · l 승강 갱도 · L 빛판 · G 큰 벽 · I 옹성 안문 · O 옹성 바깥문 · K 장대 문 · A 암문 · D 문
+const CLIFFKEEP16=Object.freeze({size:[59,72],start:{x:29,y:66},exit:{x:29,y:4},bell:{x:29,y:17},lever:{x:29,y:46},entry:{x:26,top:54,bottom:65}});
+const CLIFF_HEIGHT=Object.freeze({a:0,b:0,E:0,c:1,o:1,O:1,d:2,e:2,I:2,A:2,f:3,G:3,L:3,g:4,K:4});
+// the west half, x 0..29 (29 is the axis); the east half is its mirror
+const CLIFF_WEST=Object.freeze([
+  '##############################',
+  '##############################',
+  '##################WWWWWWWWWWWW',
+  '##################WgggWggggggg',
+  '##################WgggWggggggg',
+  '##################WgggDggggggg',
+  '##################WgggWggggggg',
+  '##################WWWWWggggggg',
+  '######################Wggggggg',
+  '######################Wggggggg',
+  '######################RRRRRRKK',
+  '######################Wfffffff',
+  '####WWWWWWWWWWWWWWWWWWWfffffff',
+  '####WWWWWWWfffffWfffffWWWWWWWD',
+  '####WWWWWWWfffffDfffffWfffffff',
+  '####WfffffWfffffWfffffDfffffff',
+  '####WfffffWfffffWfffffWfffffff',
+  '####WfffffDfffffWfffffWfffffff',
+  '####WfffffWfffffWWWWWWWfffffff',
+  '####WfffffWfffffWfffffWfffffff',
+  '####WWWWWWWfffffWfffffWfffffff',
+  '##########WfffffWfffffWfffffff',
+  '##########WfffffDfffffWWWWWWWD',
+  '##########WfffffWfffffDfffffff',
+  '##########WfffffWWWWWWWfffffff',
+  '##########RvvvLLvvvRRRRRRRRGGG',
+  '##########RvvvLLvvvRRRRRRRRSSS',
+  '##########RvvvLLvvvRRRRRRRRSSS',
+  '####WdddddWvvvLLvvvWddddddWddd',
+  '####WdddddWvvvLLvvvWddddddDddd',
+  '####WdddddWvvvLLvvvWddddddWddd',
+  '####WdddddWWWWddWWWWddddddWddd',
+  '####WdddddDddddddddDddddddWddd',
+  '####WdddddWddddddddWddddddWddd',
+  '####WWWDWWWWWWDWWWWWWWDWWWWddd',
+  '####WdddddWeeeeeeeeWddddddWddd',
+  '####WdddddDeeeeeeeeWddddddDddd',
+  '####WdddddWeeeeeeeeDddddddWddd',
+  '####WdddddWeeeeeeeeWddddddWddd',
+  '####WdddddWeeeeeeeeWddddddWddd',
+  '####WdddddWeeeeeeeeWddddddWddd',
+  '####WdddddWWWWDWWWWWWWDWWWWddd',
+  '####WdddddddddddddddddddddDddd',
+  '#######A##RRRRRRRRRRRRRRRRRIII',
+  '#######S##WccccWcccccWWooooooo',
+  '#######S##WccccDcccccOOooooooo',
+  '#######S##WccccWcccccWWWoooooo',
+  '#######S##WccccWcccccWWWWooooo',
+  '#######S##WWDWWWcccccWWWWWWooo',
+  '#######S##WccccccccccWWWWWWWWW',
+  '#######S##Wccccccccccccccccccc',
+  '#######S##RRRRRSSSRRRRRRRRRRRR',
+  '#######S##Waaaaaaaaaaaaaaaaaaa',
+  '#######S##Waaaaaaaaaaaaaaaaaaa',
+  '#######S##WWWWDWWWWWaaWWWWEEEE',
+  '#######S##WbbbbbbbbWaaWWWWEEEE',
+  '####aaaaaaWbbbbbbbbWaaWWWWEEEE',
+  '####aaaaaaWbbbbbbbbDaaWWWWEEEE',
+  '####aaaaaaDbbbbbbbbWaaWWWWEEEE',
+  '####aaaaaaWbbbbbbbbWaaWWWWEEEE',
+  '######aaaaWbbbbbbbbWaaWWWWEEEE',
+  '######aaaaWWWWWWWWWWWWWWWWEEEE',
+  '#########################WEEEE',
+  '#########################WEEEE',
+  '#########################WEEEE',
+  '#########################WEEEE',
+  '#########################WEEEE',
+  '#########################WEEEE',
+  '#########################WEEEE',
+  '#########################WEEEE',
+  '##############################',
+  '##############################']);
 
-// The plan: zone and height per cell, plus the moving parts. Pure: it reads only CLIFFKEEP16 and hash2.
 function cliffKeepPlan(){
-  const G=CLIFFKEEP16,[W,H]=G.size,zone=Array.from({length:H},()=>Array(W).fill('v')),height=Array.from({length:H},()=>Array(W).fill(0));
-  const set=(x,y,z,h)=>{if(x<1||y<1||x>=W-1||y>=H-1)return;zone[y][x]=z;if(h!=null)height[y][x]=h};
-  const at=(x,y)=>zone[y]?.[x]??'v';
-  const warp=(x,y,s,a=1)=>(cliffNoise(x/4.5,y/4.5,s)-.5)*2*a;
-  const blob=(e,z,h,s,a,over='v')=>{for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const d=Math.hypot((x-e.x)/e.rx,(y-e.y)/e.ry);if(d<1+warp(x,y,s,a)*.22&&over.includes(at(x,y)))set(x,y,z,h)}};
-  // the mountain inside the wall, its rim noisy against the cloud sea
-  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const s=cliffWallSide(x+.5,y+.5);
-    const north=y>=2.5+warp(x,0,1601,1.6)*1.2,west=x>=4.5+warp(0,y,1602,1.6)*1.4,east=x<=91+warp(9,y,1603,1.6);
-    if(s.d<-2.6&&s.d>-(8+cliffNoise(x/6,y/6,1605)*6)&&north&&west&&east)set(x,y,'y',3)}
-  // the inner palace: a bright rock island across the sky ravine
-  blob(G.palace,'n',4,1606,1.1,'vy');
-  // the wall: parapet on the line, the wall walk just inside, crags falling away outside
-  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const s=cliffWallSide(x+.5,y+.5);
-    if(s.d>=-.55&&s.d<.75)set(x,y,'w',3);else if(s.d<-.55&&s.d>=-2.6)set(x,y,'t',3);
-    else if(s.d>=.75&&s.d<2.1+cliffNoise(x/3,y/3,1604)*2.6)set(x,y,'c',2)}
-  // the bastions: half-rounds pushed out of the wall
-  for(const b of G.bastions){const p=cliffWallPoint(b.t),cx=p.x+p.nx*1.6,cy=p.y+p.ny*1.6;
-    for(let y=Math.floor(cy-5);y<=cy+5;y++)for(let x=Math.floor(cx-5);x<=cx+5;x++){const r=Math.hypot(x+.5-cx,y+.5-cy);if(cliffWallSide(x+.5,y+.5).d<-.55)continue;if(r<b.r-1)set(x,y,'t',3);else if(r<b.r)set(x,y,'w',3);else if(r<b.r+1.4&&at(x,y)==='v')set(x,y,'c',2)}}
-  // the ongseong: a half-moon of wall in front of the gate, its opening on the west side
-  const og=cliffWallPoint(G.ongseong.t),ogc={x:og.x+og.nx*.6,y:og.y+og.ny*.6};
-  const ongCells=[],outerGate=[],innerGate=[];
-  for(let y=Math.floor(ogc.y-7);y<=ogc.y+7;y++)for(let x=Math.floor(ogc.x-7);x<=ogc.x+7;x++){const s=cliffWallSide(x+.5,y+.5),r=Math.hypot(x+.5-ogc.x,y+.5-ogc.y);if(s.d<.75)continue;
-    if(r<G.ongseong.r-1){set(x,y,'o',2);ongCells.push({x,y})}else if(r<G.ongseong.r)set(x,y,'w',3);else if(r<G.ongseong.r+1.6&&at(x,y)!=='w')set(x,y,'c',2)}
-  // the inner gate: the parapet cells between the court and the wall walk, along the normal through the centre
-  for(let y=Math.floor(ogc.y-3);y<=ogc.y+3;y++)for(let x=Math.floor(ogc.x-2);x<=ogc.x+2;x++){if(at(x,y)!=='w')continue;const off=Math.abs((x+.5-ogc.x)*og.nx*-1*0+(x+.5-ogc.x)*-og.ny+(y+.5-ogc.y)*og.nx);
-    if(off<1.6&&cliffWallSide(x+.5,y+.5).d<.9){innerGate.push({x,y});set(x,y,'o',2)}}
-  // the outer gate: the ring cells on the west side of the half-moon
-  for(let y=Math.floor(ogc.y-6);y<=ogc.y+6;y++)for(let x=Math.floor(ogc.x-6);x<x+1&&x<=ogc.x-2;x++){if(at(x,y)!=='w')continue;const r=Math.hypot(x+.5-ogc.x,y+.5-ogc.y),ang=Math.atan2(y+.5-ogc.y,x+.5-ogc.x);
-    if(r>=G.ongseong.r-1&&Math.abs(Math.abs(ang)-Math.PI*.82)<.32){outerGate.push({x,y});set(x,y,'o',2)}}
-  // the lower world, hung on the cliff: camp, plank walk, landing, west ledge, pinnacle
-  blob(G.camp,'r',0,1611,1.4);blob(G.westLedge,'r',1,1612,1.2,'vc');blob(G.landing,'r',0,1613,1,'vc');blob(G.pinnacle,'r',1,1614,1.2);
-  const path=(pts,z,h,wid,over)=>{for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(cliffSegDist(x+.5,y+.5,pts)<wid&&over.includes(at(x,y)))set(x,y,z,h)};
-  path(G.plankWalk,'p',0,.95,'vc');path(G.westStair,'p',1,.8,'vc');path(G.switchback,'p',1,1.05,'vc');path(G.ropeBridge,'p',0,.7,'v');
-  // the balcony shrine on the plank walk
-  for(let y=58;y<=61;y++)for(let x=36;x<=39;x++)if(Math.hypot(x+.5-37.5,y+.5-59.8)<2.1&&'vc'.includes(at(x,y)))set(x,y,'p',0);
-  // a ledge where the switchback reaches the ongseong's mouth
-  const mouth=outerGate.length?outerGate.reduce((a,c)=>({x:a.x+c.x/outerGate.length,y:a.y+c.y/outerGate.length}),{x:0,y:0}):{x:29,y:37};
-  for(let y=Math.floor(mouth.y-3);y<=mouth.y+3;y++)for(let x=Math.floor(mouth.x-4);x<=mouth.x;x++)if(Math.hypot(x+.5-(mouth.x-1.6),(y+.5-mouth.y-.6)*1.2)<2.4&&'vc'.includes(at(x,y)))set(x,y,'r',1);
-  // the lift shaft at x..x+2, from the parapet down to the landing
-  const lx=G.lift.x;let top=0;for(let y=20;y<H;y++)if(at(lx+1,y)==='w'){top=y;break}
-  let bottom=top+1;while(bottom<H-1&&at(lx+1,bottom)!=='r')bottom++;
-  for(let y=top+1;y<bottom;y++){for(let x=lx;x<lx+3;x++)set(x,y,'l',0);set(lx-1,y,'c',2);set(lx+3,y,'c',2)}
-  const liftDoors=[{at:top+1,cells:[0,1,2].map(i=>({x:lx+i,y:top}))},{at:bottom-3,cells:[0,1,2].map(i=>({x:lx+i,y:bottom}))}];
-  for(const c of liftDoors[0].cells)set(c.x,c.y,'t',3);
-  // the counterweight bridge: void cells of columns 8..10 between the camp and the west ledge
-  const bridgeCells=[];for(let x=8;x<=10;x++){let y=G.camp.y;while(y>1&&at(x,y)!=='v')y--;while(y>1&&at(x,y)==='v'){bridgeCells.push({x,y});y--}}
-  for(const c of bridgeCells)set(c.x,c.y,'b',0);
-  // the secret gate: the parapet cell nearest the west ledge's top
-  let amun=null,ad=1e9;for(let y=30;y<40;y++)for(let x=6;x<20;x++){if(at(x,y)!=='w'||at(x,y+1)!=='r'&&at(x,y+1)!=='c'||at(x,y-1)!=='t')continue;const d=Math.hypot(x-G.westLedge.x,y-G.westLedge.y);if(d<ad){ad=d;amun={x,y}}}
-  if(amun){set(amun.x,amun.y,'w',3);for(let y=amun.y+1;y<amun.y+4;y++)if(at(amun.x,y)==='c'||at(amun.x,y)==='v')set(amun.x,y,'r',1);else break}
-  // the hollow tower on the pinnacle
-  const T=G.tower,towerDoor={x:Math.round(T.x-T.r),y:T.y};for(let y=T.y-4;y<=T.y+4;y++)for(let x=T.x-4;x<=T.x+4;x++){const r=Math.hypot(x+.5-(T.x+.5),y+.5-(T.y+.5));if(r<T.r-1)set(x,y,'i',2);else if(r<T.r+.3)set(x,y,'w',3)}
-  set(towerDoor.x,towerDoor.y,'i',2);set(towerDoor.x-1,towerDoor.y,'r',1);
-  // the keep platform, its balustrade and its stair
-  const K=G.keep;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const d=Math.hypot((x+.5-K.x)/K.rx,(y+.5-K.y)/K.ry);if(d<1&&'ytw'.includes(at(x,y))&&cliffWallSide(x+.5,y+.5).d<-.55)set(x,y,d>.8?'e':'k',4)}
-  const keepGate=[];for(let i=-1;i<=1;i++){let x=Math.round(K.x-4)+i,y=K.y+K.ry;let yy=Math.floor(K.y);while(yy<H-1&&at(x,yy+1)!=='y'&&at(x,yy+1)!=='g')yy++;keepGate.push({x,y:yy});set(x,yy,'s',4)}
-  // the two ways over the sky ravine into the inner palace: a span of light panels, and a causeway shut by the great wall
-  const span=(x0,z,h)=>{const cells=[];for(let x=x0;x<x0+3;x++){let y=H-2;while(y>1&&!(at(x,y)==='v'&&'ygt'.includes(at(x,y+1))&&y<30))y--;while(y>1&&at(x,y)==='v'){cells.push({x,y});set(x,y,z,h);y--}}return cells};
-  const lightCells=span(G.lightSpan.x,'L',4),causeCells=span(G.causeway.x,'q',3);
-  const slam=[];for(let x=G.causeway.x-1;x<G.causeway.x+4;x++){let y=H-2;while(y>1&&at(x,y)!=='n')y--;for(let i=0;i<2;i++)if(at(x,y-i)==='n'){slam.push({x,y:y-i});set(x,y-i,'G',4)}}
-  // the inner palace's own wall where its rim faces the ravine, open at the light span
-  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(at(x,y)==='n'&&at(x,y+1)==='v'&&!(x>=G.lightSpan.x-1&&x<=G.lightSpan.x+3))set(x,y,'W',4);
-  // grass on the quiet slopes inside the wall
-  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(at(x,y)==='y'&&cliffNoise(x/6,y/6,1621)>.6)set(x,y,'g',3);
-  return{zone,height,W,H,lightCells,causeCells,slam,lift:{x:lx,top:top+1,bottom:bottom-3,doors:liftDoors},bridgeCells,amun,ongseong:{centre:ogc,cells:ongCells,outer:outerGate,inner:innerGate},towerDoor,keepGate,mouth};
+  const [W,H]=CLIFFKEEP16.size,Z=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>CLIFF_WEST[y][x<30?x:W-1-x]));
+  for(let y=43;y<=55;y++){for(let x=50;x<=52;x++)Z[y][x]='l';Z[y][49]='#';Z[y][53]='#'}
+  const height=Z.map(row=>row.map(z=>CLIFF_HEIGHT[z]??null));
+  // stairs and the retaining wall take the height of the tier above them
+  for(let y=H-2;y>0;y--)for(let x=0;x<W;x++)if(Z[y][x]==='S'||Z[y][x]==='R'){let yy=y;while(yy>0&&(Z[yy][x]==='S'||Z[yy][x]==='R'))yy--;height[y][x]=height[yy][x]??height[y+1]?.[x]??0}
+  const cells=z=>{const out=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Z[y][x]===z)out.push({x,y});return out};
+  return{zone:Z,height,W,H,
+    lift:{x:50,top:43,bottom:53,doors:[{at:43,cells:[50,51,52].map(x=>({x,y:42}))},{at:53,cells:[50,51,52].map(x=>({x,y:56}))}]},
+    lightCells:cells('L'),slam:cells('G'),ongseong:{inner:cells('I'),outer:cells('O'),cells:cells('o')},keepGate:cells('K'),amun:cells('A')[0]};
 }
-
-const CLIFF_TILE=Object.freeze({v:'VOID',c:'WALL',r:'FLOOR',p:'DRAWBRIDGE_DOWN',b:'VOID',l:'VOID',w:'WALL',t:'STONE_PATH',o:'STONE_PATH',y:'FLOOR',g:'WOOD_FLOOR',i:'FLOOR',k:'MOON_STONE',e:'WALL',s:'STONE_PATH',n:'MOON_STONE',W:'WALL',G:'WALL',q:'STONE_PATH',L:'VOID'});
-const CLIFF_REGIONS=Object.freeze([
-  ['철수 대기소','r',[4,50,24,14]],['공동 비계','p',[24,52,28,10]],['승강장','r',[48,48,14,8]],['서쪽 기단','r',[3,38,10,10]],['지그재그 비계','p',[26,36,26,16]],
-  ['옹성 문루','o',[25,32,12,8]],['공심돈','r',[72,39,16,12]],['내성벽 회랑','t',[5,1,85,36]],['경계대 막사','yg',[5,17,70,17]],['내궁','n',[16,3,34,14]],['장대','k',[66,3,18,11]]
+// furniture, west half; every piece is mirrored. [kind, x, y]
+const CLIFF_FURNITURE=Object.freeze([
+  // 4단 장대
+  ['screen',28,3],['brazier',24,4],['pillar',24,7],['pillar',24,9],['lamp',26,9],['rack',19,6],['crate',21,3],['table',20,4],
+  // 3단 내궁: 전실, 서회랑, 서재, 침전, 서쪽 감실, 종각 대청, 큰 벽 앞
+  ['lamp',24,11],['pillar',11,15],['pillar',11,19],['pillar',11,23],['lamp',15,18],
+  ['screen',18,13],['screen',20,13],['table',19,16],['bonsai',17,17],['crate',21,13],
+  ['bed',18,20],['bed',20,20],['lamp',21,19],['table',19,23],
+  ['statue',5,16],['statue',5,18],['lamp',8,15],['lamp',8,19],
+  ['pillar',24,14],['pillar',24,18],['pillar',27,15],['pillar',27,19],['brazier',26,21],['bonsai',24,24],
+  // 2단 회랑: 무기고, 우물 아래 복도, 위병실, 마루 숙소, 광, 서쪽 복도, 열주
+  ['rack',5,28],['rack',7,28],['rack',9,28],['armor',5,30],['armor',5,32],['crate',9,30],
+  ['jar',12,33],['jar',17,33],['jar',18,33],
+  ['brazier',20,28],['table',22,30],['rack',25,31],['crate',24,28],
+  ['bed',12,37],['bed',12,39],['bed',16,39],['jar',17,35],['table',17,40],['lamp',11,35],
+  ['crate',20,39],['crate',21,39],['crate',24,39],['crate',25,39],['jar',20,35],['jar',24,35],
+  ['lantern',5,38],['crate',9,39],
+  ['pillar',27,31],['pillar',27,34],['pillar',27,39],
+  // 1단 문루: 위병소, 옹성 앞길, 옹성, 아랫길
+  ['rack',11,44],['rack',12,44],['table',13,46],['jar',11,47],['brazier',16,44],['brazier',20,47],['brazier',23,44],['lantern',11,49],
+  // 0단 대문간: 승강장 앞마당, 숙소, 곳간, 서쪽 승강장
+  ['pillar',12,52],['pillar',19,52],['pillar',23,52],['lamp',25,52],['brazier',26,52],
+  ['bed',12,56],['bed',16,56],['bed',12,60],['bed',16,60],['table',14,58],['crate',18,59],
+  ['crate',20,60],['crate',21,60],['crate',21,59],['jar',21,55],
+  ['lantern',5,59],['crate',9,61],['rack',6,61]
 ]);
+const CLIFF_FURNITURE_TILE=Object.freeze({pillar:'STONE_PILLAR',brazier:'LANTERN_POST',bed:'BED',crate:'CRATE',rack:'RACK',lantern:'LANTERN_POST',jar:'CRATE',statue:'STATUE',armor:'STATUE',lamp:'LANTERN_POST',bonsai:'FLOWERBED',table:'TABLE',screen:'SCREEN'});
+
+const CLIFF_TILE=Object.freeze({'#':'WALL',W:'WALL',R:'WALL',a:'FLOOR',b:'WOOD_FLOOR',e:'WOOD_FLOOR',c:'STONE_PATH',o:'STONE_PATH',d:'STONE_PATH',f:'MOON_STONE',g:'MOON_STONE',S:'STONE_PATH',v:'VOID',l:'VOID',L:'VOID',G:'WALL',E:'VOID',I:'LOCKED_GATE',O:'STONE_PATH',K:'LOCKED_GATE',A:'LOCKED_GATE',D:'DOOR'});
+const CLIFF_REGIONS=Object.freeze([['대문간','a',[4,56,6,6]],['경계대 숙소','b',[11,55,8,6]],['문루 마당','c',[11,44,10,7]],['옹성','o',[21,44,17,6]],['회랑','d',[5,28,21,15]],['마루 숙소','e',[11,35,8,6]],['내궁','f',[5,13,17,11]],['장대','g',[19,3,21,7]]]);
 
 function buildCliffKeep(m){
   const R=()=>globalThis.__MANRU_RANDOM57__(),pick=a=>a[Math.floor(R()*a.length)],G=CLIFFKEEP16,plan=cliffKeepPlan();
   const W=COLS,H=ROWS,put=(x,y,t)=>{if(x<1||y<1||x>=W-1||y>=H-1)return;setTerrainTile58(m,x,y,t)};
   state.rooms=[];state.routeTags=[];state.switches=[];state.featureRooms=[];state.rafts=[];state.decor=[];
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)setTerrainTile58(m,x,y,TT[CLIFF_TILE[plan.zone[y]?.[x]??'v']]);
-  const zoneAt=(x,y)=>plan.zone[y]?.[x]??'v',free=(x,y)=>m[y]?.[x]!=null&&!tileBlocks(m[y][x])&&![TT.VOID,TT.DRAWBRIDGE_DOWN].includes(m[y][x]);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)setTerrainTile58(m,x,y,TT[CLIFF_TILE[plan.zone[y]?.[x]??'#']]);
+  const furn=[];for(const [kind,x,y] of CLIFF_FURNITURE)for(const xx of x===29?[x]:[x,W-1-x]){const tile=TT[CLIFF_FURNITURE_TILE[kind]];put(xx,y,tile);furn.push({kind,x:xx,y,tile})}
+  put(G.lever.x,G.lever.y,TT.SWITCH);put(G.bell.x,G.bell.y,TT.SWITCH);
 
-  // camp: the retreat bivouac, two tents, a dead fire, crates, the counterweight plate by the bridge foot
-  put(15,56,TT.BRAZIER);for(const [x,y] of [[9,55],[10,55],[20,59],[21,59],[22,54]])put(x,y,TT.CRATE);put(19,53,TT.RACK);put(12,60,TT.RACK);put(23,57,TT.LANTERN_POST);put(17,61,TT.BENCH);
-  const plate={x:12,y:52};put(plate.x,plate.y,TT.GILDED_FLOOR);put(13,53,TT.CRATE);
-  // the plank walk's balcony shrine and the landing's winch posts
-  put(37,60,TT.INCENSE_STAND);for(const [x,y] of [[51,51],[58,51]])put(x,y,TT.LANTERN_POST);put(60,53,TT.CRATE);
-  // ongseong: the lever in the court
-  const oc=plan.ongseong.cells.reduce((a,c)=>Math.hypot(c.x-plan.ongseong.centre.x,c.y-plan.ongseong.centre.y)<Math.hypot(a.x-plan.ongseong.centre.x,a.y-plan.ongseong.centre.y)?c:a,plan.ongseong.cells[0]);
-  put(oc.x,oc.y,TT.SWITCH);
-  // terrace: jars, well, racks, braziers along the wall walk
-  for(let y=G.jars.y;y<G.jars.y+G.jars.h;y++)for(let x=G.jars.x;x<G.jars.x+G.jars.w;x++)if(free(x,y))put(x,y,TT.JAR);
-  put(G.well.x,G.well.y,TT.BASIN);for(const [x,y] of [[30,24],[40,30],[60,26],[18,31]])if(free(x,y))put(x,y,TT.RACK);
-  for(const [x,y] of [[12,31],[26,29],[48,28],[64,22],[70,17]])if(free(x,y))put(x,y,TT.BRAZIER);
-  // inner palace: colonnade, lamps, flowers, the belfry
-  for(let x=20;x<=46;x+=4)for(const y of [12])if(zoneAt(x,y)==='n')put(x,y,TT.STONE_PILLAR);
-  for(const [x,y] of [[23,8],[39,8],[22,11],[44,11]])if(zoneAt(x,y)==='n')put(x,y,TT.GOLD_LAMP);
-  for(const [x,y] of [[30,13],[31,13],[34,13],[35,13],[19,10],[45,9]])if(zoneAt(x,y)==='n')put(x,y,TT.FLOWERBED);
-  const bf=G.belfry;for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]])put(bf.x+dx,bf.y+dy,TT.STONE_PILLAR);put(bf.x,bf.y,TT.SWITCH);
-  // keep: the exit under the command pavilion
-  const exit={x:G.keep.x,y:G.keep.y};for(const [dx,dy] of [[-3,-2],[3,-2],[-3,2],[3,2]])if(zoneAt(exit.x+dx,exit.y+dy)==='k')put(exit.x+dx,exit.y+dy,TT.STONE_PILLAR);
-  // hollow tower: braziers inside
-  put(G.tower.x+1,G.tower.y,TT.BRAZIER);
-
-  // the lift
-  const L=plan.lift,raft={x:L.x,y:L.bottom,min:L.top,max:L.bottom,dir:-1,axis:'y',under:TT.VOID,speed:2,dwell:3,dwellLeft:3,f16Lift:'cliff',footprintCells57:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],cargo:[]};
+  const L=plan.lift,raft={x:L.x,y:L.bottom,min:L.top,max:L.bottom,dir:-1,axis:'y',under:TT.VOID,speed:2,dwell:3,dwellLeft:3,f16Lift:'lift',footprintCells57:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],cargo:[]};
   for(const [dx,dy] of raft.footprintCells57)put(raft.x+dx,raft.y+dy,TT.RAFT);state.rafts.push(raft);
+  // 대승강장: a 7×5 deck walled on three sides, open to the north; the player arrives standing on it and it rises at once
+  const E=G.entry,deck=[],cargo=[];for(let dy=0;dy<5;dy++)for(let dx=0;dx<7;dx++){deck.push([dx,dy]);if(dx===0||dx===6||dy===4)cargo.push({dx,dy,tile:TT.WALL})}
+  const entry={x:E.x,y:E.bottom,min:E.top,max:E.bottom,dir:-1,axis:'y',under:TT.VOID,speed:1,dwell:4,dwellLeft:0,f16Lift:'entry',footprintCells57:deck,cargo};
+  for(const [dx,dy] of deck)put(entry.x+dx,entry.y+dy,cargo.find(c=>c.dx===dx&&c.dy===dy)?TT.WALL:TT.RAFT);state.rafts.push(entry);
   const doors=L.doors.map(d=>({lift:0,at:d.at,cells:d.cells}));for(const d of doors)for(const c of d.cells)put(c.x,c.y,TT.LOCKED_GATE);
-  // gates: ongseong outer (open) and inner (shut), the keep gate (shut), the secret gate (shut), the great wall (shut)
-  for(const c of plan.ongseong.inner)put(c.x,c.y,TT.LOCKED_GATE);
-  for(const c of plan.keepGate)put(c.x,c.y,TT.LOCKED_GATE);
-  if(plan.amun)put(plan.amun.x,plan.amun.y,TT.LOCKED_GATE);
-  state.switches.push({id:'f16-airlock',kind:'f16-airlock',x:oc.x,y:oc.y,used:false});
-  state.switches.push({id:'f16-bell',kind:'f16-bell',x:bf.x,y:bf.y,used:false});
+  state.switches.push({id:'f16-airlock',kind:'f16-airlock',x:G.lever.x,y:G.lever.y,used:false},{id:'f16-bell',kind:'f16-bell',x:G.bell.x,y:G.bell.y,used:false});
 
-  // regions
-  for(const [name,zs,[x,y,w,h]] of CLIFF_REGIONS){const cells=[];for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(zs.includes(zoneAt(xx,yy)))cells.push({x:xx,y:yy});if(!cells.length)continue;
-    state.featureRooms.push({name,x,y,w,h,kind60:'f16-cliff'});state.rooms.push(roomRect(x,y,w,h))}
-
-  // encounters and supplies, each drawn from the cells of its region
-  const regionCells=name=>{const r=CLIFF_REGIONS.find(q=>q[0]===name);const [x,y,w,h]=r[2],out=[];for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(r[1].includes(zoneAt(xx,yy))&&free(xx,yy))out.push({x:xx,y:yy});return out};
-  const defs=floorEnemyDefinitions().filter(d=>!d.boss&&!d.miniBoss),names=defs.map(d=>d.name),encounters=[];
-  const enc=(region,n,filter=()=>true)=>{const cells=regionCells(region).filter(filter);for(let i=0;i<n&&cells.length;i++){const c=cells.splice(Math.floor(R()*cells.length),1)[0];encounters.push({name:pick(names),x:c.x,y:c.y,r:1})}};
-  const far=c=>Math.hypot(c.x-G.start.x,c.y-G.start.y)>9;
-  enc('철수 대기소',1,far);enc('승강장',2);enc('공심돈',2);enc('서쪽 기단',1);enc('옹성 문루',1);enc('내성벽 회랑',5);enc('경계대 막사',7);enc('내궁',5);enc('장대',2);
-  const loot=[['공심돈','gear'],['서쪽 기단','potion'],['공동 비계','food'],['경계대 막사','gear'],['경계대 막사','food'],['경계대 막사','potion'],['내궁','gear'],['내궁','potion'],['장대','gear'],['내성벽 회랑','gear']];
+  const zoneAt=(x,y)=>plan.zone[y]?.[x],free=(x,y)=>!tileBlocks(m[y][x])&&m[y][x]!==TT.VOID&&m[y][x]!==TT.RAFT;
+  const regionCells=name=>{const r=CLIFF_REGIONS.find(q=>q[0]===name),[x,y,w,h]=r[2],out=[];for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(zoneAt(xx,yy)===r[1]&&free(xx,yy))out.push({x:xx,y:yy});return out};
+  for(const [name,,[x,y,w,h]] of CLIFF_REGIONS)for(const xx of x+w-1>=29?[x]:[x,W-x-w]){state.featureRooms.push({name,x:xx,y,w,h,kind60:'f16-keep'});state.rooms.push(roomRect(xx,y,w,h))}
+  const names=floorEnemyDefinitions().filter(d=>!d.boss&&!d.miniBoss).map(d=>d.name),encounters=[];
+  // encounters come in mirrored pairs so the halls stay balanced
+  const pair=(region,n)=>{const cells=regionCells(region).filter(c=>c.x<29&&Math.hypot(c.x-29,c.y-G.entry.top+1)>9);for(let i=0;i<n&&cells.length;i++){const c=cells.splice(Math.floor(R()*cells.length),1)[0],name=pick(names);encounters.push({name,x:c.x,y:c.y,r:1},{name,x:W-1-c.x,y:c.y,r:1})}};
+  pair('대문간',1);pair('경계대 숙소',1);pair('문루 마당',2);pair('회랑',3);pair('마루 숙소',1);pair('내궁',3);pair('장대',1);encounters.push({name:pick(names),x:26,y:45,r:1});
+  const loot=[['경계대 숙소','food'],['문루 마당','potion'],['마루 숙소','gear'],['회랑','food'],['내궁','gear'],['내궁','potion'],['장대','gear']];
   for(const [region,kind] of loot){const c=pick(regionCells(region));if(!c)continue;const item=kind==='food'?naturalFoodPick():kind==='potion'?choice(ordinaryPotionPool(false,16)):choice(ordinaryGearPool(tierForFloor(16),16));if(item)PlacementService.placeItem({...clone(item),count:1},c,{requireReachable:false})}
 
-  setEnds(G.start,exit);
-  state.floor16={version:2,plan,doors,round:0,
-    bridge:{cells:plan.bridgeCells,doors:[],plate,down:false,retract:0},
-    light:{cells:plan.lightCells.map(c=>({...c,j:c.y-Math.min(...plan.lightCells.map(q=>q.y))}))},
+  setEnds(G.start,G.exit);
+  state.floor16={version:3,plan,doors,round:0,furn,
+    light:{cells:plan.lightCells.map(c=>({...c,j:c.y-25}))},
     slam:{cells:plan.slam,open:false,period:7,openFor:2},
     airlock:{outer:plan.ongseong.outer,inner:plan.ongseong.inner,innerOpen:false},
     gateCells:plan.keepGate,gateOpen:false,amun:plan.amun,amunOpen:false,encounters};
   tickCliffKeep({quiet:true});
-  state.layoutName='속 빈 성채 · 철수 대기소 / 공동 비계 / 승강기 / 옹성 문루 / 공심돈 / 내성벽 회랑 / 경계대 막사 / 빛판 다리 / 큰 벽 / 내궁 / 장대';
+  state.layoutName='단성 · 대승강장 / 0단 대문간 / 1단 문루와 옹성 / 2단 회랑과 승강기 / 3단 내궁, 빛판 다리와 큰 벽 / 4단 장대';
 }
 
-function cliffKeepActive(){return state?.floor===16&&state.floor16?.version===2&&!state.branchContext105&&!state.artifactDungeon46}
+function cliffKeepActive(){return state?.floor===16&&state.floor16?.version===3&&!state.branchContext105&&!state.artifactDungeon46}
 function cliffOccupied(x,y){return runtimeTerrainOccupants57(x,y).length>0||(state.items||[]).some(i=>i.x===x&&i.y===y)}
-function cliffSetGate(cells,open,openTile=TT.STONE_PATH){const m=state.map;let changed=false;for(const c of cells){const t=m[c.y][c.x];
-  if(open&&t===TT.LOCKED_GATE){setTerrainTile58(m,c.x,c.y,openTile);changed=true}else if(!open&&t===openTile&&!cliffOccupied(c.x,c.y)){setTerrainTile58(m,c.x,c.y,TT.LOCKED_GATE);changed=true}}return changed}
+function cliffSetGate(cells,open,openTile=TT.STONE_PATH,shutTile=TT.LOCKED_GATE){const m=state.map;let changed=false;for(const c of cells){const t=m[c.y][c.x];
+  if(open&&t===shutTile){setTerrainTile58(m,c.x,c.y,openTile);changed=true}else if(!open&&t===openTile&&!cliffOccupied(c.x,c.y)){setTerrainTile58(m,c.x,c.y,shutTile);changed=true}}return changed}
 function cliffFall(cells,cause){const fallen=[state.player,...state.monsters].filter(e=>e&&e.hp>0&&cells.some(c=>c.x===e.x&&c.y===e.y));for(const e of fallen)globalThis.__MANRU_HAZARD_CORE__?.standing?.(e,cause)}
+function cliffLightLit(q,c,round){const n=6,cyc=n+4,ph=round%(cyc*2),pos=ph<cyc?ph:cyc*2-1-ph,jj=n-1-c.j;return jj<=pos&&jj>pos-4}
 
-// Every enemy round, after the lift moves: its doors follow it; the bridge follows its plate; the light panels run their wave;
-// the great wall opens for two rounds in seven.
+// Every enemy round, after the lift moves: its doors follow it, the light panels run their wave, the great wall opens two rounds in seven.
 function tickCliffKeep(opts={}){
   if(!cliffKeepActive())return;const q=state.floor16,m=state.map;if(!opts.quiet)q.round++;
   for(const d of q.doors){const raft=state.rafts[d.lift];if(raft)cliffSetGate(d.cells,raft.y===d.at)}
-  const b=q.bridge,p=b.plate,pressed=m[p.y][p.x]===TT.CRATE||runtimeTerrainOccupants57(p.x,p.y).length>0;
-  if(pressed){b.retract=0;if(!b.down){b.down=true;for(const c of b.cells)if(m[c.y][c.x]===TT.VOID)setTerrainTile58(m,c.x,c.y,TT.DRAWBRIDGE_DOWN);if(!opts.quiet){addLog('평형추가 내려앉았다. 공동 위로 나무 다리가 펼쳐진다.');impact(p.x,p.y,'#d6a85f',3)}}}
-  else if(b.down){if(!b.retract){b.retract=3;if(!opts.quiet)addLog('무게판이 비었다. 다리가 3턴 뒤 걷힌다.')}
-    else if(--b.retract<=0){b.down=false;for(const c of b.cells)if(m[c.y][c.x]===TT.DRAWBRIDGE_DOWN)setTerrainTile58(m,c.x,c.y,TT.VOID);cliffFall(b.cells,'f16-bridge');if(!opts.quiet)addLog('다리가 벽 속으로 걷혔다.')}}
-  // light panels: a lit band four panels long climbs the span, then comes back down
-  const n=Math.max(...q.light.cells.map(c=>c.j))+1,cyc=n+4,ph=q.round%(cyc*2),up=ph<cyc,pos=up?ph:cyc*2-1-ph,dark=[];
-  for(const c of q.light.cells){const jj=n-1-c.j,lit=jj<=pos&&jj>pos-4;const t=m[c.y][c.x];if(lit&&t===TT.VOID)setTerrainTile58(m,c.x,c.y,TT.MOON_STONE);else if(!lit&&t===TT.MOON_STONE){setTerrainTile58(m,c.x,c.y,TT.VOID);dark.push(c)}}
+  const dark=[];for(const c of q.light.cells){const lit=cliffLightLit(q,c,q.round),t=m[c.y][c.x];if(lit&&t===TT.VOID)setTerrainTile58(m,c.x,c.y,TT.MOON_STONE);else if(!lit&&t===TT.MOON_STONE){setTerrainTile58(m,c.x,c.y,TT.VOID);dark.push(c)}}
   if(dark.length)cliffFall(dark,'f16-light');
-  // the great wall
   const s=q.slam,open=q.round%s.period<s.openFor;
-  if(open!==s.open){const moved=open?cliffSetGate(s.cells,true):cliffSetGate(s.cells,false);s.open=open;
-    if(moved&&!opts.quiet&&s.cells.some(c=>state.visible.has(k(c.x,c.y)))){addLog(open?'내궁의 큰 벽이 한꺼번에 솟구쳐 열렸다!':'큰 벽이 쿵 하고 내려앉았다.');const c=s.cells[Math.floor(s.cells.length/2)];impact(c.x,c.y,open?'#f3dfa0':'#c9b48a',open?3:5)}}
+  if(open!==s.open){const moved=cliffSetGate(s.cells,open,TT.STONE_PATH,TT.WALL);s.open=open;
+    if(moved&&!opts.quiet&&s.cells.some(c=>state.visible.has(k(c.x,c.y)))){addLog(open?'내궁 계단 위의 큰 벽이 한꺼번에 솟구쳐 열렸다!':'큰 벽이 쿵 하고 내려앉았다.');const c=s.cells[2];impact(c.x,c.y,open?'#f3dfa0':'#c9b48a',open?3:5)}}
 }
 
 function cliffKeepSwitch(sw){
   if(!cliffKeepActive())return null;const q=state.floor16;
   if(sw.kind==='f16-airlock'){const a=q.airlock,next=!a.innerOpen;
-    if(next&&a.outer.some(c=>cliffOccupied(c.x,c.y))||!next&&a.inner.some(c=>cliffOccupied(c.x,c.y))){addLog('문간에 누가 서 있어 도르래가 걸린다.');return true}
-    a.innerOpen=next;for(const c of next?a.outer:a.inner)if(state.map[c.y][c.x]===TT.STONE_PATH)setTerrainTile58(state.map,c.x,c.y,TT.LOCKED_GATE);cliffSetGate(next?a.inner:a.outer,true);
-    addLog(next?'도르래를 감았다. 바깥문이 내려앉고 안문이 올라간다. 위층 회랑에서 활시위 소리가 난다.':'도르래를 풀었다. 안문이 닫히고 바깥문이 열린다.');alertNearby(sw.x,sw.y,10,'noise');impact(sw.x,sw.y,'#d6a85f',3);return true}
+    if((next?a.outer:a.inner).some(c=>cliffOccupied(c.x,c.y))){addLog('문간에 누가 서 있어 도르래가 걸린다.');return true}
+    a.innerOpen=next;cliffSetGate(next?a.outer:a.inner,false);cliffSetGate(next?a.inner:a.outer,true);
+    addLog(next?'도르래를 감았다. 양옆 바깥문이 내려앉고 안문이 올라간다.':'도르래를 풀었다. 안문이 닫히고 양옆 바깥문이 열린다.');alertNearby(sw.x,sw.y,10,'noise');impact(sw.x,sw.y,'#d6a85f',3);return true}
   if(sw.kind==='f16-bell'){if(sw.used){addLog('종은 이미 울렸다. 장대 문이 열려 있다.');return true}sw.used=true;q.gateOpen=true;cliffSetGate(q.gateCells,true);
-    addLog('내궁 종각의 신호종을 쳤다. 공동 건너편 장대의 문이 열리고, 회랑의 경계병들이 몰려든다.');alertNearby(sw.x,sw.y,40,'explosion');impact(sw.x,sw.y,'#e8c070',5);return true}
+    addLog('내궁 종각의 신호종을 쳤다. 장대 문이 열리고, 회랑의 경계병들이 몰려든다.');alertNearby(sw.x,sw.y,40,'explosion');impact(sw.x,sw.y,'#e8c070',5);return true}
   return null;
 }
 
 function cliffKeepBump(x,y){
-  if(cliffKeepBlocked(x,y))return true;
-  if(!cliffKeepActive()||state.map[y]?.[x]!==TT.LOCKED_GATE)return false;const q=state.floor16,on=cs=>cs.some(c=>c.x===x&&c.y===y);
-  if(q.amun&&q.amun.x===x&&q.amun.y===y){if(state.player.y<y){q.amunOpen=true;setTerrainTile58(state.map,x,y,TT.STONE_PATH);addLog('암문의 빗장을 풀었다. 대기소로 내려가는 지름길이 열렸다.');impact(x,y,'#d6a85f',3)}else toast('암문은 안쪽에서 빗장이 걸려 있다.');return true}
+  if(!cliffKeepActive())return false;const q=state.floor16,on=cs=>cs.some(c=>c.x===x&&c.y===y),t=state.map[y]?.[x];
+  if(t===TT.WALL&&on(q.slam.cells)){toast(`큰 벽은 ${q.slam.period}턴마다 한 번, 두 턴 동안 열린다.`);return true}
+  if(t!==TT.LOCKED_GATE)return false;
+  if(q.amun&&q.amun.x===x&&q.amun.y===y){if(state.player.y<y){q.amunOpen=true;setTerrainTile58(state.map,x,y,TT.STONE_PATH);addLog('암문의 빗장을 풀었다. 대문간으로 내려가는 지름길이 열렸다.');impact(x,y,'#d6a85f',3)}else toast('암문은 위쪽에서 빗장이 걸려 있다.');return true}
   if(on(q.gateCells)){toast('장대 문은 내궁 종각의 신호종을 울려야 열린다.');return true}
   if(on(q.airlock.outer)||on(q.airlock.inner)){toast('옹성 문은 옹성 안 도르래로 연다. 바깥문과 안문은 함께 열리지 않는다.');return true}
-  if(q.doors.some(d=>on(d.cells))){toast('승강판이 이 층에 닿아야 석문이 열린다.');return true}
+  if(q.doors.some(d=>on(d.cells))){toast('승강판이 이 단에 닿아야 석문이 열린다.');return true}
   return false;
 }
-function cliffKeepBlocked(x,y){if(!cliffKeepActive())return false;const q=state.floor16;if(q.slam.cells.some(c=>c.x===x&&c.y===y)&&state.map[y][x]===TT.WALL){toast(`큰 벽은 ${q.slam.period}턴마다 한 번, 두 턴 동안 열린다.`);return true}return false}
 
-// The floor's own audit: every route alone reaches the bell; the keep gate holds the stairs; the secret gate only opens from inside.
+// The floor's own audit: every way between tiers works on its own; the keep gate holds the stairs; the secret gate is a shortcut only.
 function validateCliffKeep(){
-  const q=state.floor16;if(state.floor!==16||q?.version!==2)return{ok:false,reason:'missing-floor16'};
-  const set=cs=>new Set(cs.map(c=>k(c.x,c.y))),lift=new Set();for(const r of state.rafts||[])if(r.f16Lift)for(let v=r.min;v<=r.max;v++)for(const [dx,dy] of r.footprintCells57)lift.add(k(r.x+dx,v+dy));
-  const S={door:set(q.doors.flatMap(d=>d.cells)),outer:set(q.airlock.outer),inner:set(q.airlock.inner),gate:set(q.gateCells),amun:set(q.amun?[q.amun]:[]),bridge:set(q.bridge.cells),light:set(q.light.cells),slam:set(q.slam.cells)};
+  const q=state.floor16;if(state.floor!==16||q?.version!==3)return{ok:false,reason:'missing-floor16'};
+  const set=cs=>new Set(cs.map(c=>k(c.x,c.y))),lift=new Set();const deck=new Set();for(const r of state.rafts||[])for(let v=r.min;v<=r.max;v++)for(const [dx,dy] of r.footprintCells57){if(r.f16Lift==='lift')lift.add(k(r.x+dx,v+dy));else if(r.f16Lift==='entry'&&dx>0&&dx<6&&dy<4)deck.add(k(r.x+dx,v+dy))}
+  const S={door:set(q.doors.flatMap(d=>d.cells)),air:set([...q.airlock.outer,...q.airlock.inner]),gate:set(q.gateCells),amun:set(q.amun?[q.amun]:[]),light:set(q.light.cells),slam:set(q.slam.cells)};
   const flood=o=>{const s=state.fixedStart,seen=new Set([k(s.x,s.y)]),qq=[s];for(let i=0;i<qq.length;i++){const a=qq[i];for(const [dx,dy] of DIRS4){const x=a.x+dx,y=a.y+dy,kk=k(x,y);if(x<1||y<1||x>=COLS-1||y>=ROWS-1||seen.has(kk))continue;let t=state.map[y][x];
-    if(lift.has(kk))t=o.lift?TT.RAFT:TT.VOID;if(S.door.has(kk))t=o.lift?TT.STONE_PATH:TT.LOCKED_GATE;if(S.outer.has(kk)||S.inner.has(kk))t=o.airlock?TT.STONE_PATH:TT.LOCKED_GATE;if(S.gate.has(kk))t=o.gate?TT.STONE_PATH:TT.LOCKED_GATE;
-    if(S.amun.has(kk))t=o.amun?TT.STONE_PATH:TT.LOCKED_GATE;if(S.bridge.has(kk))t=o.bridge?TT.DRAWBRIDGE_DOWN:TT.VOID;if(S.light.has(kk))t=o.light?TT.MOON_STONE:TT.VOID;if(S.slam.has(kk))t=o.slam?TT.STONE_PATH:TT.WALL;
+    if(t===TT.DOOR)t=TT.OPEN_DOOR;if(deck.has(kk))t=TT.RAFT;if(lift.has(kk))t=o.lift?TT.RAFT:TT.VOID;if(S.door.has(kk))t=o.lift?TT.STONE_PATH:TT.LOCKED_GATE;if(S.air.has(kk))t=o.airlock?TT.STONE_PATH:TT.LOCKED_GATE;if(S.gate.has(kk))t=o.gate?TT.STONE_PATH:TT.LOCKED_GATE;
+    if(S.amun.has(kk))t=o.amun?TT.STONE_PATH:TT.LOCKED_GATE;if(S.light.has(kk))t=o.light?TT.MOON_STONE:TT.VOID;if(S.slam.has(kk))t=o.slam?TT.STONE_PATH:TT.WALL;
     if(tileBlocks(t)||[TT.WATER,TT.LAVA,TT.VOID,TT.MERCURY].includes(t))continue;seen.add(kk);qq.push({x,y})}}return seen};
-  const ex=k(state.stairs.x,state.stairs.y),bell=state.switches.find(s=>s.kind==='f16-bell'),bk=k(bell.x,bell.y),on={lift:true,airlock:true,gate:true,amun:true,bridge:true,light:true,slam:true};
-  const all=flood(on),liftOnly=flood({...on,airlock:false,amun:false}),gateOnly=flood({...on,lift:false,amun:false}),lightOnly=flood({...on,slam:false}),slamOnly=flood({...on,light:false}),shut=flood({...on,gate:false}),noAmun=flood({...on,amun:false,lift:false,airlock:false});
-  const r={floor:16,progression:all.has(ex),liftRoute:liftOnly.has(bk),ongseongRoute:gateOnly.has(bk),lightRoute:lightOnly.has(bk),wallRoute:slamOnly.has(bk),gateSeals:!shut.has(ex)&&shut.has(bk),amunAlone:!noAmun.has(bk)};
+  const ex=k(state.stairs.x,state.stairs.y),bell=state.switches.find(s=>s.kind==='f16-bell'),bk=k(bell.x,bell.y),on={lift:true,airlock:true,gate:true,amun:false,light:true,slam:true};
+  const r={floor:16,progression:flood(on).has(ex),liftRoute:flood({...on,airlock:false}).has(bk),ongseongRoute:flood({...on,lift:false}).has(bk),lightRoute:flood({...on,slam:false}).has(bk),wallRoute:flood({...on,light:false}).has(bk),
+    gateSeals:!flood({...on,gate:false}).has(ex),liftOrGate:!flood({...on,lift:false,airlock:false}).has(bk)};
   r.ok=Object.values(r).every(v=>v!==false);return r;
 }
+// 흑성채's gate stands in the inner palace's west apse, between its two statues
+function cliffCitadelSite(){return cliffKeepActive()?{x:6,y:17,room:null}:null}
 function spawnCliffKeep(spawnNear){const q=state.floor16;if(!q)return;for(const e of q.encounters){const mon=spawnNear(e.name,e.x,e.y,e.r);if(mon)mon.spawnProvenance57=mon.spawnProvenance57||'f16-authored'}}
 
-globalThis.__MANRU_CLIFFKEEP16__=Object.freeze({build:buildCliffKeep,tick:tickCliffKeep,switch:cliffKeepSwitch,bump:cliffKeepBump,validate:validateCliffKeep,spawn:spawnCliffKeep,active:cliffKeepActive,plan:CLIFFKEEP16});
+globalThis.__MANRU_CLIFFKEEP16__=Object.freeze({build:buildCliffKeep,tick:tickCliffKeep,switch:cliffKeepSwitch,bump:cliffKeepBump,validate:validateCliffKeep,spawn:spawnCliffKeep,active:cliffKeepActive,citadelSite:cliffCitadelSite,plan:CLIFFKEEP16});

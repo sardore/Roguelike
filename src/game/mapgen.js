@@ -2863,13 +2863,15 @@ const V980={
     const out=[];
     for(const r of state?.rafts||[]){
       if(!Number.isInteger(r.min)||!Number.isInteger(r.max)||r.min>=r.max||r.y<r.min||r.y>r.max)continue;
-      let clear=true;for(let y=r.min;y<=r.max;y++)if(!in980(r.x,y)||![TT.WATER,TT.RAFT].includes(state.map[y][r.x])){clear=false;break}
+      // the track is open water, or whatever the raft leaves under it (a lift's shaft), or the raft itself with any cargo it carries
+      const deck=(r.footprintCells57||[[0,0]]).map(([dx,dy])=>({x:r.x+dx,y:r.y+dy})),onDeck=(x,y)=>deck.some(c=>c.x===x&&c.y===y);
+      let clear=true;for(let y=r.min;y<=r.max;y++)if(!in980(r.x,y)||![TT.WATER,TT.RAFT,r.under??TT.WATER].includes(state.map[y][r.x])&&!onDeck(r.x,y)){clear=false;break}
       if(!clear)continue;
       const docks=new Map();for(let y=r.min;y<=r.max;y++)for(const[dx,dy]of DIRS8){
         const x=r.x+dx,yy=y+dy;if(x===r.x&&yy>=r.min&&yy<=r.max)continue;
         if(ReachabilityService.playerStepAllowed({x:r.x,y},x,yy,{...opt,tileAt:(x,y)=>tileReveal981(x,y,opt),excludeRafts:true}))docks.set(key980(x,yy),{x,y:yy});
       }
-      const stops=[...docks.values()];if(stops.length)out.push({raft:r,A:[{x:r.x,y:r.y},...stops],B:stops});
+      const stops=[...docks.values()],boarding=deck.filter(c=>state.map[c.y]?.[c.x]===TT.RAFT);if(stops.length)out.push({raft:r,A:[{x:r.x,y:r.y},...boarding,...stops],B:stops});
     }
     return out;
   }
@@ -2953,7 +2955,7 @@ const REGIONS=[
   [1,5,'청풍루','붉은 등불과 비단, 끝없이 이어지는 연회장과 객실.','#4d2924','#231814','#c77e53'],
   [6,10,'수묵원','객주 안인데 비가 내리는 수묵 정원. 물과 대나무 사이의 종이 다리를 건넌다.','#35423a','#17231d','#8aa58d'],
   [11,15,'유혹의 내실','자줏빛 비단과 거울이 방의 경계를 뒤틀어 놓는다.','#49334e','#211522','#bd7eac'],
-  [16,20,'지하 장고','16층 속 빈 성채에서 비계와 승강기로 공동을 건너 경계대가 버린 회랑과 내궁에 오르면 성채가 이어지고, 20층 형틀 심부로 내려간다.','#4b3a30','#211914','#a77755'],
+  [16,20,'지하 장고','16층 단성은 대승강장에서 내려 옹성과 승강기, 빛판 다리와 큰 벽을 지나 다섯 단을 오르는 닫힌 성채이고, 20층 형틀 심부로 내려간다.','#4b3a30','#211914','#a77755'],
   [21,25,'만루의 심장','황금 기와와 원혼, 수은 연못과 거대한 공동.','#5a4930','#211a12','#d1b25f']
 ];
 function choice(arr){ return arr[Math.floor(globalThis.__MANRU_RANDOM57__()*arr.length)]; }
@@ -3157,7 +3159,7 @@ function movePlayer(dx,dy,{automatic=false}={}){
 }
   const SIZE60={
     2:[87,57],4:[85,55],5:[73,51],6:[89,59],8:[87,57],10:[75,53],11:[93,63],13:[89,59],15:[75,53],
-    16:[95,67],18:[93,61],20:[111,85],21:[99,67],22:[95,65],23:[139,99],24:[95,63],25:[89,59]
+    16:[59,72],18:[93,61],20:[111,85],21:[99,67],22:[95,65],23:[139,99],24:[95,63],25:[89,59]
   };
   function qaClearHostiles60(){const n=(state.monsters||[]).filter(m=>m.hp>0).length;state.monsters=[];return n}
   function qaF24VisualTargets60(){

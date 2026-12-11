@@ -2253,6 +2253,7 @@ function citadelCoreTower(){const data=state.branchTerrain105?.citadel105,id=dat
 function citadelCombatDepth(x,y,level=state.branchContext105?.level||1){const data=state.branchTerrain105?.citadel105,t=(data?.towers||CITADEL_TOWERS).find(t=>citadelInside(t,x,y))||CITADEL_TOWERS[20];const depth=t.id===citadelCoreTower().id?25+4-level:t.concept105==='prison'?23:['tomb','ossuary'].includes(t.concept105)?24:['fortress','command','treasury'].includes(t.concept105)?25:20+Math.min(4,Math.floor(t.id/5));return depth+CITADEL_COMBAT_OFFSET105;}
 function citadelAccess(x,y){return state?.branchContext105?.id!=='citadel'||state.branchContext105.level===4||!citadelInside(citadelCoreTower(),x,y)||!!state.branchWorld105?.citadel105?.enteredCentral;}
 function citadelEntranceRoom(required=true){
+ const site=globalThis.__MANRU_CLIFFKEEP16__?.citadelSite?.();if(site)return site;
  const reach=ReachabilityService.playerSearch(state.player,{unlock:true,openBoss:true}).cells,candidates=[];
  // Produce the entrance chamber in a vacant 5x5 site, including its enclosing walls.
  for(const room of state.rooms||[]){if(room.w<7||room.h<7||room.branchEntrance105)continue;

@@ -290,7 +290,7 @@ function imp78(x,y){if(!state)return true;if(x<=1||y<=1||x>=COLS-2||y>=ROWS-2)re
     }
     
     function build(){
-      if(!state||building)return;building=true;
+      if(!state||building||cliffOn())return;building=true;
       try{
         state.decor=(state.decor||[]).filter(d=>!d.connected81);seq=0;
         let cells=0,groups=0;const rooms=[...(state.rooms||[])].filter(r=>r.w>=6&&r.h>=6).sort((a,b)=>(b.w*b.h)-(a.w*a.h));
