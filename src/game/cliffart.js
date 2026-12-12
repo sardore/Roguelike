@@ -182,7 +182,7 @@ function drawCliffTile(base,t,px,py,x,y,time,props){
   const z=cliffZone(x,y),now=FX.frameNow||performance.now(),tile=state.map[y][x];
   // the meadow, its hedges, the lava moat and the drawbridge keep the game's own terrain art
   if('pHmq'.includes(z))return false;
-  if(z==='E'){const r=(state.rafts||[]).find(r=>r.f16Lift==='entry');if(r&&x>=r.x&&x<r.x+7&&y>=r.y&&y<r.y+5)X.drawImage(cliffEntrySprite(x-r.x,y-r.y,Math.floor(now/300)%2),px,py);else drawCliffShaft(px,py,x,y,26,7);return true}
+  if(z==='E'){const r=(state.rafts||[]).find(r=>r.f16Lift==='entry');if(r&&x>=r.x&&x<r.x+7&&y>=r.y&&y<r.y+5)X.drawImage(cliffEntrySprite(x-r.x,y-r.y,Math.floor(now/300)%2),px,py);else drawCliffShaft(px,py,x,y,state.floor16.plan.entry.x,7);return true}
   if(z==='%'){X.drawImage(cliffWallTop(x,y,'W'),px,py);X.drawImage(cliffSlitSprite(cliffSlitDir(x,y),(state.floor16.volleys||[]).some(v=>v.aim&&v.from?.x===x&&v.from?.y===y)?1:0),px,py);return true}
   if(z==='x'&&tile===TT.VOID){drawCliffWell(px,py,x,y);return true}
   if(z==='#'||z==='W'||tile===TT.WALL&&!'RG'.includes(z)){X.drawImage(cliffWallTop(x,y,z==='#'?'#':'W'),px,py);return true}
