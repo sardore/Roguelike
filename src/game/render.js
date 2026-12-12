@@ -2280,7 +2280,7 @@ function drawSubstrate(px,py,x,y,colors,visible){
     const terrainProps63=[];
     for(let y=b.y0;y<=b.y1;y++)for(let x=b.x0;x<=b.x1;x++){
       const kk=k(x,y);if(!state.seen.has(kk)&&!(mine&&mineScenerySeen(x,y)))continue;const vis=state.visible.has(kk)||(mine&&mineSceneryVisible(x,y)),terrainTime=vis?now:0,px=x*TILE,py=y*TILE,t=mine&&mineHidden(x,y)?TT.VOID:state.map[y][x];
-      if(t===TT.WALL&&ordinaryWallMass&&!cityOn()&&!cliffOn()&&enclosedWall(x,y))continue;
+      if(t===TT.WALL&&ordinaryWallMass&&!cityOn()&&enclosedWall(x,y)&&(!cliffOn()||cliffRockMass(x,y)))continue;
       X.save();
       const edged=t===TT.WALL&&(state.branchContext105||state.artifactDungeon46)&&!wallKeepsOwnArt(x,y);
       if(drawBranchCell(t,px,py,x,y,terrainProps63)){if(edged)carryWallEdges(px,py,x,y);X.restore();continue}

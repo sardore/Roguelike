@@ -23,6 +23,8 @@ function cliffPixels(key,x,y,shade){return cliffSprite(key,32,32,(u,v)=>shade(x*
 function cliffVoronoi(wx,wy,S,seed){const cx=Math.floor(wx/S),cy=Math.floor(wy/S);let b1=1e9,b2=1e9,id=0,ox=0,oy=0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const px=(cx+i)*S+S*.2+hash2(cx+i,cy+j,seed)*S*.6,py=(cy+j)*S+S*.2+hash2(cx+i,cy+j,seed+1)*S*.6,d=Math.hypot(wx-px,wy-py);if(d<b1){b2=b1;b1=d;id=hash2(cx+i,cy+j,seed+2);ox=wx-px;oy=wy-py}else if(d<b2)b2=d}
   return{gap:b2-b1,id,ox,oy}}
+// rock and plain wall that sit wholly inside the mass are left to the background like every other floor's walls; the retaining faces (R), slits and the great wall are always drawn
+function cliffRockMass(x,y){const z=cliffZone(x,y);return z==='#'||z==='W'}
 function cliffSolid(z){return z==='#'||z==='W'||z==='R'||z==='%'}
 function cliffHollow(z){return z==='v'||z==='L'||z==='l'||z==='E'}
 // darkness falling off into a pit: colour c at depth t (0 lit .. 1 black), dithered so there is no band
