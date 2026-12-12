@@ -438,8 +438,15 @@ restore(){
 function installFloor24GrandEntrance(){
     const q=state.floor24;if(state.floor!==24||!q?.entranceGateCells?.length||!q.entranceKey)return false;const id='brass',doors=q.entranceGateCells.map(c=>({x:c.x,y:c.y,keyId:id,group:0,open:false,grandEntrance:true})),key={...q.entranceKey,keyId:id,active:true};state.keyPlan96={doors,keys:[key],ring:{brass:0},groups:[{keyId:id,doors}],kind:'f24-grand-entrance',finalTarget:{...state.stairs},finalTargetLabel:'stairs'};for(const d of doors)setTerrainTile58(state.map,d.x,d.y,TT.LOCKED_GATE);setTerrainTile58(state.map,key.x,key.y,TT.KEY_TILE);return validLockPlan()
   }
+  // 16층 단성: the floor's own three keys (iron, jade, brass) and the doors they open, as the floor builder laid them out
+  function installFloor16Keep(){
+    const q=state.floor16;if(state.floor!==16||!q?.locks?.length)return false;const plan=state.keyPlan96={doors:[],keys:[],ring:{},groups:[],kind:'f16-keep',finalTarget:{...state.stairs},finalTargetLabel:'stairs'};
+    for(const L of q.locks){const doors=L.doors.map(d=>({x:d.x,y:d.y,keyId:L.keyId,open:false}));plan.doors.push(...doors);plan.groups.push({keyId:L.keyId,doors});plan.keys.push({x:L.key.x,y:L.key.y,keyId:L.keyId,active:true,floorTile49:L.key.floorTile??TT.FLOOR});plan.ring[L.keyId]=0;
+      for(const d of doors)setTerrainTile58(state.map,d.x,d.y,TT.LOCKED_GATE);setTerrainTile58(state.map,L.key.x,L.key.y,TT.KEY_TILE)}
+    return true;
+  }
   function installLockPlan(){
-    if(!state)return false;clearLegacyTrial();state.keyPlan96=null;if(state.floor===24)return installFloor24GrandEntrance();const n=LOCK_SPECIAL.get(state.floor)||LOCK_NORMAL.get(state.floor)||0;if(!n)return false;const base=cloneTerrainMap58(state.map);
+    if(!state)return false;clearLegacyTrial();state.keyPlan96=null;if(state.floor===24)return installFloor24GrandEntrance();if(state.floor===16&&state.floor16?.locks)return installFloor16Keep();const n=LOCK_SPECIAL.get(state.floor)||LOCK_NORMAL.get(state.floor)||0;if(!n)return false;const base=cloneTerrainMap58(state.map);
     if(state.floor===2)return installF2Locks()&&validLockPlan();
     let ok=installGenericLocks(n);if(ok&&validLockPlan())return true;
     state.map=cloneTerrainMap58(base);state.keyPlan96=null;ok=exitVestibule(Math.min(n,2),base);if(ok&&validLockPlan())return true;

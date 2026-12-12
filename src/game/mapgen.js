@@ -159,6 +159,8 @@ plannedPath({key980,in980,planned980},){
   
 },
 mechanicalReach({expectedBlink981,key980,reachPass981,raftDockPairs981,tileReveal981,blinkBlock981,in980},opt={}){
+    // 16층 단성 runs on timed and switched machinery the generic walk cannot see; the floor answers with its own reach
+    const keep16=globalThis.__MANRU_CLIFFKEEP16__;if(keep16?.active?.()){const u=opt.unlock!==false,cells=keep16.reach({iron:u,jade:u,brass:u,lift:true,airlock:true,gate:true,light:true,slam:true,crumble:true},opt.start||state.fixedStart||state.player);return{cells,exit:cells.has(key980(state.stairs.x,state.stairs.y)),count:cells.size,range:0}}
     const start=opt.start||{x:state.player.x,y:state.player.y},range=opt.blinkRange??expectedBlink981(),unlock=opt.unlock!==false,withRafts=opt.rafts!==false,withPortals=opt.portals!==false;
     const seen=new Set(),q=[];if(reachPass981(start.x,start.y,{unlock,openBoss:opt.openBoss})){seen.add(key980(start.x,start.y));q.push(start)}
     const raftPairs=withRafts?raftDockPairs981({unlock,openBoss:opt.openBoss}):[];
@@ -2595,7 +2597,7 @@ function selectCoreDestination54(owner=null,target=state.player){
     if(BOSS_FLOORS.has(f)){if(!boss)return;buildBossArena(f,state.map,boss)}else builders[f](state.map);
     if([4,6,8,13,22].includes(f))repairRequired60();
     if(!BOSS_FLOORS.has(f)&&![16,23,24].includes(f))enrichSpecial94(f);
-    relocate60(savedMonsters,savedItems);if(authored)spawnAuthoredEncounters60();else{state._spawnV60=true;try{spawnLayoutExtras()}finally{state._spawnV60=false}}state._lastPlayerPos60={x:state.player.x,y:state.player.y};state.specialRevision60=4;state.seen=new Set();state.visible=new Set();VisibilityService.compute();vfBuildDecor();;
+    relocate60(savedMonsters,f===16?[]:savedItems);if(authored)spawnAuthoredEncounters60(f===16?savedItems:[]);else{state._spawnV60=true;try{spawnLayoutExtras()}finally{state._spawnV60=false}}state._lastPlayerPos60={x:state.player.x,y:state.player.y};state.specialRevision60=4;state.seen=new Set();state.visible=new Set();VisibilityService.compute();vfBuildDecor();;
   }
   function addCrosslinks71(){
     const rooms=state.rooms||[];if(rooms.length<4)return 0;

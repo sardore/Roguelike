@@ -1,7 +1,7 @@
 // 16층 · 단성 전용 그림. cliffkeep.js의 계획(구역·높이)만 읽어서 그린다.
-// 이 층에만 있는 것(단마다 다른 바닥, 석축, 벽 정면, 우물, 빛판, 큰 벽, 승강 갱도, 대승강장, 계단, 난간)만 여기서 그린다.
+// 이 층에만 있는 것(단마다 다른 바닥, 종각 대청의 고리 문양, 석축, 벽 정면, 총안, 우물과 무너진 마루, 빛판, 큰 벽, 승강 갱도, 대승강장, 계단, 난간, 겨눔 표시)만 여기서 그린다.
 // 모두 한 방식이다: 칸마다 1px 단위로 한 번 칠해 캐시해 두고 그 그림만 붙인다. 그림자와 어둠도 4×4 디더로 그림에 구워 넣는다.
-// 가구·문·성문·출구 계단은 게임 공용 그림을 그대로 쓰고, 옹성 도르래와 종각 신호종은 render.js의 연출 스위치 그림이 그린다.
+// 가구·문·성문·열쇠·함정·수문 석인·출구 계단은 게임 공용 그림을 그대로 쓰고, 옹성·기관실 도르래와 종각 신호종은 render.js의 연출 스위치 그림이 그린다.
 const CLIFF_CACHE=new Map();
 function cliffOn(){return state?.floor===16&&state.floor16?.version===3&&!!state.floor16.plan&&!state.branchContext105&&!state.artifactDungeon46&&!state.duel}
 function cliffZone(x,y){return state.floor16.plan.zone[y]?.[x]??'#'}
@@ -23,7 +23,7 @@ function cliffPixels(key,x,y,shade){return cliffSprite(key,32,32,(u,v)=>shade(x*
 function cliffVoronoi(wx,wy,S,seed){const cx=Math.floor(wx/S),cy=Math.floor(wy/S);let b1=1e9,b2=1e9,id=0,ox=0,oy=0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const px=(cx+i)*S+S*.2+hash2(cx+i,cy+j,seed)*S*.6,py=(cy+j)*S+S*.2+hash2(cx+i,cy+j,seed+1)*S*.6,d=Math.hypot(wx-px,wy-py);if(d<b1){b2=b1;b1=d;id=hash2(cx+i,cy+j,seed+2);ox=wx-px;oy=wy-py}else if(d<b2)b2=d}
   return{gap:b2-b1,id,ox,oy}}
-function cliffSolid(z){return z==='#'||z==='W'||z==='R'}
+function cliffSolid(z){return z==='#'||z==='W'||z==='R'||z==='%'}
 function cliffHollow(z){return z==='v'||z==='L'||z==='l'||z==='E'}
 // darkness falling off into a pit: colour c at depth t (0 lit .. 1 black), dithered so there is no band
 function cliffFade(c,t,u,v){return t>=1||cliffDither(u,v)<t*t?'#080706':cliffMul(c,1-t*.75)}
@@ -37,7 +37,8 @@ const CLIFF_FLOOR=Object.freeze({
   d:{tones:['#7e786d','#878175','#908a7e','#999387','#a39d91'],joint:'#4a453d'},                 // 2단 다듬은 돌
   e:{tones:['#664729','#704f2d','#7b5732','#855f37','#90683d'],joint:'#2c1d0f'},                 // 2단 숙소 마루
   f:{tones:['#d0cabd','#d9d4c8','#e2ded4','#ebe8df','#f3f1ea'],joint:'#b5beb6'},                 // 3단 대리석
-  g:{tones:['#a9a08e','#b2a997','#bbb2a0','#c4bba9','#cdc5b4'],joint:'#776f5f'}                  // 4단 판석
+  g:{tones:['#a9a08e','#b2a997','#bbb2a0','#c4bba9','#cdc5b4'],joint:'#776f5f'},                 // 4단 판석
+  h:{tones:['#d0cabd','#d9d4c8','#e2ded4','#ebe8df','#f3f1ea'],joint:'#b5beb6'}                  // 종각 대청: 대리석 위에 석인을 묶는 고리 문양
 });
 function cliffFloorColour(z,wx,wy){const F=CLIFF_FLOOR[z];
   if(z==='a'){const tx=wx>>4,ty=wy>>4,lx=wx&15,ly=wy&15;if(lx===0||ly===0)return F.joint;if(lx===1||ly===1)return F.tones[0];if(lx===15||ly===15)return F.tones[4];const h=hash2(tx,ty,1601);
@@ -53,10 +54,14 @@ function cliffFloorColour(z,wx,wy){const F=CLIFF_FLOOR[z];
       const m=(lx-5)%12,n=wy%12,dm=Math.abs(m-6)+Math.abs(n-6);if(dm===5)return '#c9a756';if(dm<2)return '#d8b866';return dm<5?'#8a3028':'#7a2620'}
     const lx=wx&63,ly=wy&63,cx=lx<32?lx:64-lx,cy=ly<32?ly:64-ly;if(cx+cy<7)return cx+cy<3?'#4f8275':cx+cy<5?'#5d8f83':'#8fb8ac';if(lx===0||ly===0)return F.joint;
     return cliffRamp(F.tones,.25+cliffNoise(wx/40,wy/40,1651)*.6,wx,wy)}
+  if(z==='h'){const cx=29*32+16,cy=17*32+16,dx=wx-cx,dy=wy-cy,r=Math.hypot(dx,dy),runner=Math.abs(Math.floor(wx/32)-29)<=1;
+    if(!runner){if(Math.abs(r-150)<1.5||Math.abs(r-92)<1.2)return r>120?(Math.abs(r-150)<.6?'#f0d890':'#c9a14a'):'#a8843e';
+      if(r>92&&r<150){const a=(Math.atan2(dy,dx)/(Math.PI/4)+8)%1;if(Math.min(a,1-a)*r<1.4)return '#4f8275';if(Math.min(a,1-a)*r<2.6)return '#8fb8ac'}}
+    return cliffFloorColour('f',wx,wy)}
   if(z==='g'){const S=32,lx=wx%S,ly=wy%S,h=hash2(Math.floor(wx/S),Math.floor(wy/S),1661);if(lx===0||ly===0)return F.joint;if(lx===1||ly===1)return F.tones[4];if(lx===31||ly===31)return F.tones[0];return cliffRamp(F.tones,.15+h*.5+cliffNoise(wx/7,wy/7,1662)*.3,wx,wy)}
   return '#333333'}
 // shadows are baked into the floor: 1 under a retaining wall, 2/4 wall to the west/east, 8 under a wall front
-function cliffShadowMask(x,y){const n=cliffZone(x,y-1);return (n==='R'?1:0)|(cliffSolid(cliffZone(x-1,y))?2:0)|(cliffSolid(cliffZone(x+1,y))?4:0)|((n==='#'||n==='W')?8:0)}
+function cliffShadowMask(x,y){const n=cliffZone(x,y-1);return (n==='R'?1:0)|(cliffSolid(cliffZone(x-1,y))?2:0)|(cliffSolid(cliffZone(x+1,y))?4:0)|((n==='#'||n==='W'||n==='%')?8:0)}
 function cliffFloor(z,x,y,mask=0){return cliffPixels(`floor|${z}|${x}|${y}|${mask}`,x,y,(wx,wy,u,v)=>{const c=cliffFloorColour(z,wx,wy),d=cliffDither(u,v);let f=1;
   if(mask&1&&v<14)f*=.5+.5*Math.min(1,v/14+d*.25);
   if(mask&8&&v>=22&&v<29)f*=.55+.45*Math.min(1,(v-22)/7+d*.3);
@@ -74,7 +79,7 @@ function cliffRetaining(x,y){let top=y;while(cliffZone(x,top-1)==='R')top--;let 
 // ---------------- walls: dark tops, and a dressed front drawn over the top of the floor cell below ----------------
 function cliffWallTop(x,y,z){return cliffPixels(`wall|${z}|${x}|${y}`,x,y,(wx,wy,u,v)=>{
   const open=(dx,dy)=>!cliffSolid(cliffZone(x+dx,y+dy))&&cliffZone(x+dx,y+dy)!=='E';
-  if(z==='W'&&(open(-1,0)||open(1,0)||open(0,-1)||open(0,1))){const eL=open(-1,0)?u:99,eR=open(1,0)?31-u:99,eT=open(0,-1)?v:99,e=Math.min(eL,eR,eT);
+  if(z==='W'){const eL=open(-1,0)?u:99,eR=open(1,0)?31-u:99,eT=open(0,-1)?v:99,e=Math.min(eL,eR,eT);
     if(e===0)return '#5a5043';if(e===1)return '#a59a86';if(e<4)return '#8a7f6c';if(e===4)return '#3a2e24';
     const g=cliffNoise(wx/3,wy/12,1712);return g>.62?'#33271e':g<.3?'#261c15':'#2c2119'}
   const vv=cliffVoronoi(wx,wy,22,1711);if(vv.gap<1.2)return '#0b0908';if(vv.gap<2.4&&vv.ox+vv.oy<0)return '#2a2420';return cliffRamp(['#14100d','#18140f','#1c1713','#201b16'],vv.id*.7+cliffNoise(wx/6,wy/6,1713)*.3,wx,wy)})}
@@ -97,7 +102,8 @@ function cliffPitSprite(key,face,left,right,T,x){return cliffSprite(key,32,32,(u
   if(face){if(v===0)return cliffMul(T[4],.8);if(v<3)return v===1?T[4]:T[3];if(v===3)return '#1c1915';
     const row=Math.floor((v-4)/7),by=(v-4)%7,bx=(wx+(row%2)*9)%18;const c=by===0||bx===0?'#24201b':by===1?T[3]:T[Math.floor(hash2(Math.floor((wx+(row%2)*9)/18),row,1731)*3)];const t=(v-4)/22;if(t<1)return cliffFade(c,t,u,v)}
   if(left&&u<3)return u===0?'#3a342d':'#26211c';if(right&&u>28)return '#030303';return hash2(wx,v,1732)>.992?'#1d1a16':'#080706'})}
-function drawCliffWell(px,py,x,y){const h=cliffH(x,y-1)??cliffH(x,y-2)??3,face=cliffHollow(cliffZone(x,y-1))?0:1,l=cliffHollow(cliffZone(x-1,y))?0:1,r=cliffHollow(cliffZone(x+1,y))?0:1;
+function cliffPitAt(x,y){return cliffHollow(cliffZone(x,y))||cliffZone(x,y)==='x'&&state.map[y]?.[x]===TT.VOID}
+function drawCliffWell(px,py,x,y){const h=cliffH(x,y-1)??cliffH(x,y-2)??3,face=cliffPitAt(x,y-1)?0:1,l=cliffPitAt(x-1,y)?0:1,r=cliffPitAt(x+1,y)?0:1;
   X.drawImage(cliffPitSprite(`well|${face}|${l}|${r}|${h}|${x}`,face,l,r,CLIFF_FACE[h]||CLIFF_FACE[3],x),px,py)}
 // a shaft: steel guide rails along its walls, hoist chains hanging in it
 function cliffShaftSprite(dx,w,face,x){return cliffSprite(`shaft|${dx}|${w}|${face}|${x}`,32,32,(u,v)=>{
@@ -141,14 +147,14 @@ function drawCliffLightPanel(px,py,x,y,lit,now){const q=state.floor16,c=q.light.
   if(lit){X.drawImage(cliffPanelSprite('lit',x),px,py);return}const next=c&&cliffLightLit(q,c,q.round+1)&&Math.floor(now/260)%2===0;
   drawCliffWell(px,py,x,y);X.drawImage(cliffPanelSprite(next?'next':'dark',x),px,py)}
 // the great wall: an iron-banded timber leaf that rises out of a slot; its pip lights for each round left before it opens
-function cliffSlamSprite(closed,pip,x){return cliffSprite(`slam|${closed}|${pip}|${x}`,32,32,(u,v)=>{const wx=x*32+u;
-  if(!closed){if(v<12||v>19)return null;if(v===12)return '#a89878';if(v===13)return '#5a4c38';if(v===19)return '#3a3228';return '#120e0a'}
+function cliffSlamSprite(closed,pip,x,warn=0){return cliffSprite(`slam|${closed}|${pip}|${x}|${warn}`,32,32,(u,v)=>{const wx=x*32+u;
+  if(!closed){if(v<12||v>19)return null;if(v===12)return warn?'#e8a050':'#a89878';if(v===13)return warn?'#9a4a24':'#5a4c38';if(v===19)return '#3a3228';if(warn&&v>=14&&v<=15&&(wx>>2)%2===0)return '#c8582a';return '#120e0a'}
   if(v===0||v===31)return '#140e09';if(v===1)return '#8a6440';
   if(v>=4&&v<=8||v>=23&&v<=27){const top=v===4||v===23,bot=v===8||v===27;if((wx%8===4)&&(v===6||v===25))return '#d8c08a';if((wx%8===5)&&(v===6||v===25))return '#6a5a3a';return top?'#6a6a70':bot?'#1e1e22':'#3a3a40'}
   const cu=u-15.5,cv=v-15.5,r=Math.hypot(cu,cv);if(r<5.5){if(r>4)return cu+cv<0?'#d8b45a':'#7a5e28';return pip?(r<2?'#fff4c0':'#ffc860'):(r<2?'#4a3420':'#2e2014')}
   const pl=wx%8;if(pl===0)return '#24170e';if(pl===1)return '#8a6440';return cliffRamp(['#4e321c','#583a21','#634227','#6e4a2c'],.2+hash2(wx>>3,0,1781)*.4+cliffNoise(wx/1.4,v/12,1782)*.4,wx,v)})}
 function drawCliffSlam(px,py,x,y,closed){const s=state.floor16.slam,i=s.cells.findIndex(c=>c.x===x&&c.y===y),left=s.period-(state.floor16.round%s.period);
-  if(!closed)X.drawImage(cliffFloor('f',x,y),px,py);X.drawImage(cliffSlamSprite(closed?1:0,closed&&i<left?1:0,x),px,py)}
+  if(!closed)X.drawImage(cliffFloor('f',x,y),px,py);X.drawImage(cliffSlamSprite(closed?1:0,closed&&i<left?1:0,x,!closed&&s.warn&&Math.floor((FX.frameNow||performance.now())/180)%2===0?1:0),px,py)}
 const CLIFF_STEP=Object.freeze({4:['#ddd5c5','#c8bfad','#b8af9d','#8a8170','#6a6252'],3:['#ffffff','#f0ece4','#e2ddd2','#a9a294','#878073'],2:['#bcb5a8','#aaa396','#9c9588','#6e685d','#58534a'],1:['#8d867c','#7a736a','#6c665d','#4a443d','#38332d'],0:['#6a635a','#55504a','#4a453f','#2f2b26','#221f1b']});
 function cliffStairSprite(h,L,R,x){const C=CLIFF_STEP[h]||CLIFF_STEP[2];return cliffSprite(`stair|${h}|${L}|${R}|${x}`,32,32,(u,v)=>{
   if(L&&u<4)return u===0?'#1e1a16':u===3?'#2a2520':C[3];if(R&&u>27)return u===31?'#1e1a16':u===28?'#2a2520':C[4];
@@ -158,12 +164,30 @@ function cliffRailSprite(mask,marble){const R=marble?['#ffffff','#f1ece1','#d8d2
   const run=(a,b,along)=>{const post=along%16>=6&&along%16<=9;if(post&&a>=-2&&a<=5)return a===-2?R[4]:a===-1?R[1]:along%16===6?R[0]:along%16===9?R[3]:R[2];if(a>=0&&a<=3)return a===0?R[0]:a===3?R[4]:a===1?R[1]:R[2];return null};
   let c=null;if(mask&1)c=run(v-23,0,u);if(!c&&mask&2)c=run(v-1,0,u);if(!c&&mask&4)c=run(u-25,0,v);if(!c&&mask&8)c=run(u-3,0,v);return c})}
 
+// ---------------- arrow slits, the aim they put on a cell, the wardens' eyes ----------------
+// an arrow loop seen from above: an embrasure splayed wide on the room side, narrowing through the wall to a slot; the slot glows while it holds an aim
+function cliffSlitSprite(dir,hot){return cliffSprite(`slit|${dir}|${hot}`,32,32,(u,v)=>{const [a,b]=dir==='N'?[v,u]:dir==='S'?[31-v,u]:dir==='W'?[u,v]:[31-u,v],c=Math.abs(b-15.5),half=a<14?7-a*.42:1.4;
+  if(a>24)return null;if(c<half){if(a>=14)return hot?(c<.7?'#ffe0a0':'#d8602e'):'#050404';return cliffDither(u,v)<a/16?'#0b0908':'#1a1511'}
+  if(c<half+1.2)return a<14?(b<15.5?'#a59a86':'#3a2e24'):hot?'#7a3a20':'#5a5043';return null})}
+function cliffSlitDir(x,y){const room=z=>z==='o'||z==='t';return room(cliffZone(x,y-1))?'N':room(cliffZone(x,y+1))?'S':room(cliffZone(x-1,y))?'W':'E'}
+// the cell a slit has marked: red corner brackets and a cross, drawn under whoever stands there
+function cliffAimSprite(f){return cliffSprite(`aim|${f}`,32,32,(u,v)=>{const e=Math.min(u,v,31-u,31-v),cu=Math.abs(u-15.5),cv=Math.abs(v-15.5),corner=Math.min(u,31-u)<8&&Math.min(v,31-v)<8;
+  if(e<2&&corner)return e===0?'#5a1a10':f?'#ff6a4a':'#d8402a';const d=Math.abs(cu-cv);if(d<1.2&&cu<7&&cu>2)return f?'#ff8a5a':'#c8402a';return null})}
+// a warden about to step: a jade ring of light on the floor under it
+function cliffWardenSprite(){return cliffSprite('warden',32,32,(u,v)=>{const r=Math.hypot(u-15.5,(v-22)*1.8);if(r>13.5||r<10)return null;return r>12.5||r<11?'#2f5650':cliffDither(u,v)<.6?'#8fd8c0':'#4f8f7c'})}
+function drawCliffMarks(px,py,x,y,now){const q=state.floor16;
+  for(const v of q.volleys||[])if(v.aim&&v.aim.x===x&&v.aim.y===y)X.drawImage(cliffAimSprite(Math.floor(now/160)%2),px,py);
+  if(q.guards?.armed&&q.guards.stones.some(s=>s.x===x&&s.y===y))X.drawImage(cliffWardenSprite(),px,py)}
+
 // ---------------- the tile pass ----------------
-function cliffFloorZoneAt(x,y,z){if(z==='I')return 'o';if(z==='O')return 'c';if(z==='K')return 'g';if(z==='A')return 'd';
+const CLIFF_FLOOR_OF=Object.freeze({I:'o',O:'c',K:'g',A:'d',x:'d',t:'d',P:'d',n:'a',Q:'a',B:'a',Y:'c',J:'f'});
+function cliffFloorZoneAt(x,y,z){if(CLIFF_FLOOR_OF[z])return CLIFF_FLOOR_OF[z];
   if(z==='D'){for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const n=cliffZone(x+dx,y+dy);if(CLIFF_FLOOR[n])return n}return 'd'}return CLIFF_FLOOR[z]?z:'d'}
 function drawCliffTile(base,t,px,py,x,y,time,props){
   const z=cliffZone(x,y),now=FX.frameNow||performance.now(),tile=state.map[y][x];
   if(z==='E'){const r=(state.rafts||[]).find(r=>r.f16Lift==='entry');if(r&&x>=r.x&&x<r.x+7&&y>=r.y&&y<r.y+5)X.drawImage(cliffEntrySprite(x-r.x,y-r.y,Math.floor(now/300)%2),px,py);else drawCliffShaft(px,py,x,y,26,7);return true}
+  if(z==='%'){X.drawImage(cliffWallTop(x,y,'W'),px,py);X.drawImage(cliffSlitSprite(cliffSlitDir(x,y),(state.floor16.volleys||[]).some(v=>v.aim&&v.from?.x===x&&v.from?.y===y)?1:0),px,py);return true}
+  if(z==='x'&&tile===TT.VOID){drawCliffWell(px,py,x,y);return true}
   if(z==='#'||z==='W'||tile===TT.WALL&&!'RG'.includes(z)){X.drawImage(cliffWallTop(x,y,z==='#'?'#':'W'),px,py);return true}
   if(z==='R'){X.drawImage(cliffRetaining(x,y),px,py);return true}
   if(z==='v'){drawCliffWell(px,py,x,y);return true}
@@ -173,8 +197,9 @@ function drawCliffTile(base,t,px,py,x,y,time,props){
   if(z==='S')X.drawImage(cliffStairSprite(cliffH(x,y)??2,cliffZone(x-1,y)!=='S'?1:0,cliffZone(x+1,y)!=='S'?1:0,x),px,py);
   else X.drawImage(cliffFloor(cliffFloorZoneAt(x,y,z),x,y,cliffShadowMask(x,y)),px,py);
   // the front of the wall to the north stands over the top of this cell, under any furniture drawn later in the prop pass
-  if('#W'.includes(cliffZone(x,y-1)))drawCliffWallFront(x,y-1);
-  let rail=0;if(z!=='S'){if(cliffHollow(cliffZone(x,y+1)))rail|=1;if(cliffHollow(cliffZone(x,y-1)))rail|=2;if(cliffHollow(cliffZone(x+1,y)))rail|=4;if(cliffHollow(cliffZone(x-1,y)))rail|=8}
+  if('#W%'.includes(cliffZone(x,y-1)))drawCliffWallFront(x,y-1);
+  drawCliffMarks(px,py,x,y,now);
+  let rail=0;if(z!=='S'&&z!=='x'){if(cliffHollow(cliffZone(x,y+1)))rail|=1;if(cliffHollow(cliffZone(x,y-1)))rail|=2;if(cliffHollow(cliffZone(x+1,y)))rail|=4;if(cliffHollow(cliffZone(x-1,y)))rail|=8}
   if(rail&&!'lE'.includes(cliffZone(x,y+1))&&!'lE'.includes(cliffZone(x,y-1)))X.drawImage(cliffRailSprite(rail,(cliffH(x,y)??0)>=3?1:0),px,py);
   // gates, doors, the exit and every piece of furniture keep the game's own art; the two switches are drawn by the authored-switch art
   if(tile===TT.SWITCH)drawAuthoredTerrain(tile,px,py,x,y,time);
