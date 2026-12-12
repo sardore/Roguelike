@@ -1355,7 +1355,18 @@ function drawAuthoredTerrain(tile,px,py,x,y,now){
   if(tile===TT.LAVA)return drawLavaTerrain(X,px,py,x,y,now);
   if(tile===TT.VOID){X.fillStyle='#010102';X.fillRect(px,py,32,32);X.fillStyle='#2b1832';for(let q=0;q<4;q++){const xx=(q*9+x*3+Math.floor(now/500))%29,yy=(q*13+y*5)%29;X.fillRect(px+2+xx,py+2+yy,2,2)}X.fillStyle='rgba(143,84,162,.25)';X.fillRect(px+15,py+8,2,16);for(const[dx,dy]of DIRS4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=COLS||ny>=ROWS||state.map[ny][nx]===TT.VOID)continue;X.fillStyle='rgba(119,77,139,.28)';if(dx===1)X.fillRect(px+30,py,2,32);if(dx===-1)X.fillRect(px,py,2,32);if(dy===1)X.fillRect(px,py+30,32,2);if(dy===-1)X.fillRect(px,py,32,2)}return true}
   if(tile===TT.GOLD){X.fillStyle='#3b2c16';X.fillRect(px+2,py+2,28,28);X.strokeStyle='#bf9642';X.strokeRect(px+4.5,py+4.5,23,23);X.fillStyle='#dcb55b';X.fillRect(px+15,py+6,3,20);X.fillRect(px+7,py+15,18,3);if((Math.floor(now/350)+x+y)%5===0){X.fillStyle='#ffecaa';X.fillRect(px+9,py+8,2,2)}return true}
-  if(tile===TT.SWITCH&&state.switches?.find(v=>v.x===x&&v.y===y)?.kind==='bell'){
+  // 16층 옹성 도르래: two posts and a cross beam carry a rope drum; the crank stands up while the inner gate is open
+  if(tile===TT.SWITCH&&state.switches?.find(v=>v.x===x&&v.y===y)?.kind==='f16-airlock'){
+    const on=!!state.floor16?.airlock?.innerOpen;X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.ellipse(px+16,py+29,14,3,0,0,Math.PI*2);X.fill();
+    X.fillStyle='#2e1f14';X.fillRect(px+3,py+26,26,4);X.fillStyle='#6b4a30';X.fillRect(px+3,py+25,26,2);X.fillStyle='#9a7248';X.fillRect(px+3,py+25,26,1);
+    for(const ox of [4,25]){X.fillStyle='#3a2819';X.fillRect(px+ox,py+5,4,21);X.fillStyle='#6b4a30';X.fillRect(px+ox,py+5,3,21);X.fillStyle='#9a7248';X.fillRect(px+ox,py+5,1,21);X.fillStyle='#2b2b2e';X.fillRect(px+ox-1,py+12,6,3);X.fillStyle='#8a8a8e';X.fillRect(px+ox,py+12,1,1)}
+    X.fillStyle='#4a3524';X.fillRect(px+2,py+3,28,3);X.fillStyle='#9a7248';X.fillRect(px+2,py+3,28,1);
+    X.fillStyle='#3e2a1a';X.fillRect(px+8,py+9,16,10);X.fillStyle='#7a5636';X.fillRect(px+8,py+10,16,7);X.fillStyle='#a07a50';X.fillRect(px+8,py+10,16,1);
+    for(let i=0;i<5;i++){X.fillStyle=i%2?'#b89a68':'#d8c08a';X.fillRect(px+9,py+11+i,14,1);X.fillStyle='#6e5634';X.fillRect(px+9+((i*5)%13),py+11+i,1,1)}
+    X.fillStyle='#d8c08a';X.fillRect(px+15,py+19,2,7);X.fillStyle='#8a7048';X.fillRect(px+16,py+19,1,7);
+    X.fillStyle='#55514a';X.fillRect(px+28,py+13,3,2);X.fillStyle='#8a8a8e';X.fillRect(px+29,py+(on?4:14),2,on?10:10);X.fillStyle='#c9a14a';X.fillRect(px+28,py+(on?3:23),4,2);X.fillStyle='#f0d890';X.fillRect(px+28,py+(on?3:23),4,1);
+    X.restore();return true}
+  if(tile===TT.SWITCH&&['bell','f16-bell'].includes(state.switches?.find(v=>v.x===x&&v.y===y)?.kind)){
     const sw=state.switches.find(v=>v.x===x&&v.y===y),sway=sw.used?Math.sin((now||performance.now())/170)*1.4:0;
     X.fillStyle='rgba(0,0,0,.4)';X.fillRect(px+3,py+29,26,3);X.fillStyle='#4a3524';X.fillRect(px+4,py+7,3,23);X.fillRect(px+25,py+7,3,23);X.fillStyle='#6b4a30';X.fillRect(px+2,py+5,28,4);X.fillStyle='#9a7248';X.fillRect(px+2,py+5,28,1);
     X.save();X.translate(px+16,py+9);X.rotate(sway*.06);X.fillStyle=sw.used?'#7a6226':'#9a7a2c';X.beginPath();X.moveTo(-7,16);X.quadraticCurveTo(-8,4,0,1);X.quadraticCurveTo(8,4,7,16);X.closePath();X.fill();
@@ -2323,7 +2334,6 @@ function drawSubstrate(px,py,x,y,colors,visible){
     drawGlassTowerBodies(b,now);
     drawFloor21Bodies(b);
     drawCityBodies(b,now);
-    drawCliffBodies(b,now);
 
     const floorLoot=[];
     for(const it of state.items||[])if(inB58(it,b,1)&&VisibilityService.isVisible(it.x,it.y)&&!cityHidesItem(it.x,it.y))floorLoot.push({y:it.y+.62,o:it});

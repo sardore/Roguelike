@@ -122,7 +122,7 @@ const CLIFF_FURNITURE=Object.freeze([
   ['crate',20,60],['crate',21,60],['crate',21,59],['jar',21,55],
   ['lantern',5,59],['crate',9,61],['rack',6,61]
 ]);
-const CLIFF_FURNITURE_TILE=Object.freeze({pillar:'STONE_PILLAR',brazier:'LANTERN_POST',bed:'BED',crate:'CRATE',rack:'RACK',lantern:'LANTERN_POST',jar:'CRATE',statue:'STATUE',armor:'STATUE',lamp:'LANTERN_POST',bonsai:'FLOWERBED',table:'TABLE',screen:'SCREEN'});
+const CLIFF_FURNITURE_TILE=Object.freeze({pillar:'STONE_PILLAR',brazier:'BRAZIER',bed:'BED',crate:'CRATE',rack:'RACK',lantern:'LANTERN_POST',jar:'JAR',statue:'STATUE',armor:'STATUE',lamp:'GOLD_LAMP',bonsai:'FLOWERBED',table:'TABLE',screen:'SCREEN'});
 
 const CLIFF_TILE=Object.freeze({'#':'WALL',W:'WALL',R:'WALL',a:'FLOOR',b:'WOOD_FLOOR',e:'WOOD_FLOOR',c:'STONE_PATH',o:'STONE_PATH',d:'STONE_PATH',f:'MOON_STONE',g:'MOON_STONE',S:'STONE_PATH',v:'VOID',l:'VOID',L:'VOID',G:'WALL',E:'VOID',I:'LOCKED_GATE',O:'STONE_PATH',K:'LOCKED_GATE',A:'LOCKED_GATE',D:'DOOR'});
 const CLIFF_REGIONS=Object.freeze([['대문간','a',[4,56,6,6]],['경계대 숙소','b',[11,55,8,6]],['문루 마당','c',[11,44,10,7]],['옹성','o',[21,44,17,6]],['회랑','d',[5,28,21,15]],['마루 숙소','e',[11,35,8,6]],['내궁','f',[5,13,17,11]],['장대','g',[19,3,21,7]]]);
@@ -132,7 +132,7 @@ function buildCliffKeep(m){
   const W=COLS,H=ROWS,put=(x,y,t)=>{if(x<1||y<1||x>=W-1||y>=H-1)return;setTerrainTile58(m,x,y,t)};
   state.rooms=[];state.routeTags=[];state.switches=[];state.featureRooms=[];state.rafts=[];state.decor=[];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)setTerrainTile58(m,x,y,TT[CLIFF_TILE[plan.zone[y]?.[x]??'#']]);
-  const furn=[];for(const [kind,x,y] of CLIFF_FURNITURE)for(const xx of x===29?[x]:[x,W-1-x]){const tile=TT[CLIFF_FURNITURE_TILE[kind]];put(xx,y,tile);furn.push({kind,x:xx,y,tile})}
+  const furn=new Set();for(const [kind,x,y] of CLIFF_FURNITURE)for(const xx of x===29?[x]:[x,W-1-x]){put(xx,y,TT[CLIFF_FURNITURE_TILE[kind]]);furn.add(k(xx,y))}
   put(G.lever.x,G.lever.y,TT.SWITCH);put(G.bell.x,G.bell.y,TT.SWITCH);
 
   const L=plan.lift,raft={x:L.x,y:L.bottom,min:L.top,max:L.bottom,dir:-1,axis:'y',under:TT.VOID,speed:2,dwell:3,dwellLeft:3,f16Lift:'lift',footprintCells57:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],cargo:[]};
@@ -144,7 +144,7 @@ function buildCliffKeep(m){
   const doors=L.doors.map(d=>({lift:0,at:d.at,cells:d.cells}));for(const d of doors)for(const c of d.cells)put(c.x,c.y,TT.LOCKED_GATE);
   state.switches.push({id:'f16-airlock',kind:'f16-airlock',x:G.lever.x,y:G.lever.y,used:false},{id:'f16-bell',kind:'f16-bell',x:G.bell.x,y:G.bell.y,used:false});
 
-  const zoneAt=(x,y)=>plan.zone[y]?.[x],free=(x,y)=>!tileBlocks(m[y][x])&&m[y][x]!==TT.VOID&&m[y][x]!==TT.RAFT;
+  const zoneAt=(x,y)=>plan.zone[y]?.[x],free=(x,y)=>!tileBlocks(m[y][x])&&m[y][x]!==TT.VOID&&m[y][x]!==TT.RAFT&&!furn.has(k(x,y));
   const regionCells=name=>{const r=CLIFF_REGIONS.find(q=>q[0]===name),[x,y,w,h]=r[2],out=[];for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(zoneAt(xx,yy)===r[1]&&free(xx,yy))out.push({x:xx,y:yy});return out};
   for(const [name,,[x,y,w,h]] of CLIFF_REGIONS)for(const xx of x+w-1>=29?[x]:[x,W-x-w]){state.featureRooms.push({name,x:xx,y,w,h,kind60:'f16-keep'});state.rooms.push(roomRect(xx,y,w,h))}
   const names=floorEnemyDefinitions().filter(d=>!d.boss&&!d.miniBoss).map(d=>d.name),encounters=[];
@@ -155,7 +155,7 @@ function buildCliffKeep(m){
   for(const [region,kind] of loot){const c=pick(regionCells(region));if(!c)continue;const item=kind==='food'?naturalFoodPick():kind==='potion'?choice(ordinaryPotionPool(false,16)):choice(ordinaryGearPool(tierForFloor(16),16));if(item)PlacementService.placeItem({...clone(item),count:1},c,{requireReachable:false})}
 
   setEnds(G.start,G.exit);
-  state.floor16={version:3,plan,doors,round:0,furn,
+  state.floor16={version:3,plan,doors,round:0,
     light:{cells:plan.lightCells.map(c=>({...c,j:c.y-25}))},
     slam:{cells:plan.slam,open:false,period:7,openFor:2},
     airlock:{outer:plan.ongseong.outer,inner:plan.ongseong.inner,innerOpen:false},
