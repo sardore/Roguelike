@@ -13,9 +13,9 @@
 // 구역: # 바위 · W 벽 · % 총안 · R 석축 · a 전돌 · b/e 마루 · c 박석 · o 옹성 · d 회랑 · x 무너지는 마루 · t 총안 복도 · f 대리석
 //      h 종각 대청 · g 판석 · S 계단 · E 대승강장 갱도 · v 우물 · l 승강 갱도 · L 빛판 · G 큰 벽 · I 옹성 안문 · O 옹성 바깥문
 //      K 장대 문 · A 암문 · P 빗장문 · Q 철창 · Y 철제 열쇠 문 · J 청옥 열쇠 문 · B 황동 열쇠 문 · n 감실 · D 문
-const CLIFFKEEP16=Object.freeze({size:[82,120],start:{x:43,y:117},exit:{x:43,y:4},bell:{x:43,y:17},lever:{x:43,y:46},engine:{x:70,y:44},entry:{x:40,top:54,bottom:65},
+const CLIFFKEEP16=Object.freeze({size:[76,120],start:{x:43,y:117},exit:{x:43,y:4},bell:{x:43,y:17},lever:{x:43,y:46},engine:{x:63,y:44},entry:{x:40,top:54,bottom:65},
   landing:{x:41,y:70,w:5,h:4},moat:{y0:74,y1:83},bridge:{x:42,w:3},cipher:{x:41,y:84},
-  keys:{iron:{x:63,y:58},jade:{x:15,y:30}},guards:[[38,15],[48,15],[38,20],[48,20]],ambush:{x:58,y:55,w:11,h:6}});
+  keys:{iron:{x:56,y:58},jade:{x:27,y:30}},guards:[[38,15],[48,15],[38,20],[48,20]],ambush:{x:51,y:55,w:11,h:6}});
 const CLIFF_HEIGHT=Object.freeze({a:0,b:0,E:0,n:0,Q:0,B:0,p:0,H:0,m:0,q:0,c:1,o:1,O:1,Y:1,d:2,e:2,x:2,t:2,P:2,I:2,A:2,f:3,h:3,J:3,G:3,L:3,g:4,K:4});
 
 
@@ -25,7 +25,7 @@ function cliffRand(R){return(a,b)=>a+Math.floor(R()*(b-a+1))}
 // north: a hedge maze built as four terraces stacked on top of each other, each cut into chambers by hedge dividers, with the way up to the next terrace
 // alternating between the east and west end; then an open meadow of ponds, hedge clumps and a ruined gazebo; then the moat and the bridge.
 function cliffApproach(Z,R,regions,ambushes,furniture){
-  const G=CLIFFKEEP16,ri=cliffRand(R),L=G.landing,M=G.moat,B=G.bridge,top=M.y1+1,bot=118,gx0=27,gx1=59,belt=102;
+  const G=CLIFFKEEP16,ri=cliffRand(R),L=G.landing,M=G.moat,B=G.bridge,top=M.y1+1,bot=118,gx0=22,gx1=72,belt=102;
   for(let y=L.y;y<L.y+L.h;y++){Z[y][L.x-1]='W';Z[y][L.x+L.w]='W';for(let x=L.x;x<L.x+L.w;x++)Z[y][x]='a'}
   for(let y=M.y0;y<=M.y1;y++)for(let x=gx0;x<=gx1;x++)Z[y][x]=x>=B.x&&x<B.x+B.w?'q':'m';
   for(let y=top;y<=bot;y++)for(let x=gx0;x<=gx1;x++)Z[y][x]='H';
@@ -41,7 +41,7 @@ function cliffApproach(Z,R,regions,ambushes,furniture){
   // dividers cut each terrace into chambers; every divider has one gap so the chambers stay a chain
   for(const t of terraces){let x=t.x0+ri(3,5);const cuts=[];while(x<t.x1-3){if(!gaps.some(g=>g.y>=t.y-1&&g.y<=t.y+3&&Math.abs(g.x-x)<3)&&Math.abs(x-G.start.x)>2){cuts.push(x)}x+=ri(4,6)}
     let low=R()<.5;for(const x of cuts){fill(x,t.y,1,3,'H');const gy=t.y+(low?2:0);low=!low;set(x,gy,'p');gaps.push({x,y:gy})}
-    let fromTop=R()<.5;for(let sx=t.x0+2;sx<t.x1-1;sx+=ri(3,4)){if(gaps.some(g=>Math.abs(g.x-sx)<3&&g.y>=t.y-1&&g.y<=t.y+3)||Z[t.y][sx-1]==='H'||Z[t.y][sx+1]==='H'||Math.abs(sx-G.start.x)<3&&t.k===0)continue;
+    let fromTop=R()<.5;for(let sx=t.x0+2;sx<t.x1-1;sx+=ri(3,4)){if(gaps.some(g=>Math.abs(g.x-sx)<3&&g.y>=t.y-1&&g.y<=t.y+3)||[0,1,2].some(r=>Z[t.y+r][sx-1]==='H'||Z[t.y+r][sx+1]==='H')||Math.abs(sx-G.start.x)<3&&t.k===0)continue;
       fill(sx,fromTop?t.y:t.y+1,1,2,'H');fromTop=!fromTop}
     if(t.pk){const px=t.pk==='w'?xa:xb-2,dx=t.pk==='w'?xa+3:xb-3,cells=[];fill(px,t.y,3,3,'p');for(let yy=t.y;yy<t.y+3;yy++)for(let xx=px;xx<px+3;xx++)cells.push({x:xx,y:yy});
       fill(dx,t.y,1,3,'H');const nx=t.pk==='w'?dx+1:dx-1;
@@ -69,16 +69,16 @@ const CLIFF_STAMPS=Object.freeze([
   {"name":"core4","x":36,"y":2,"rows":["WWWWWWWWWWWWWWW","WgggggggggggggW","WgggggggggggggW","DgggggggggggggD","WgggggggggggggW","WgggggggggggggW","WgggggggggggggW","WgggggggggggggW","RRRRRRKKKRRRRRR"],"furn":[["screen",42,3],["screen",44,3],["brazier",38,4],["brazier",48,4],["pillar",38,7],["pillar",48,7],["pillar",38,9],["pillar",48,9],["lamp",40,9],["lamp",46,9]],"regs":[["장대","g",[37,3,13,7]]]},
   {"name":"core3","x":36,"y":11,"rows":["WfffffffffffffW","WfffffffffffffW","WWWWWWWDWWWWWWW","WhhhhhhhhhhhhhW","WhhhhhhhhhhhhhW","WhhhhhhhhhhhhhW","WhhhhhhhhhhhhhW","JhhhhhhhhhhhhhJ","WhhhhhhhhhhhhhW","WhhhhhhhhhhhhhW","WhhhhhhhhhhhhhW","WWWWWWWJWWWWWWW","DfffffffffffffD","WfffffffffffffW"],"furn":[["lamp",37,11],["lamp",49,11],["pillar",39,11],["pillar",47,11],["pillar",39,24],["pillar",47,24],["bonsai",37,24],["bonsai",49,24],["brazier",37,14],["brazier",49,14],["brazier",37,21],["brazier",49,21]],"regs":[["전실","f",[37,11,13,2]]]},
   {"name":"coreB","x":40,"y":25,"rows":["RGGGGGR","RSSSSSR","RSSSSSR"],"furn":[],"regs":[]},
-  {"name":"core2","x":40,"y":28,"rows":["WdddddW","DdddddD","WdddddW","WdddddW","WdddddW","WdddddW","WdddddW","WdddddW","WdddddW","DdddddD","WdddddW","WdddddW","WdddddW","WdddddW"],"furn":[["pillar",41,31],["pillar",45,31],["pillar",41,35],["pillar",45,35],["pillar",41,39],["pillar",45,39]],"regs":[]},
+  {"name":"core2","x":40,"y":28,"rows":["WdddddW","WdddddW","WdddddW","WdddddW","DdddddD","WdddddW","WdddddW","WdddddW","WdddddW","WdddddW","WdddddW","WdddddW","WdddddW","WdddddW"],"furn":[["pillar",41,31],["pillar",45,31],["pillar",41,35],["pillar",45,35],["pillar",41,39],["pillar",45,39]],"regs":[]},
   {"name":"core1","x":35,"y":43,"rows":["RRRRRRIIIIIRRRRRR","W%ooooooooooooo%W","OOoooooooooooooOO","WW%ooooooooooo%WW","WWW%ooooooooo%WWW","WWWWWWWW%WWWWWWWW"],"furn":[],"regs":[]},
   {"name":"shaft","x":39,"y":54,"rows":["WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW"],"furn":[],"regs":[]},
-  {"name":"westT2","x":11,"y":25,"rows":["#######RvvvLLvvvR","#######RvvvLLvvvR","#######RvvvLLvvvR","#WdddddWvvvLLvvvW","#WdddddWvvvLLvvvW","#WdddddWvvvLLvvvW","#WdddddWWWWddWWWW","#WdddddPddddddddD","#WdddddWddddddddW","#WWWDWWWWWWDWWWWW","#WxxxxxWeeeeeeeeW","#WxxxxxWeeeeeeeeW","#WxxxxxWeeeeeeeeD","#WxxxxxDeeeeeeeeW","#WxxxxxWeeeeeeeeW","#WxxxxxWeeeeeeeeW","#WxxxxxWWWWWWWWWW"],"furn":[["rack",13,28],["rack",15,28],["rack",17,28],["armor",13,31],["crate",17,30],["jar",20,33],["jar",25,33],["bed",20,36],["bed",20,40],["bed",24,40],["jar",26,35],["lamp",19,35]],"regs":[["무기고","d",[13,28,5,6]],["마루 숙소","e",[19,35,8,6]]]},
-  {"name":"amun","x":11,"y":43,"rows":["####A##R","####S##W","####S##W","####S##W","####S##W","####S##W","####S##W","####S##W","####S##R","####S##W","####S##W","####S##W","####S##W","#aaaaaaW","#aaaaaaW","#aaaaaaD","#aaaaaaW","###aaaaW","###aaaaW"],"furn":[["lantern",12,59],["crate",17,61]],"regs":[["서쪽 승강장","a",[12,56,6,6]]]},
-  {"name":"apse","x":12,"y":15,"rows":["#fffffW","#fffffW","#fffffD","#fffffW","#fffffW"],"furn":[["statue",13,16],["statue",13,18],["lamp",16,15],["lamp",16,19]],"regs":[["감실","f",[13,15,5,5]]]},
+  {"name":"westT2","x":23,"y":25,"rows":["#######RvvvLLvvvR","#######RvvvLLvvvR","#######RvvvLLvvvR","#WdddddWvvvLLvvvW","#WdddddWvvvLLvvvW","#WdddddWvvvLLvvvW","#WdddddWWWWddWWWW","#WdddddPddddddddd","#WdddddWddddddddW","#WWWDWWWWWWDWWWWW","#WxxxxxWeeeeeeeeW","#WxxxxxWeeeeeeeeW","#WxxxxxWeeeeeeeeD","#WxxxxxDeeeeeeeeW","#WxxxxxWeeeeeeeeW","#WxxxxxWeeeeeeeeW","#WxxxxxWWWWWWWWWW"],"furn":[["rack",25,28],["rack",27,28],["rack",29,28],["armor",25,31],["crate",29,30],["jar",32,33],["jar",37,33],["bed",32,36],["bed",32,40],["bed",36,40],["jar",38,35],["lamp",31,35]],"regs":[["무기고","d",[25,28,5,6]],["마루 숙소","e",[31,35,8,6]]]},
+  {"name":"amun","x":23,"y":43,"rows":["####A##R","####S##W","####S##W","####S##W","####S##W","####S##W","####S##W","####S##W","####S##R","####S##W","####S##W","####S##W","####S##W","#aaaaaaW","#aaaaaaW","#aaaaaaD","#aaaaaaW","###aaaaW","###aaaaW"],"furn":[["lantern",24,59],["crate",29,61]],"regs":[["서쪽 승강장","a",[24,56,6,6]]]},
+  {"name":"apse","x":23,"y":15,"rows":["#fffffW","#fffffW","#fffffD","#fffffW","#fffffW"],"furn":[["statue",24,16],["statue",24,18],["lamp",27,15],["lamp",27,19]],"regs":[["감실","f",[24,15,5,5]]]},
   {"name":"treasury","x":19,"y":54,"rows":["WWWBWWW","WbbbbbW","WbbbbbW","WbbbbbW","WbbbbbW","WbbbbbW","WbbbbbW","WWWWWWW"],"furn":[["crate",20,60],["crate",24,60],["jar",20,55],["jar",24,55]],"regs":[["보고","b",[20,55,5,6]]]},
-  {"name":"gallery","x":58,"y":25,"rows":["RvvvLLvvvR","RvvvLLvvvR","RvvvLLvvvR","WvvvLLvvvW","WvvvLLvvvW","WvvvLLvvvW","WW%WddW%WW","DttttttttW","WttttttttD"],"furn":[],"regs":[]},
-  {"name":"liftEngine","x":67,"y":43,"rows":["RRRRRR#lll##","WccccW#lll#W","DccccW#lll#W","WccccW#lll#W","WccccW#lll#W","WWWDWW#lll#W","cccccW#lll#W","cccccW#lll#W","RRRRRR#lll##","aaaaaW#lll##","aaaaaW#lll##","WWWaaW#lll##","anWaaW#lll##"],"furn":[["crate",71,47],["rack",68,47],["lantern",71,49],["pillar",69,52]],"regs":[["기관실","c",[68,44,4,4]]]},
-  {"name":"rack","x":57,"y":54,"rows":["WWWWWWQWWWWWWaaW#lll##","WnaaaaaaaaanWaaW#lll##","WaaaaaaaaaaaWaaWaaaaaa","WaaaaaaaaaaaQaaWaaaaaa","WaaaaaaaaaaaWaaDaaaaaa","WaaaaaaaaaaaWaaWaaaaaa","WnaaaaaaaaanWaaWaaaa##","WWWWWWWWWWWWWWWWaaaa##"],"furn":[["pillar",61,57],["pillar",65,57],["crate",73,61],["lantern",78,57]],"regs":[["동쪽 승강장","a",[73,56,6,6]]]}
+  {"name":"gallery","x":53,"y":25,"rows":["RvvvLLvvvR","RvvvLLvvvR","RvvvLLvvvR","WvvvLLvvvW","WvvvLLvvvW","WvvvLLvvvW","WW%WddW%WW","DttttttttW","WttttttttD"],"furn":[],"regs":[]},
+  {"name":"liftEngine","x":60,"y":43,"rows":["RRRRRR#lll##","WccccW#lll#W","DccccW#lll#W","WccccW#lll#W","WccccW#lll#W","WWWDWW#lll#W","cccccW#lll#W","cccccW#lll#W","RRRRRR#lll##","aaaaaW#lll##","aaaaaW#lll##","WWWaaW#lll##","anWaaW#lll##"],"furn":[["crate",64,47],["rack",61,47],["lantern",64,49],["pillar",62,52]],"regs":[["기관실","c",[61,44,4,4]]]},
+  {"name":"rack","x":50,"y":54,"rows":["WWWWWWQWWWWWWaaW#lll##","WnaaaaaaaaanWaaW#lll##","WaaaaaaaaaaaWaaWaaaaaa","WaaaaaaaaaaaQaaWaaaaaa","WaaaaaaaaaaaWaaDaaaaaa","WaaaaaaaaaaaWaaWaaaaaa","WnaaaaaaaaanWaaWaaaa##","WWWWWWWWWWWWWWWWaaaa##"],"furn":[["pillar",54,57],["pillar",58,57],["crate",66,61],["lantern",71,57]],"regs":[["동쪽 승강장","a",[66,56,6,6]]]}
 ]);
 
 // The rooms around the fixed mechanism blocks are generated each run. Each tier is a short chain of rooms of random size and height, joined by doors,
@@ -102,40 +102,26 @@ function cliffKeepRooms(R){
       ambushes.push({id:`keep${ambushes.length+1}`,kind:'burst',state:'idle',trigger:{x:t.x,y:t.y,w:t.w,h:t.h},burst:[{x:bx,y:by}],openZone:t.z,pocket:cells,msg:CLIFF_CLOSET_MSG[ambushes.length%CLIFF_CLOSET_MSG.length]});return true}return false};
   for(const s of CLIFF_STAMPS)if(s.name!=='treasury')stamp(s);
   Z[5][36]='W';Z[5][50]='W';
-  // 3단 west: a library (brass key, the way to the apse) above the courtyard where the light bridge lands, a bedchamber beside the courtyard and an inner hall over it
-  // that is joined to both the library and the bedchamber, so the four rooms form a ring
-  const lib=room('서재',19,ri(11,13),ri(17,18),ri(6,8),'f',1),yard=room('서쪽 안뜰',19,lib.yr+2,24,ri(9,11),'f',1),bed=room('침전',yard.xr+2,ri(16,18),ri(23,24),35-(yard.xr+2)+1,'f',1),
-    loft=room('내당',lib.xr+2,11,ri(13,14),35-(lib.xr+2)+1,'f',0);
-  if(!bad){joinV(lib,yard);joinH(yard,bed);joinV(loft,bed);joinH(lib,loft);closet(lib,'up')}
-  // 3단 east: the refectory with the side door and the courtyard where the second light bridge lands, a shrine above the refectory and a pavilion above the
-  // courtyard, joined in a ring the same way
-  const ex=ri(59,61),exr=ri(65,68),shx=51+ri(0,1),ref=room('수라간',51,ri(16,18),ri(23,24),ex-52,'f',1),yardE=room('동쪽 안뜰',ex,ri(20,22),24,exr-ex+1,'f',1),
-    shr=room('사당',shx,11,ref.y-2,ex-2-shx+1,'f',0),pav=room('동쪽 누각',ex,11,yardE.y-2,exr-ex+1,'f',1);
-  if(!bad){joinH(ref,yardE);joinV(shr,ref);joinH(shr,pav);joinV(pav,yardE);closet(pav,'east')}
-  // 2단 west: supply room and guard room side by side, a parade ground under both; the crumbling armoury floor lands on a short yard
-  const sup=room('보급소',28,ri(28,30),ri(32,33),ri(3,4),'d',1),grd=room('위병실',sup.xr+2,ri(28,29),ri(32,33),39-(sup.xr+2)+1,'d',1),
-    par=room('열병청',28,ri(35,36),ri(40,41),12,'e',2),yd2=room('서쪽 마당',13,42,42,7,'d',0);
-  if(!bad){joinH(sup,grd);joinV(sup,par);joinV(grd,par);Z[41][19]='D'}
-  // 2단 east: a post and a store room in front of the arrow gallery, a sealed mess hall under them, a waiting room for the lift beyond the gallery
-  const post=room('경계 초소',47,ri(28,29),ri(32,33),ri(3,4),'d',1),store=room('보관실',post.xr+2,ri(28,30),ri(33,34),57-(post.xr+2)+1,'d',1),
-    mess=room('식당',47,ri(36,37),ri(40,41),ri(5,7),'e',null,{sealed:true}),wait=room('승강 대기실',68,ri(32,33),41,ri(9,11),'d',1);
-  if(!bad){joinH(post,store);Z[37][46]='W';const cells=[];for(let y=mess.y;y<=mess.yr;y++)for(let x=mess.x;x<=mess.xr;x++)cells.push({x,y});
+  // The keep is one tall column: the 대청 axis in the middle, a wing of at most fifteen cells on either side of it. Each tier's wing is a short chain of rooms of random size.
+  // 3단 west: the apse's own room above, the library (brass key) beside the apse, the courtyard under both where the light bridge lands
+  const lib=room('서재',30,ri(11,14),18,6,'f',1),yard=room('서쪽 안뜰',23,21,24,13,'f',1),bedr=room('침전',23,11,ri(12,13),6,'f',0);
+  if(!bad){joinV(lib,yard);joinH(bedr,lib);closet(lib,'up')}
+  // 3단 east: a shrine and a pavilion side by side above the courtyard where the second light bridge lands, both joined to the courtyard
+  const shr=room('사당',51,11,18,7,'f',0),pav=room('동쪽 누각',59,11,ri(16,18),7,'f',1),yardE=room('동쪽 안뜰',51,21,24,15,'f',1);
+  if(!bad){joinH(shr,pav);joinV(shr,yardE);joinV(pav,yardE);closet(pav,'east')}
+  // 2단 east: a post in front of the arrow gallery, a sealed mess hall under it, a waiting room for the lift beyond the gallery
+  const post=room('경계 초소',47,ri(28,29),ri(33,34),6,'d',1),mess=room('식당',47,ri(36,37),ri(40,41),6,'e',null,{sealed:true}),wait=room('승강 대기실',63,ri(32,33),41,10,'d',1);
+  if(!bad){const cells=[];for(let y=mess.y;y<=mess.yr;y++)for(let x=mess.x;x<=mess.xr;x++)cells.push({x,y});
     ambushes.push({id:`keep${ambushes.length+1}`,kind:'burst',state:'idle',trigger:{x:41,y:33,w:5,h:8},burst:[{x:46,y:37}],openZone:'d',pocket:cells,msg:'복도 옆 벽이 터지며 숨어 있던 병사들이 우르르 뛰쳐나온다!'})}
-  room('기둥 광장',41,42,42,5,'d',0);
-  // 1단: the two ante-rooms of the 옹성, each with its own iron stairs down to the 0단 yard, and on the east the pulley store beside the engine room
-  const sx=ri(21,25),gp=room('위병초소',19,ri(44,45),49,sx+3+ri(0,1)-19+1,'c',1),ante=room('옹성 서쪽 앞방',gp.xr+2,ri(44,45),ri(47,49),34-(gp.xr+2)+1,'c',0),
-    ante2=room('옹성 동쪽 앞방',52,ri(44,45),49,ri(7,9),'c',1),depot=room('도르래 창고',ante2.xr+2,ri(44,45),ri(47,48),66-(ante2.xr+2)+1,'c',1);
-  if(!bad){joinH(gp,ante);joinH(ante2,depot);Z[49][66]='c'}
+  room('서쪽 마당',23,42,42,8,'d',0);room('기둥 광장',41,42,42,5,'d',0);
+  // 1단: an ante-room of the 옹성 on each side, each with its own iron stairs down to the 0단 yard, and on the east the pulley store beside the engine room
+  const ante=room('옹성 서쪽 앞방',31,ri(44,45),49,4,'c',1),ante2=room('옹성 동쪽 앞방',52,ri(44,45),49,4,'c',1),depot=room('도르래 창고',57,ri(44,45),ri(47,48),3,'c',1);
+  if(!bad){joinH(ante2,depot);Z[49][59]='c';for(const sx of [31,52]){for(let x=sx;x<sx+3;x++){Z[50][x]='Y';Z[51][x]='S'}Z[51][sx-1]='R';Z[51][sx+3]='R'}}
   // 0단: the hub (iron stairs, treasury door, 암문 door), the courtyard round the shaft, the key yard in front of the rack
-  const hub=room('서청',19,52,59,ri(10,12),'a',1),tx=ri(19,hub.xr-5),cx=ri(50,52),court=room('정문 마당',hub.xr+2,52,53,cx-(hub.xr+2)+1,'a',0),
-    barracks=room('경계대 숙소',court.x,54,54+ri(4,6),Math.min(ri(5,7),38-court.x),'b',2,{furn:'barracks'}),guardYard=room('위병소 마당',49,54,54+ri(4,6),ri(5,7),'b',1),
-    key=room('열쇠 안뜰',cx+2,52,53,65-(cx+2)+1,'a',1);
+  const hub=room('서청',31,52,59,8,'a',1),tx=ri(31,32),court=room('정문 마당',40,52,53,9,'a',0),key=room('열쇠 안뜰',50,52,53,9,'a',1);
   if(bad||!rock(tx,60,7,8))return null;
   stamp(CLIFF_STAMPS.find(s=>s.name==='treasury'),tx-19,6);
-  joinH(hub,court);joinH(court,key);Z[53][66]='D';closet(hub,'down');
-  const stairs=sxx=>{for(let x=sxx;x<sxx+3;x++){Z[50][x]='Y';Z[51][x]='S'}Z[51][sxx-1]='R';Z[51][sxx+3]='R'},sx2=ri(Math.max(ante2.x,key.x)+1,Math.min(ante2.xr,key.xr)-3);
-  if(bad||sx2+2>Math.min(ante2.xr,key.xr))return null;
-  stairs(sx);stairs(sx2);
+  joinH(hub,court);joinH(court,key);Z[53][59]='D';closet(hub,'down');
   return{Z,P,regions,ambushes,furniture,rooms,bad,brass:{x:lib.x+(lib.w>>1),y:lib.y+(lib.h>>1)},treasury:{x:tx+3,y:63},tier1:{x:ante.x+(ante.w>>1),y:ante.y+2}};
 }
 
@@ -161,7 +147,7 @@ function cliffKeepPlan(R){
   for(let y=H-2;y>0;y--)for(let x=0;x<W;x++)if(Z[y][x]==='S'||Z[y][x]==='R'){let yy=y;while(yy>0&&(Z[yy][x]==='S'||Z[yy][x]==='R'))yy--;height[y][x]=height[yy][x]??height[y+1]?.[x]??0}
   const cells=z=>{const out=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Z[y][x]===z)out.push({x,y});return out},keys={...CLIFFKEEP16.keys,brass:L.brass};
   return{zone:Z,height,W,H,regions,ambushes,furniture,entry:CLIFFKEEP16.entry,keys,treasury:L.treasury,tier1:L.tier1,
-    lift:{x:74,top:43,bottom:53,doors:[{at:43,cells:[74,75,76].map(x=>({x,y:42}))},{at:53,cells:[74,75,76].map(x=>({x,y:56}))}]},
+    lift:{x:67,top:43,bottom:53,doors:[{at:43,cells:[67,68,69].map(x=>({x,y:42}))},{at:53,cells:[67,68,69].map(x=>({x,y:56}))}]},
     lightCells:cells('L'),slam:cells('G'),ongseong:{inner:cells('I'),outer:cells('O'),cells:cells('o')},keepGate:cells('K'),amun:cells('A')[0],
     portcullis:cells('Q'),slits:cells('%'),crumble:cells('x'),bridge:cells('q'),
     locks:[{keyId:'iron',key:keys.iron,doors:cells('Y')},{keyId:'jade',key:keys.jade,doors:cells('J')},{keyId:'brass',key:keys.brass,doors:cells('B')}]};
@@ -179,7 +165,7 @@ const CLIFF_TILE=Object.freeze({'#':'WALL',W:'WALL','%':'WALL',R:'WALL',a:'FLOOR
 
 
 // fortress traps in the east arrow gallery: a zigzag stays clear
-const CLIFF_TRAPS=Object.freeze([[60, 33], [62, 32], [64, 33], [66, 32]]);
+const CLIFF_TRAPS=Object.freeze([[55, 33], [57, 32], [59, 33], [61, 32]]);
 function buildCliffKeep(m){
   const R=()=>globalThis.__MANRU_RANDOM57__(),pick=a=>a[Math.floor(R()*a.length)],ri=cliffRand(R),G=CLIFFKEEP16,plan=cliffKeepPlan(R);
   const W=COLS,H=ROWS,put=(x,y,t)=>{if(x<1||y<1||x>=W-1||y>=H-1)return;setTerrainTile58(m,x,y,t)};
@@ -216,7 +202,7 @@ function buildCliffKeep(m){
   // the key-rack guard post: four sentries stand still in the alcoves until the key leaves its rack
   const A=G.ambush,guard=pick(names);for(const [x,y] of [[A.x,A.y],[A.x+A.w-1,A.y],[A.x,A.y+A.h-1],[A.x+A.w-1,A.y+A.h-1]])encounters.push({name:guard,x,y,r:0,ambush:'rack'});
   // the floor's ground cap is fourteen, so the authored loot is the few rewards for a detour: the treasury, the armoury, the store room, the shrine
-  const loot=[['보고','gear+'],['보고','gear+'],['보고','potion'],['무기고','gear'],['서재','gear+'],['사당','gear+'],['수라간','potion'],['보급소','gear'],['열병청','potion'],['초원 공터 1','gear'],['초원 공터 3','potion']];
+  const loot=[['보고','gear+'],['보고','gear+'],['보고','potion'],['무기고','gear'],['서재','gear+'],['사당','gear+'],['동쪽 안뜰','potion'],['침전','gear'],['경계 초소','potion'],['초원 공터 1','gear'],['초원 공터 3','potion']];
   // authored loot is laid down with the encounters (the special-floor rebuild clears the ground after the builder runs)
   const stash=[];for(const [prefix,kind] of loot){const room=pick(regions.filter(r=>r[0].startsWith(prefix)))?.[0],cells=regionCells(room).filter(c=>!stash.some(q=>q.x===c.x&&q.y===c.y)),c=pick(cells);if(!c)continue;const item=kind==='potion'?choice(ordinaryPotionPool(false,16)):choice(ordinaryGearPool(Math.min(5,tierForFloor(16)+(kind==='gear+'?1:0)),16));if(item)stash.push({x:c.x,y:c.y,item:{...clone(item),count:1}})}
 
@@ -227,7 +213,7 @@ function buildCliffKeep(m){
     slam:{cells:plan.slam,open:false,warn:false,period:7,openFor:2},
     airlock:{outer:plan.ongseong.outer,inner:plan.ongseong.inner,innerOpen:false},
     gateCells:plan.keepGate,gateOpen:false,amun,amunOpen:false,engine:false,
-    bars:[{x:18,y:32,dx:-1,dy:0,open:false,openTile:TT.OPEN_DOOR,kind:'bar'},{x:amun.x,y:amun.y,dx:0,dy:-1,open:false,openTile:TT.STONE_PATH,kind:'amun'}],
+    bars:[{x:30,y:32,dx:-1,dy:0,open:false,openTile:TT.OPEN_DOOR,kind:'bar'},{x:amun.x,y:amun.y,dx:0,dy:-1,open:false,openTile:TT.STONE_PATH,kind:'amun'}],
     volleys:[{id:'ongseong',zones:'o',slits:plan.slits.filter(s=>s.y>=44),aim:null,from:null,cool:0,warned:false},{id:'gallery',zones:'t',slits:plan.slits.filter(s=>s.y<44),aim:null,from:null,cool:0,warned:false}],
     ambushes:[{id:'rack',kind:'rack',state:'idle',since:0,gates:plan.portcullis},...plan.ambushes],
     guards:{stones:G.guards.map(([x,y])=>({x,y})),beat:0,armed:false},
@@ -364,7 +350,7 @@ function validateCliffKeep(){
   r.ok=Object.values(r).every(v=>v!==false);return r;
 }
 // 흑성채's gate stands in the inner palace's west apse, between its two statues
-function cliffCitadelSite(){return cliffKeepActive()?{x:14,y:17,room:null}:null}
+function cliffCitadelSite(){return cliffKeepActive()?{x:25,y:17,room:null}:null}
 // the floor lays down its own people and things: the authored encounters and loot, then the floor's ordinary ground items, one to a room, round the rooms
 function spawnCliffKeep(spawnNear,items=[]){const q=state.floor16;if(!q)return;
   for(const e of q.encounters){const mon=spawnNear(e.name,e.x,e.y,e.r);if(!mon)continue;mon.spawnProvenance57=mon.spawnProvenance57||'f16-authored';if(e.ambush){mon.f16Ambush=e.ambush;mon.dormant57=true}}
