@@ -857,51 +857,6 @@ const HIDDEN_ROUTE_STATE={revision:3,hiddenSeq:0,lastFloor:0};
     for(let i=0;i<18;i++){const r=choice(state.rooms),p={x:rand(r.x+1,r.x+r.w-2),y:rand(r.y+1,r.y+r.h-2)};if(state.map[p.y][p.x]===TT.FLOOR)setTerrainTile58(state.map,p.x,p.y,globalThis.__MANRU_RANDOM57__()<.62?TT.MIRROR:TT.SCREEN)}
     state.monsterDenseRooms=[grid[0][4],grid[1][2],grid[2][1],grid[3][3]];state.layoutName='방 미로 · 불규칙 객실 / 진짜 문 / 가짜 문 / 비밀 대기실';setEnds({x:grid[0][0].cx,y:grid[0][0].cy},{x:grid[3][4].cx,y:grid[3][4].cy});
   }
-  /* ---------- 16F: three-stage fortress with optional hidden aqueduct/breach ---------- */
-  function buildFloor16Fortress(m){
-    fillMap(m,TT.WALL);state.rooms=[];state.routeTags=[];state.switches=[];state.cipher={secret:[1,2,3,4,5].sort(()=>globalThis.__MANRU_RANDOM57__()-.5),guess:[],history:[],solved:false};
-    const cy=Math.floor(ROWS/2),fieldEnd=Math.floor(COLS*.27),moatL=fieldEnd+3,moatR=moatL+10,castleL=moatR+2,keepL=Math.floor(COLS*.72);
-    // 외곽 초원과 돌길. 성채 자체는 회색 석재로 구성된다.
-    openRect(m,1,1,fieldEnd,ROWS-2,TT.GRASS);state.rooms.push(roomRect(1,1,fieldEnd,ROWS-2));
-    for(let y=3;y<ROWS-3;y++)for(let x=2;x<fieldEnd;x++)if(hash2(x,y,161)<.18&&m[y][x]===TT.GRASS)setTerrainTile58(m,x,y,TT.LIGHT_GRASS);
-    for(let y=4;y<ROWS-4;y+=6)for(let x=4;x<fieldEnd-2;x++)if((x+y)%7!==0)setTerrainTile58(m,x,y,TT.HEDGE);
-    for(let x=6;x<fieldEnd-2;x+=6)for(let y=3;y<ROWS-3;y++)if((x+y)%9!==0)setTerrainTile58(m,x,y,TT.HEDGE);
-    carveLine(m,3,ROWS-5,fieldEnd+1,cy,TT.FLOOR,3);
-
-    // 용암 해자와 3칸 폭 정문 도개교.
-    for(let y=1;y<ROWS-1;y++)for(let x=moatL;x<=moatR;x++)setTerrainTile58(m,x,y,TT.LAVA);
-    const bridgeTargets=[];for(let y=cy-1;y<=cy+1;y++)for(let x=moatL;x<=moatR;x++){setTerrainTile58(m,x,y,TT.DRAWBRIDGE_UP);bridgeTargets.push({x,y})}
-    // 해자 앞뒤에 3칸 폭의 석조 교두보를 둬 정문과 실제로 이어지게 한다.
-    for(let y=cy-1;y<=cy+1;y++){setTerrainTile58(m,fieldEnd+1,y,TT.FLOOR);setTerrainTile58(m,fieldEnd+2,y,TT.FLOOR);setTerrainTile58(m,moatR+1,y,TT.FLOOR)}
-
-    // 돌 외성, 네 모서리 탑, 막사/병기고/중정/내성.
-    const outer=walledBox(m,castleL,2,COLS-castleL-3,ROWS-4,TT.FLOOR);state.rooms.push(roomRect(castleL+1,3,COLS-castleL-5,ROWS-6));
-    for(let y=cy-1;y<=cy+1;y++)setTerrainTile58(m,castleL,y,TT.DOOR);
-    const towerSize=9,towers=[
-      walledBox(m,castleL+2,4,towerSize,towerSize),walledBox(m,COLS-towerSize-5,4,towerSize,towerSize),
-      walledBox(m,castleL+2,ROWS-towerSize-5,towerSize,towerSize),walledBox(m,COLS-towerSize-5,ROWS-towerSize-5,towerSize,towerSize)
-    ];
-    const barracksA=walledBox(m,castleL+13,5,12,11),barracksB=walledBox(m,castleL+13,ROWS-17,12,12);
-    const armory=walledBox(m,keepL-14,5,12,12),cells=walledBox(m,keepL-14,ROWS-18,12,13);
-    for(const r of [towers[0],towers[2],barracksA,barracksB])connectBox(m,r,{...outer,cx:castleL+9,cy:cy},'L');
-    // 내성 벽과 중앙 홀.
-    for(let y=3;y<ROWS-3;y++)setTerrainTile58(m,keepL,y,TT.WALL);for(const y of [9,cy,ROWS-10])setTerrainTile58(m,keepL,y,TT.DOOR);
-    const keepHall=walledBox(m,keepL+3,cy-7,COLS-keepL-8,15),keepNorth=walledBox(m,keepL+3,5,COLS-keepL-8,12),keepSouth=walledBox(m,keepL+3,ROWS-18,COLS-keepL-8,13);
-    connectBox(m,keepHall,keepNorth,'L');connectBox(m,keepHall,keepSouth,'L');
-    for(let x=keepHall.x+3;x<keepHall.x+keepHall.w-3;x+=5){setTerrainTile58(m,x,keepHall.y+3,TT.WALL);setTerrainTile58(m,x,keepHall.y+keepHall.h-4,TT.WALL)}
-    for(let x=castleL+3;x<keepL-2;x+=7){setTerrainTile58(m,x,cy-5,TT.WALL);setTerrainTile58(m,x,cy+5,TT.WALL)}
-    for(const [x,y] of [[castleL+6,6],[COLS-8,6],[castleL+6,ROWS-7],[COLS-8,ROWS-7],[keepL-4,cy-5],[keepL-4,cy+5]])setTerrainTile58(m,x,y,TT.BRAZIER);
-    for(let y=barracksA.y+2;y<barracksA.y+barracksA.h-2;y+=3)for(let x=barracksA.x+2;x<barracksA.x+barracksA.w-2;x+=3)setTerrainTile58(m,x,y,TT.TABLE);
-    for(let y=cells.y+2;y<cells.y+cells.h-2;y+=3){setTerrainTile58(m,cells.x+2,y,TT.SCREEN);setTerrainTile58(m,cells.x+cells.w-3,y,TT.SCREEN)}
-    setTerrainTile58(m,armory.cx,armory.cy,TT.ARMORY);setTerrainTile58(m,keepNorth.cx,keepNorth.cy,TT.VAULT);setTerrainTile58(m,keepSouth.cx,keepSouth.cy,TT.CACHE);setTerrainTile58(m,keepHall.cx,keepHall.cy,TT.ALTAR);
-
-    setTerrainTile58(m,fieldEnd+1,cy,TT.SWITCH);state.switches.push({x:fieldEnd+1,y:cy,kind:'cipher',targets:bridgeTargets,used:false});
-    const aqueduct=[];for(let x=moatL;x<=moatR;x++)aqueduct.push({x,y:7});registerHidden(aqueduct,TT.HIDDEN_BRIDGE,TT.DRAWBRIDGE_DOWN,'성벽 북쪽의 석조 배수로',TT.LAVA);
-    registerHidden([{x:keepL,y:ROWS-13},{x:keepL,y:ROWS-12}],TT.HIDDEN_WALL,TT.FLOOR,'무너진 내성 측벽',TT.WALL);
-    addTag(fieldEnd-1,cy,'정문 암호장치');addTag(fieldEnd-1,7,'북쪽 배수로 흔적');
-    state.featureRooms=[{name:'외성 중정',x:castleL+1,y:3,w:keepL-castleL-1,h:ROWS-6},{name:'회색돌 내성',x:keepL+1,y:3,w:COLS-keepL-4,h:ROWS-6},{name:'성채 병기고',x:armory.x,y:armory.y,w:armory.w,h:armory.h}];
-    state.layoutName='회색돌 성채 · 초원 외곽 / 용암 해자 / 외성 탑과 막사 / 삼중 내성';setEnds({x:3,y:ROWS-5},{x:COLS-7,y:6});
-  }
   /* ---------- 18F: zoned warehouse with shelves, service shafts and final gate ---------- */
   function buildWarehouse(m){
     fillMap(m,TT.WALL);state.rooms=[];state.routeTags=[];state.floorKeys=0;state.floorKeysRequired=3;
@@ -3161,7 +3116,7 @@ function movePlayer(dx,dy,{automatic=false}={}){
 }
   const SIZE60={
     2:[87,57],4:[85,55],5:[73,51],6:[89,59],8:[87,57],10:[75,53],11:[93,63],13:[89,59],15:[75,53],
-    16:[59,72],18:[93,61],20:[111,85],21:[99,67],22:[95,65],23:[139,99],24:[95,63],25:[89,59]
+    16:[101,120],18:[93,61],20:[111,85],21:[99,67],22:[95,65],23:[139,99],24:[95,63],25:[89,59]
   };
   function qaClearHostiles60(){const n=(state.monsters||[]).filter(m=>m.hp>0).length;state.monsters=[];return n}
   function qaF24VisualTargets60(){

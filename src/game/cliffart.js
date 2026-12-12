@@ -123,16 +123,11 @@ function cliffLiftSprite(dx,dy){return cliffSprite(`lift|${dx}|${dy}`,32,32,(u,v
   const r=Math.hypot(gu-47.5,gv-47.5);if(r<11&&r>6){const lit=(gu-47.5)+(gv-47.5)<0;return r<7||r>10?'#5a4520':lit?'#e8cc7a':'#a8843e'}if(r<=6)return r<2.5?'#3a3632':'#1e1b18';
   return cliffPlank(gu,gv,true,1751)})}
 // 대승강장: a 7×5 deck walled west, east and south by a lacquered parapet with gold caps, lanterns at the back corners and a taegeuk in its middle
-function cliffEntrySprite(dx,dy,frame){return cliffSprite(`entry|${dx}|${dy}|${frame}`,32,32,(u,v)=>{const gu=dx*32+u,gv=dy*32+v,side=dx===0||dx===6,back=dy===4;
-  if(side&&back){const cu=u-15.5,cv=v-15.5,r=Math.max(Math.abs(cu),Math.abs(cv));if(r>13.5)return r>14.5?'#1a1410':'#c9a14a';if(r>11.5)return r>12.5?'#6e2318':'#9a3324';
-    if(Math.abs(cu)<1||Math.abs(cv)<1)return '#5a1a12';const g=Math.hypot(cu,cv)/11;return g<.35?(frame?'#fff8e0':'#fff0c8'):g<.7?(frame?'#ffd890':'#f8c870'):(frame?'#e89a50':'#d88a40')}
+function cliffEntrySprite(dx,dy,frame){return cliffSprite(`entry|${dx}|${dy}|${frame}`,32,32,(u,v)=>{const gu=dx*32+u,gv=dy*32+v,side=dx===0||dx===6;
   if(side){const ru=dx===0?u:31-u,post=gv%32<6;
     if(ru<4)return ru===0?'#141210':ru===1?'#4a4540':'#2a2724';
     if(ru<22){if(post){const pv=gv%32;if(pv===0||pv===5)return '#6e5320';return ru<8?'#f0d890':ru>18?'#8a6a28':'#c9a14a'}const t=(ru-4)/18;return t<.12?'#5e1a12':t<.3?'#c45a42':t<.6?'#a63a2c':t<.9?'#8e2f22':'#6e2318'}
     if(ru<26)return ru===22?'#3a120c':cliffMul(cliffPlank(gu,gv,false,1761),.55);return cliffPlank(gu,gv,false,1761)}
-  if(back){if(v<4)return v===0?cliffMul(cliffPlank(gu,gv,false,1761),.6):'#3a120c';if(v<6)return v===4?'#f0d890':'#c9a14a';if(v<15){const t=(v-6)/9;return t<.25?'#c45a42':t<.7?'#a63a2c':'#8e2f22'}
-    if(v===15)return '#c9a14a';if(v<26){const m=gu%16;const dm=Math.abs(m-8)+Math.abs(v-20.5);if(dm<1.5)return '#f0d890';if(dm<3)return '#c9a14a';if(v===16||v===25)return '#8e2f22';return m<2?'#2f5650':v<21?'#4f8f7c':'#3e7a64'}
-    if(v<28)return '#a63a2c';return v===31?'#140c08':'#3a1a12'}
   const cu=gu-112,cv=gv-64,r=Math.hypot(cu,cv);
   if(r<24){if(r>=21){const lit=cu+cv<0;return r>=23?'#4a3818':lit?(r<22?'#f0d890':'#c9a14a'):(r<22?'#a8843e':'#7a5e28')}if(r>=20)return '#2a1c12';
     const red=Math.hypot(cu+10,cv)<10?true:Math.hypot(cu-10,cv)<10?false:cv<0;const sh=(cu+cv)/40;return red?cliffMix('#b8402e','#7a2420',.5+sh):cliffMix('#3a5a92','#1e3462',.5+sh)}
@@ -185,6 +180,8 @@ function cliffFloorZoneAt(x,y,z){if(CLIFF_FLOOR_OF[z])return CLIFF_FLOOR_OF[z];
   if(z==='D'){for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const n=cliffZone(x+dx,y+dy);if(CLIFF_FLOOR[n])return n}return 'd'}return CLIFF_FLOOR[z]?z:'d'}
 function drawCliffTile(base,t,px,py,x,y,time,props){
   const z=cliffZone(x,y),now=FX.frameNow||performance.now(),tile=state.map[y][x];
+  // the meadow, its hedges, the lava moat and the drawbridge keep the game's own terrain art
+  if('pHmq'.includes(z))return false;
   if(z==='E'){const r=(state.rafts||[]).find(r=>r.f16Lift==='entry');if(r&&x>=r.x&&x<r.x+7&&y>=r.y&&y<r.y+5)X.drawImage(cliffEntrySprite(x-r.x,y-r.y,Math.floor(now/300)%2),px,py);else drawCliffShaft(px,py,x,y,26,7);return true}
   if(z==='%'){X.drawImage(cliffWallTop(x,y,'W'),px,py);X.drawImage(cliffSlitSprite(cliffSlitDir(x,y),(state.floor16.volleys||[]).some(v=>v.aim&&v.from?.x===x&&v.from?.y===y)?1:0),px,py);return true}
   if(z==='x'&&tile===TT.VOID){drawCliffWell(px,py,x,y);return true}
