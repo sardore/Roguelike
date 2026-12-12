@@ -1,7 +1,7 @@
 // 16층 · 단성(段城). 경계대가 철수 명령을 받고 버린 성채의 안쪽이다. 길은 한 줄의 U자다: 남쪽 승강장에서 서쪽 줄기를 따라 다섯 단을 올라
 // 북쪽 장대에서 꺾고, 동쪽 줄기를 따라 방을 차례로 내려와 출구 계단에 닿는다. 단과 단 사이는 석축(R)이 가른다.
 // 길은 열쇠 둘로 묶인다.
-//   0단 대문간    오르는 계단은 철제 열쇠 문 뒤. 철제 열쇠는 동쪽 열쇠걸이 위병소에 걸려 있다: 떼면 철창이 내려오고 감실의 경계병이 깬다
+//   0단 대문간    오르는 계단은 철제 열쇠 문 뒤. 철제 열쇠는 서쪽 열쇠걸이 위병소에 걸려 있다: 떼면 철창이 내려오고 감실의 경계병이 깬다
 //   1단 문루      옹성: 바깥문과 안문이 번갈아 열리고(옹성 안 도르래), 벽의 총안이 한 턴 겨누고 다음 턴 쏜다
 //   2단 회랑      청옥 열쇠는 동쪽 무기고: 무너지는 마루로만 들어가고, 안에서만 열리는 빗장문으로 나온다
 //   3단 내궁      큰 계단 위 큰 벽(일곱 턴에 두 턴 열리고, 닫힐 때 선 자를 짓누른다), 우물 위 빛판 다리.
@@ -12,7 +12,7 @@
 //      K 장대 문 · P 빗장문 · Q 철창 · Y 철제 열쇠 문 · J 청옥 열쇠 문 · n 감실 · D 문
 const CLIFFKEEP16=Object.freeze({size:[52,120],start:{x:6,y:88},bell:{x:13,y:17},lever:{x:13,y:46},entry:{x:22,top:54,bottom:65},
   landing:{x:23,y:70,w:5,h:4},moat:{y0:74,y1:83},bridge:{x:24,w:3},cipher:{x:23,y:84},
-  keys:{iron:{x:38,y:58},jade:{x:29,y:30}},guards:[[8,15],[18,15],[8,20],[18,20]],ambush:{x:33,y:55,w:11,h:6}});
+  keys:{iron:{x:14,y:58},jade:{x:29,y:30}},guards:[[8,15],[18,15],[8,20],[18,20]],ambush:{x:9,y:55,w:11,h:6}});
 const CLIFF_HEIGHT=Object.freeze({a:0,b:0,E:0,n:0,Q:0,p:0,H:0,m:0,q:0,c:1,o:1,O:1,Y:1,d:2,e:2,x:2,P:2,I:2,f:3,h:3,J:3,G:3,L:3,g:4,K:4});
 
 
@@ -74,7 +74,7 @@ const CLIFF_STAMPS=Object.freeze([
   {"name":"shaft","x":21,"y":54,"rows":["WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW","WEEEEEEEW"],"furn":[],"regs":[]},
   {"name":"westT2","x":17,"y":25,"rows":["RvvvLLvvvR#######","RvvvLLvvvR#######","RvvvLLvvvR#######","WvvvLLvvvWdddddW#","WvvvLLvvvWdddddW#","WvvvLLvvvWdddddW#","WWWWddWWWWdddddW#","dddddddddPdddddW#","WddddddddWdddddW#","WWWWWDWWWWWWDWWW#","WeeeeeeeeWxxxxxW#","WeeeeeeeeWxxxxxW#","DeeeeeeeeWxxxxxW#","WeeeeeeeeDxxxxxW#","WeeeeeeeeWxxxxxW#","WeeeeeeeeWxxxxxW#","WWWWWWWWWWxxxxxW#"],"furn":[["rack",31,28],["rack",29,28],["rack",27,28],["armor",31,31],["crate",27,30],["jar",24,33],["jar",19,33],["bed",24,36],["bed",24,40],["bed",20,40],["jar",18,35],["lamp",25,35]],"regs":[["무기고","d",[27,28,5,6]],["마루 숙소","e",[18,35,8,6]]]},
   {"name":"apse","x":27,"y":15,"rows":["Wfffff#","Wfffff#","Dfffff#","Wfffff#","Wfffff#"],"furn":[["statue",32,16],["statue",32,18],["lamp",29,15],["lamp",29,19]],"regs":[["감실","f",[28,15,5,5]]]},
-  {"name":"rack","x":32,"y":54,"rows":["WWWWWWQWWWWWW","WnaaaaaaaaanW","WaaaaaaaaaaaW","WaaaaaaaaaaaW","WaaaaaaaaaaaW","WaaaaaaaaaaaW","WnaaaaaaaaanW","WWWWWWWWWWWWW"],"furn":[["pillar",36,57],["pillar",40,57]],"regs":[]}
+  {"name":"rack","x":8,"y":54,"rows":["WWWWWWQWWWWWW","WnaaaaaaaaanW","WaaaaaaaaaaaW","WaaaaaaaaaaaW","WaaaaaaaaaaaW","WaaaaaaaaaaaW","WnaaaaaaaaanW","WWWWWWWWWWWWW"],"furn":[["pillar",16,57],["pillar",12,57]],"regs":[]}
 ]);
 
 // The rooms around the fixed mechanism blocks are generated each run. Each tier is a short chain of rooms of random size and height, joined by doors,
@@ -108,13 +108,14 @@ function cliffKeepRooms(R){
   const ante=room('옹성 앞방',22,ri(44,45),49,4,'c',1);
   if(!bad){for(let x=22;x<25;x++){Z[50][x]='Y';Z[51][x]='S'}Z[51][21]='R';Z[51][25]='R'}
   // 0단: the courtyard round the shaft and the key yard in front of the rack
-  const court=room('정문 마당',22,52,53,9,'a',0),key=room('열쇠 안뜰',32,52,53,9,'a',1);
-  // the east descent: from the 장대's east door through five rooms of random size to the stairs, each lower than the last
+  const court=room('정문 마당',22,52,53,9,'a',0),key=room('열쇠 안뜰',12,52,53,9,'a',1);
+  // the east descent: from the 장대's east door through seven rooms of random size to the stairs, each lower than the last
   const r1=room('후원',21,3,ri(8,9),9,'f',1),r2=room('후원 동청',31,ri(3,4),ri(8,9),ri(6,8),'f',1),r3=room('회랑 앞뜰',ri(35,36),12,ri(16,17),ri(10,12),'d',1),
-    r4=room('후궁 마당',ri(37,39),20,ri(25,26),ri(10,11),'d',1),r5=room('창고 마당',ri(35,37),29,ri(34,35),ri(10,12),'c',1),r6=room('하원',ri(37,39),38,44,ri(9,11),'a',1);
+    r4=room('후궁 마당',ri(37,39),20,ri(25,26),ri(10,11),'d',1),r5=room('창고 마당',ri(35,37),29,ri(34,35),ri(10,12),'c',1),r6=room('하원',ri(37,39),38,43,ri(9,11),'c',1),
+    r7=room('외원',ri(36,38),46,51,ri(10,12),'a',1),r8=room('남문 마당',ri(38,40),54,60,ri(9,10),'a',1);
   if(bad)return null;
-  joinH(court,key);joinH(r1,r2);joinV(r2,r3);joinV(r3,r4);joinV(r4,r5);joinV(r5,r6);closet(ante,'east');closet(key,'east');closet(r4,'east');
-  return{Z,P,regions,ambushes,furniture,rooms,bad,tier1:{x:ante.x+(ante.w>>1),y:ante.y+2},exit:{x:r6.x+(r6.w>>1),y:r6.yr-1}};
+  joinH(key,court);joinH(r1,r2);joinV(r2,r3);joinV(r3,r4);joinV(r4,r5);joinV(r5,r6);joinV(r6,r7);joinV(r7,r8);closet(ante,'east');closet(r4,'east');
+  return{Z,P,regions,ambushes,furniture,rooms,bad,tier1:{x:ante.x+(ante.w>>1),y:ante.y+2},exit:{x:r8.x+(r8.w>>1),y:r8.yr-1}};
 }
 
 function cliffKeepPlan(R){
