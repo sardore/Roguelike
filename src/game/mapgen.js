@@ -160,7 +160,7 @@ plannedPath({key980,in980,planned980},){
 },
 mechanicalReach({expectedBlink981,key980,reachPass981,raftDockPairs981,tileReveal981,blinkBlock981,in980},opt={}){
     // 16층 단성 runs on timed and switched machinery the generic walk cannot see; the floor answers with its own reach
-    const keep16=globalThis.__MANRU_CLIFFKEEP16__;if(keep16?.active?.()){const u=opt.unlock!==false,cells=keep16.reach({iron:u,jade:u,brass:u,lift:true,airlock:true,gate:true,light:true,slam:true,crumble:true},opt.start||state.fixedStart||state.player);return{cells,exit:cells.has(key980(state.stairs.x,state.stairs.y)),count:cells.size,range:0}}
+    const keep16=globalThis.__MANRU_CLIFFKEEP16__;if(keep16?.active?.()){const u=opt.unlock!==false,cells=keep16.reach({iron:u,jade:u,airlock:true,gate:true,light:true,slam:true,crumble:true},opt.start||state.fixedStart||state.player);return{cells,exit:cells.has(key980(state.stairs.x,state.stairs.y)),count:cells.size,range:0}}
     const start=opt.start||{x:state.player.x,y:state.player.y},range=opt.blinkRange??expectedBlink981(),unlock=opt.unlock!==false,withRafts=opt.rafts!==false,withPortals=opt.portals!==false;
     const seen=new Set(),q=[];if(reachPass981(start.x,start.y,{unlock,openBoss:opt.openBoss})){seen.add(key980(start.x,start.y));q.push(start)}
     const raftPairs=withRafts?raftDockPairs981({unlock,openBoss:opt.openBoss}):[];
@@ -3116,7 +3116,7 @@ function movePlayer(dx,dy,{automatic=false}={}){
 }
   const SIZE60={
     2:[87,57],4:[85,55],5:[73,51],6:[89,59],8:[87,57],10:[75,53],11:[93,63],13:[89,59],15:[75,53],
-    16:[76,120],18:[93,61],20:[111,85],21:[99,67],22:[95,65],23:[139,99],24:[95,63],25:[89,59]
+    16:[58,120],18:[93,61],20:[111,85],21:[99,67],22:[95,65],23:[139,99],24:[95,63],25:[89,59]
   };
   function qaClearHostiles60(){const n=(state.monsters||[]).filter(m=>m.hp>0).length;state.monsters=[];return n}
   function qaF24VisualTargets60(){

@@ -26,7 +26,7 @@ function cliffVoronoi(wx,wy,S,seed){const cx=Math.floor(wx/S),cy=Math.floor(wy/S
 // rock and plain wall that sit wholly inside the mass are left to the background like every other floor's walls; the retaining faces (R), slits and the great wall are always drawn
 function cliffRockMass(x,y){const z=cliffZone(x,y);return z==='#'||z==='W'}
 function cliffSolid(z){return z==='#'||z==='W'||z==='R'||z==='%'}
-function cliffHollow(z){return z==='v'||z==='L'||z==='l'||z==='E'}
+function cliffHollow(z){return z==='v'||z==='L'||z==='E'}
 // darkness falling off into a pit: colour c at depth t (0 lit .. 1 black), dithered so there is no band
 function cliffFade(c,t,u,v){return t>=1||cliffDither(u,v)<t*t?'#080706':cliffMul(c,1-t*.75)}
 
@@ -121,11 +121,6 @@ function drawCliffShaft(px,py,x,y,x0,w){X.drawImage(cliffShaftSprite(x-x0,w,clif
 function cliffPlank(gu,gv,horizontal,seed){const a=horizontal?gv:gu,b=horizontal?gu:gv,band=Math.floor(a/8),la=a%8,seg=Math.floor((b+band*29)/56),lb=(b+band*29)%56,h=hash2(band,seg,seed);
   if(la===0||lb===0)return '#2e2014';if(la===1)return '#9a7a50';if(lb===3&&(la===3||la===5))return '#c8b090';if(lb===2&&(la===3||la===5))return '#3a2a18';
   return cliffRamp(['#5e4329','#68492d','#735132','#7d5937','#87613c'],.15+h*.5+cliffNoise(horizontal?gu/16:gu/1.5,horizontal?gv/1.5:gv/16,seed+1)*.35,gu,gv)}
-// the east lift's deck: planks in an iron frame, a pulley ring in the middle
-function cliffLiftSprite(dx,dy){return cliffSprite(`lift|${dx}|${dy}`,32,32,(u,v)=>{const gu=dx*32+u,gv=dy*32+v,e=Math.min(gu,gv,95-gu,95-gv);
-  if(e<4){if(e===0)return '#1a1816';if(e===1)return '#6a645a';if((gu+gv)%12===6&&e===2)return '#c0aa80';return e===2?'#3e3a35':'#2a2724'}
-  const r=Math.hypot(gu-47.5,gv-47.5);if(r<11&&r>6){const lit=(gu-47.5)+(gv-47.5)<0;return r<7||r>10?'#5a4520':lit?'#e8cc7a':'#a8843e'}if(r<=6)return r<2.5?'#3a3632':'#1e1b18';
-  return cliffPlank(gu,gv,true,1751)})}
 // 대승강장: a 7×5 deck walled west, east and south by a lacquered parapet with gold caps, lanterns at the back corners and a taegeuk in its middle
 function cliffEntrySprite(dx,dy,frame){return cliffSprite(`entry|${dx}|${dy}|${frame}`,32,32,(u,v)=>{const gu=dx*32+u,gv=dy*32+v,side=dx===0||dx===6;
   if(side){const ru=dx===0?u:31-u,post=gv%32<6;
@@ -168,7 +163,7 @@ function cliffRailSprite(mask,marble){const R=marble?['#ffffff','#f1ece1','#d8d2
 function cliffSlitSprite(dir,hot){return cliffSprite(`slit|${dir}|${hot}`,32,32,(u,v)=>{const [a,b]=dir==='N'?[v,u]:dir==='S'?[31-v,u]:dir==='W'?[u,v]:[31-u,v],c=Math.abs(b-15.5),half=a<14?7-a*.42:1.4;
   if(a>24)return null;if(c<half){if(a>=14)return hot?(c<.7?'#ffe0a0':'#d8602e'):'#050404';return cliffDither(u,v)<a/16?'#0b0908':'#1a1511'}
   if(c<half+1.2)return a<14?(b<15.5?'#a59a86':'#3a2e24'):hot?'#7a3a20':'#5a5043';return null})}
-function cliffSlitDir(x,y){const room=z=>z==='o'||z==='t';return room(cliffZone(x,y-1))?'N':room(cliffZone(x,y+1))?'S':room(cliffZone(x-1,y))?'W':'E'}
+function cliffSlitDir(x,y){const room=z=>z==='o';return room(cliffZone(x,y-1))?'N':room(cliffZone(x,y+1))?'S':room(cliffZone(x-1,y))?'W':'E'}
 // the cell a slit has marked: red corner brackets and a cross, drawn under whoever stands there
 function cliffAimSprite(f){return cliffSprite(`aim|${f}`,32,32,(u,v)=>{const e=Math.min(u,v,31-u,31-v),cu=Math.abs(u-15.5),cv=Math.abs(v-15.5),corner=Math.min(u,31-u)<8&&Math.min(v,31-v)<8;
   if(e<2&&corner)return e===0?'#5a1a10':f?'#ff6a4a':'#d8402a';const d=Math.abs(cu-cv);if(d<1.2&&cu<7&&cu>2)return f?'#ff8a5a':'#c8402a';return null})}
@@ -193,7 +188,6 @@ function drawCliffTile(base,t,px,py,x,y,time,props){
   if(z==='R'){X.drawImage(cliffRetaining(x,y),px,py);return true}
   if(z==='v'){drawCliffWell(px,py,x,y);return true}
   if(z==='L'){drawCliffLightPanel(px,py,x,y,tile===TT.MOON_STONE,now);return true}
-  if(z==='l'){drawCliffShaft(px,py,x,y,state.floor16.plan.lift.x,3);const r=(state.rafts||[]).find(r=>r.f16Lift==='lift'&&x>=r.x&&x<r.x+3&&y>=r.y&&y<r.y+3);if(r)X.drawImage(cliffLiftSprite(x-r.x,y-r.y),px,py);return true}
   if(z==='G'){drawCliffSlam(px,py,x,y,tile===TT.WALL);return true}
   if(z==='S')X.drawImage(cliffStairSprite(cliffH(x,y)??2,cliffZone(x-1,y)!=='S'?1:0,cliffZone(x+1,y)!=='S'?1:0,x),px,py);
   else X.drawImage(cliffFloor(cliffFloorZoneAt(x,y,z),x,y,cliffShadowMask(x,y)),px,py);
