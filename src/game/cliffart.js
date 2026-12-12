@@ -90,14 +90,16 @@ const CLIFF_WALLFACE=Object.freeze({
   2:{plaster:['#a89a7b','#b6a888','#c4b697','#d0c3a5'],beam:['#24180e','#3a271a','#4a3322','#6a4c33'],post:['#2e1d11','#4e3322','#5e3f2a','#7a5638'],band:false,base:['#5e584e','#8a8374','#a49d8e']},
   1:{plaster:['#897c63','#978a6f','#a39579','#b0a386'],beam:['#24180e','#3a271a','#4a3322','#6a4c33'],post:['#2e1d11','#4e3322','#5e3f2a','#7a5638'],band:false,base:['#4a453e','#6e685d','#857f73']},
   0:{plaster:['#766a53','#82765d','#8e8167','#9a8d72'],beam:['#1e140b','#33241a','#3f2d20','#5a422e'],post:['#2a1a0e','#4a3222','#56392a','#6e4c34'],band:false,base:['#3e3a34','#5e584e','#736d62']}});
-function cliffWallFrontSprite(h,L,R,x){const T=CLIFF_WALLFACE[Math.min(3,Math.max(0,h))];return cliffSprite(`wf|${h}|${L}|${R}|${x}`,32,22,(u,v)=>{const wx=x*32+u;
+function cliffWallFrontSprite(h,L,R,x){const T=CLIFF_WALLFACE[Math.min(3,Math.max(0,h))];return cliffSprite(`wf|${h}|${L}|${R}|${x}`,32,32,(u,v)=>{const wx=x*32+u;
   if(v===0)return T.beam[0];if(v===1)return T.beam[3];if(v<=4){const g=cliffNoise(wx/5,v*1.7,1722);return g>.66?T.beam[2]:g<.28?T.beam[0]:T.beam[1]}if(v===5)return T.beam[0];
   let top=6;if(T.band){if(v<=9){const m=wx%16;if(v===6||v===9)return m===0?'#c9a14a':'#8e2f22';const dm=Math.abs(m-8)+Math.abs(v-7.5);if(dm<1.5)return '#f0d890';if(dm<2.6)return '#c9a14a';if(m<2||m>14)return '#2f5650';return v===7?'#4f8f7c':'#3e7a64'}top=10}
-  if(v===19)return T.base[2];if(v===20)return T.base[1];if(v===21)return T.base[0];
+  if(v===29)return T.base[2];if(v===30)return T.base[1];if(v===31)return T.base[0];
   if(L&&u<5)return u===0?T.post[0]:u===1?T.post[3]:u===4?T.post[1]:T.post[2];if(R&&u>26)return u===31?T.post[0]:u===27?T.post[3]:u===30?T.post[1]:T.post[2];
-  if(v===top)return T.plaster[0];const t=(v-top)/(19-top),n=cliffNoise(wx/4,v/4,1721);return cliffRamp(T.plaster,.9-t*.55+(n-.5)*.35,wx,v)})}
-function drawCliffWallFront(x,y){const h=cliffH(x,y+1)??0,L=cliffZone(x-1,y)!==cliffZone(x,y)||!cliffSolid(cliffZone(x-1,y+1))||x%3===0,R=cliffZone(x+1,y)!==cliffZone(x,y)||!cliffSolid(cliffZone(x+1,y+1));
-  X.drawImage(cliffWallFrontSprite(h,L?1:0,R?1:0,x),x*32,(y+1)*32)}
+  if(v===top)return T.plaster[0];const t=(v-top)/(29-top),n=cliffNoise(wx/4,v/4,1721);return cliffRamp(T.plaster,.9-t*.55+(n-.5)*.35,wx,v)})}
+// a wall whose south side is open shows its dressed face inside its own cell
+function drawCliffWallFace(x,y){const h=cliffH(x,y+1)??0,L=cliffZone(x-1,y)!==cliffZone(x,y)||!cliffSolid(cliffZone(x-1,y+1))||x%3===0,R=cliffZone(x+1,y)!==cliffZone(x,y)||!cliffSolid(cliffZone(x+1,y+1));
+  X.drawImage(cliffWallFrontSprite(h,L?1:0,R?1:0,x),x*32,y*32)}
+function cliffFaceOpen(x,y){const z=cliffZone(x,y+1);return !cliffSolid(z)&&!cliffHollow(z)}
 
 // ---------------- openings: wells, shafts, light panels, the great wall ----------------
 function cliffPitSprite(key,face,left,right,T,x){return cliffSprite(key,32,32,(u,v)=>{const wx=x*32+u;
@@ -185,9 +187,9 @@ function drawCliffTile(base,t,px,py,x,y,time,props){
   // the meadow, its hedges, the lava moat and the drawbridge keep the game's own terrain art
   if('pHmq'.includes(z))return false;
   if(z==='E'){const r=(state.rafts||[]).find(r=>r.f16Lift==='entry');if(r&&x>=r.x&&x<r.x+7&&y>=r.y&&y<r.y+5)X.drawImage(cliffEntrySprite(x-r.x,y-r.y,Math.floor(now/300)%2),px,py);else drawCliffShaft(px,py,x,y,state.floor16.plan.entry.x,7);return true}
-  if(z==='%'){X.drawImage(cliffWallTop(x,y,'W'),px,py);X.drawImage(cliffSlitSprite(cliffSlitDir(x,y),(state.floor16.volleys||[]).some(v=>v.aim&&v.from?.x===x&&v.from?.y===y)?1:0),px,py);return true}
+  if(z==='%'){if(cliffFaceOpen(x,y))drawCliffWallFace(x,y);else X.drawImage(cliffWallTop(x,y,'W'),px,py);X.drawImage(cliffSlitSprite(cliffSlitDir(x,y),(state.floor16.volleys||[]).some(v=>v.aim&&v.from?.x===x&&v.from?.y===y)?1:0),px,py);return true}
   if(z==='x'&&tile===TT.VOID){drawCliffWell(px,py,x,y);return true}
-  if(z==='#'||z==='W'||tile===TT.WALL&&!'RG'.includes(z)){X.drawImage(cliffWallTop(x,y,z==='#'?'#':'W'),px,py);return true}
+  if(z==='#'||z==='W'||tile===TT.WALL&&!'RG'.includes(z)){if(z!=='#'&&cliffFaceOpen(x,y))drawCliffWallFace(x,y);else X.drawImage(cliffWallTop(x,y,z==='#'?'#':'W'),px,py);return true}
   if(z==='R'){X.drawImage(cliffRetaining(x,y),px,py);return true}
   if(z==='v'){drawCliffWell(px,py,x,y);return true}
   if(z==='L'){drawCliffLightPanel(px,py,x,y,tile===TT.MOON_STONE,now);return true}
@@ -195,8 +197,6 @@ function drawCliffTile(base,t,px,py,x,y,time,props){
   if(z==='G'){drawCliffSlam(px,py,x,y,tile===TT.WALL);return true}
   if(z==='S')X.drawImage(cliffStairSprite(cliffH(x,y)??2,cliffZone(x-1,y)!=='S'?1:0,cliffZone(x+1,y)!=='S'?1:0,x),px,py);
   else X.drawImage(cliffFloor(cliffFloorZoneAt(x,y,z),x,y,cliffShadowMask(x,y)),px,py);
-  // the front of the wall to the north stands over the top of this cell, under any furniture drawn later in the prop pass
-  if('#W%'.includes(cliffZone(x,y-1)))drawCliffWallFront(x,y-1);
   drawCliffMarks(px,py,x,y,now);
   let rail=0;if(z!=='S'&&z!=='x'){if(cliffHollow(cliffZone(x,y+1)))rail|=1;if(cliffHollow(cliffZone(x,y-1)))rail|=2;if(cliffHollow(cliffZone(x+1,y)))rail|=4;if(cliffHollow(cliffZone(x-1,y)))rail|=8}
   if(rail&&!'lE'.includes(cliffZone(x,y+1))&&!'lE'.includes(cliffZone(x,y-1)))X.drawImage(cliffRailSprite(rail,(cliffH(x,y)??0)>=3?1:0),px,py);
