@@ -13,7 +13,7 @@
 // 구역: # 바위 · W 벽 · % 총안 · R 석축 · a 전돌 · b/e 마루 · c 박석 · o 옹성 · d 회랑 · x 무너지는 마루 · t 총안 복도 · f 대리석
 //      h 종각 대청 · g 판석 · S 계단 · E 대승강장 갱도 · v 우물 · l 승강 갱도 · L 빛판 · G 큰 벽 · I 옹성 안문 · O 옹성 바깥문
 //      K 장대 문 · A 암문 · P 빗장문 · Q 철창 · Y 철제 열쇠 문 · J 청옥 열쇠 문 · B 황동 열쇠 문 · n 감실 · D 문
-const CLIFFKEEP16=Object.freeze({size:[76,120],start:{x:43,y:117},exit:{x:43,y:4},bell:{x:43,y:17},lever:{x:43,y:46},engine:{x:63,y:44},entry:{x:40,top:54,bottom:65},
+const CLIFFKEEP16=Object.freeze({size:[76,120],start:{x:24,y:88},exit:{x:43,y:4},bell:{x:43,y:17},lever:{x:43,y:46},engine:{x:63,y:44},entry:{x:40,top:54,bottom:65},
   landing:{x:41,y:70,w:5,h:4},moat:{y0:74,y1:83},bridge:{x:42,w:3},cipher:{x:41,y:84},
   keys:{iron:{x:56,y:58},jade:{x:27,y:30}},guards:[[38,15],[48,15],[38,20],[48,20]],ambush:{x:51,y:55,w:11,h:6}});
 const CLIFF_HEIGHT=Object.freeze({a:0,b:0,E:0,n:0,Q:0,B:0,p:0,H:0,m:0,q:0,c:1,o:1,O:1,Y:1,d:2,e:2,x:2,t:2,P:2,I:2,A:2,f:3,h:3,J:3,G:3,L:3,g:4,K:4});
@@ -21,47 +21,49 @@ const CLIFF_HEIGHT=Object.freeze({a:0,b:0,E:0,n:0,Q:0,B:0,p:0,H:0,m:0,q:0,c:1,o:
 
 
 function cliffRand(R){return(a,b)=>a+Math.floor(R()*(b-a+1))}
-// 대승강장 landing, the lava moat with its drawbridge, and the garden where the player begins. The garden is a band as wide as the keep's axis and reads south to
-// north: a hedge maze built as four terraces stacked on top of each other, each cut into chambers by hedge dividers, with the way up to the next terrace
-// alternating between the east and west end; then an open meadow of ponds, hedge clumps and a ruined gazebo; then the moat and the bridge.
+// 대승강장 landing, the lava moat with its drawbridge, and the garden where the player begins. The garden is the keep's whole width and has two halves:
+// a hedge maze in the west (the player starts at its top and works down through eight terraces to its bottom-right exit) and an open meadow in the east of
+// ponds, hedge clumps and a ruined gazebo, which the player crosses from the maze's exit up to the moat and the bridge.
 function cliffApproach(Z,R,regions,ambushes,furniture){
-  const G=CLIFFKEEP16,ri=cliffRand(R),L=G.landing,M=G.moat,B=G.bridge,top=M.y1+1,bot=118,gx0=22,gx1=72,belt=102;
+  const G=CLIFFKEEP16,ri=cliffRand(R),L=G.landing,M=G.moat,B=G.bridge,top=M.y1+1,bot=118,gx0=22,gx1=72,mzx=38;
   for(let y=L.y;y<L.y+L.h;y++){Z[y][L.x-1]='W';Z[y][L.x+L.w]='W';for(let x=L.x;x<L.x+L.w;x++)Z[y][x]='a'}
   for(let y=M.y0;y<=M.y1;y++)for(let x=gx0;x<=gx1;x++)Z[y][x]=x>=B.x&&x<B.x+B.w?'q':'m';
   for(let y=top;y<=bot;y++)for(let x=gx0;x<=gx1;x++)Z[y][x]='H';
   const set=(x,y,z)=>{if(x>=gx0&&x<=gx1&&y>=top&&y<=bot)Z[y][x]=z},fill=(x,y,w,h,z)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)set(xx,yy,z)},
     clear=(x,y,w,h)=>{for(let yy=y-1;yy<=y+h;yy++)for(let xx=x-1;xx<=x+w;xx++)if(Z[yy]?.[xx]!=='p')return false;return true};
   fill(B.x-3,top,B.w+6,1,'p');
-  // four terraces of three rows, a hedge wall between them. A sealed three-by-three pocket sits at the west end of the second terrace and at the east end of the third.
-  const xa=gx0+1,xb=gx1-1,rows=[115,111,107,103],gaps=[],pocketAt=[{side:'w'},{side:'e'}];
-  const terraces=rows.map((y,k)=>{const pk=k===1?'w':k===2?'e':null,x0=pk==='w'?xa+4:xa,x1=pk==='e'?xb-4:xb;fill(xa,y,xb-xa+1,3,'p');return{k,y,x0,x1,pk}});
-  // the way up from terrace k: a two-wide gap in the wall above it, at the east end, the west end, the east end again, and finally in the middle
-  const upX=[ri(xb-12,xb-6),ri(xa+6,xa+12),ri(xb-12,xb-6),G.start.x-1];
-  terraces.forEach((t,k)=>{const wy=t.y-1;fill(upX[k],wy,2,1,'p');gaps.push({x:upX[k],y:wy});if(k<3&&R()<.5){const x=ri(t.x0+3,t.x1-4);if(Math.abs(x-upX[k])>5&&!terraces[k+1].pk){fill(x,wy,2,1,'p');gaps.push({x,y:wy})}}});
-  // dividers cut each terrace into chambers; every divider has one gap so the chambers stay a chain
-  for(const t of terraces){let x=t.x0+ri(3,5);const cuts=[];while(x<t.x1-3){if(!gaps.some(g=>g.y>=t.y-1&&g.y<=t.y+3&&Math.abs(g.x-x)<3)&&Math.abs(x-G.start.x)>2){cuts.push(x)}x+=ri(4,6)}
+  // the maze: eight terraces of three rows with a hedge wall between them. The way down from each terrace is a two-wide gap in the wall below it, at the east end and
+  // the west end in turn; a sealed three-by-three pocket sits at the west end of the fourth terrace and the east end of the seventh
+  const xa=gx0+1,xb=mzx-1,ys=[87,91,95,99,103,107,111,115],gaps=[];
+  const terraces=ys.map((y,k)=>{const pk=k===3?'w':k===6?'e':null;fill(xa,y,xb-xa+1,3,'p');return{k,y,x0:pk==='w'?xa+4:xa,x1:pk==='e'?xb-4:xb,pk}});
+  terraces.forEach((t,k)=>{if(!k)return;const x=k%2?ri(xb-8,xb-4):ri(xa+4,xa+8);fill(x,t.y-1,2,1,'p');gaps.push({x,y:t.y-1});
+    if(R()<.5){const x2=k%2?ri(xa+4,xa+7):ri(xb-8,xb-5);if(Math.abs(x2-x)>6&&!t.pk){fill(x2,t.y-1,2,1,'p');gaps.push({x:x2,y:t.y-1})}}});
+  fill(mzx,ys[7]+ri(0,1),1,2,'p');gaps.push({x:mzx,y:ys[7]+1});
+  // dividers cut each terrace into chambers, every divider with one gap so the chambers stay a chain; short hedge stubs make the chambers wind
+  for(const t of terraces){let x=t.x0+ri(3,5);const cuts=[];while(x<t.x1-3){if(!gaps.some(g=>g.y>=t.y-1&&g.y<=t.y+3&&Math.abs(g.x-x)<3)&&!(t.k===0&&Math.abs(x-G.start.x)<3))cuts.push(x);x+=ri(4,6)}
     let low=R()<.5;for(const x of cuts){fill(x,t.y,1,3,'H');const gy=t.y+(low?2:0);low=!low;set(x,gy,'p');gaps.push({x,y:gy})}
-    let fromTop=R()<.5;for(let sx=t.x0+2;sx<t.x1-1;sx+=ri(3,4)){if(gaps.some(g=>Math.abs(g.x-sx)<3&&g.y>=t.y-1&&g.y<=t.y+3)||[0,1,2].some(r=>Z[t.y+r][sx-1]==='H'||Z[t.y+r][sx+1]==='H')||Math.abs(sx-G.start.x)<3&&t.k===0)continue;
+    let fromTop=R()<.5;for(let sx=t.x0+2;sx<t.x1-1;sx+=ri(3,4)){if(gaps.some(g=>Math.abs(g.x-sx)<3&&g.y>=t.y-1&&g.y<=t.y+3)||Z[t.y][sx-1]==='H'||Z[t.y][sx+1]==='H'||(t.k===0&&Math.abs(sx-G.start.x)<3))continue;
       fill(sx,fromTop?t.y:t.y+1,1,2,'H');fromTop=!fromTop}
-    if(t.pk){const px=t.pk==='w'?xa:xb-2,dx=t.pk==='w'?xa+3:xb-3,cells=[];fill(px,t.y,3,3,'p');for(let yy=t.y;yy<t.y+3;yy++)for(let xx=px;xx<px+3;xx++)cells.push({x:xx,y:yy});
-      fill(dx,t.y,1,3,'H');const nx=t.pk==='w'?dx+1:dx-1;
-      ambushes.push({id:`maze${ambushes.filter(a=>a.id.startsWith('maze')).length+1}`,kind:'burst',state:'idle',trigger:{x:t.pk==='w'?dx+1:dx-4,y:t.y,w:4,h:3},burst:[{x:dx,y:t.y+1}],openZone:'p',pocket:cells,msg:'생울타리가 갈라지며 숨어 있던 것들이 우르르 뛰쳐나온다!'});void nx}}
+    if(t.pk){const px=t.pk==='w'?xa:xb-2,dx=t.pk==='w'?xa+3:xb-3,cells=[];fill(px,t.y,3,3,'p');for(let yy=t.y;yy<t.y+3;yy++)for(let xx=px;xx<px+3;xx++)cells.push({x:xx,y:yy});fill(dx,t.y,1,3,'H');
+      ambushes.push({id:`maze${ambushes.filter(a=>a.id.startsWith('maze')).length+1}`,kind:'burst',state:'idle',trigger:{x:t.pk==='w'?dx+1:dx-4,y:t.y,w:4,h:3},burst:[{x:dx,y:t.y+1}],openZone:'p',pocket:cells,msg:'생울타리가 갈라지며 숨어 있던 것들이 우르르 뛰쳐나온다!'})}}
   for(const t of terraces)for(let x=t.x0;x<=t.x1;x++)if(R()<.05&&[-1,0,1].every(dy=>[-1,0,1].every(dx=>Z[t.y+1+dy][x+dx]==='p'))&&!furniture.some(f=>Math.abs(f[1]-x)<3&&Math.abs(f[2]-t.y-1)<3))furniture.push([['tree','bonsai','lantern'][ri(0,2)],x,t.y+1]);
-  // the start sits in the middle of the first terrace
-  // north: an open meadow. Hedge clumps and two lava ponds break it up, trees stand where nothing is beside them, and a gazebo ruin marks its middle
-  const mx0=gx0+1,mx1=gx1-1,my1=belt-1;fill(mx0,top+1,mx1-mx0+1,my1-top,'p');
+  // the meadow: hedge clumps and lava ponds break it up, trees stand where nothing is beside them, and a gazebo ruin stands in its east
+  const mx0=mzx+1,mx1=gx1-1,my1=bot-1;fill(mx0,top+1,mx1-mx0+1,my1-top,'p');
+  const way=[{x:mx0+2,y:ys[7]+1},{x:ri(54,64),y:ri(106,110)},{x:ri(46,54),y:ri(98,101)},{x:ri(58,64),y:ri(91,94)},{x:B.x+1,y:top+2}],
+    near=(x,y)=>{for(let i=0;i<way.length-1;i++){const a=way[i],b=way[i+1],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));if(Math.hypot(x-a.x-t*dx,y-a.y-t*dy)<=5.5)return true}return false};
+  for(let y=top+1;y<=my1;y++)for(let x=mx0;x<=mx1;x++)if(!near(x,y))Z[y][x]='#';
   const keep=(x,y,w,h)=>!(x<mx0+2||x+w>mx1-1||y<top+3||y+h>my1-1||(x+w>B.x-3&&x<B.x+B.w+3&&y<top+9));
-  const gazebo={x:49,y:92};fill(gazebo.x-1,gazebo.y-1,7,7,'p');
+  const gazebo={x:way[1].x-3,y:way[1].y-3};fill(gazebo.x-1,gazebo.y-1,7,7,'p');
   const blob=(w,h,z,tries)=>{for(let t=0;t<tries;t++){const x=ri(mx0+2,mx1-w-1),y=ri(top+3,my1-h-1);if(!keep(x,y,w,h)||!clear(x-1,y-1,w+2,h+2))continue;
     if(x+w>gazebo.x-3&&x<gazebo.x+8&&y+h>gazebo.y-3&&y<gazebo.y+8)continue;
     for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(!((xx===x||xx===x+w-1)&&(yy===y||yy===y+h-1)&&w>2&&h>2))set(xx,yy,z);return true}return false};
-  blob(5,4,'m',60);blob(4,3,'m',60);for(let n=0;n<8;n++)blob(ri(3,6),ri(1,2),'H',40);
+  blob(5,4,'m',60);blob(4,3,'m',60);blob(6,4,'m',60);for(let n=0;n<12;n++)blob(ri(3,6),ri(1,2),'H',40);
   for(const [dx,dy] of [[0,0],[6,0],[0,4],[6,4]])furniture.push(['pillar',gazebo.x-1+dx,gazebo.y-1+dy]);furniture.push(['bench',gazebo.x+2,gazebo.y+1],['lantern',gazebo.x+2,gazebo.y+3]);
-  for(let n=0,tries=0;n<12&&tries<400;tries++){const x=ri(mx0+2,mx1-1),y=ri(top+3,my1-1);if(!keep(x,y,1,1))continue;let alone=true;
+  for(let n=0,tries=0;n<18&&tries<500;tries++){const x=ri(mx0+2,mx1-1),y=ri(top+3,my1-1);if(!keep(x,y,1,1))continue;let alone=true;
     for(let dy=-1;dy<=1&&alone;dy++)for(let dx=-1;dx<=1;dx++)if(Z[y+dy][x+dx]!=='p'||furniture.some(f=>Math.abs(f[1]-(x+dx))<2&&Math.abs(f[2]-(y+dy))<2)){alone=false;break}
     if(x>=gazebo.x-3&&x<=gazebo.x+8&&y>=gazebo.y-3&&y<=gazebo.y+8)alone=false;if(alone){furniture.push(['tree',x,y]);n++}}
   regions.unshift(['외곽 초원','p',[gx0,top,gx1-gx0+1,bot-top+1]]);
-  [[mx0+1,top+2,12,10],[gazebo.x-6,gazebo.y-5,15,11],[mx1-12,top+2,12,10]].forEach(([x,y,w,h],n)=>regions.push([`초원 공터 ${n+1}`,'p',[x,y,w,h],2]));
+  [[way[3].x-5,way[3].y-5,11,11],[way[2].x-5,way[2].y-5,11,11],[gazebo.x-2,gazebo.y-2,11,11]].forEach(([x,y,w,h],n)=>regions.push([`초원 공터 ${n+1}`,'p',[x,y,w,h],2]));
 }
 
 // fixed mechanism blocks: the 대청 axis, the wells, the lift, the key rack, the armoury, the treasury. Everything around them is generated.
@@ -103,12 +105,12 @@ function cliffKeepRooms(R){
   for(const s of CLIFF_STAMPS)if(s.name!=='treasury')stamp(s);
   Z[5][36]='W';Z[5][50]='W';
   // The keep is one tall column: the 대청 axis in the middle, a wing of at most fifteen cells on either side of it. Each tier's wing is a short chain of rooms of random size.
-  // 3단 west: the apse's own room above, the library (brass key) beside the apse, the courtyard under both where the light bridge lands
-  const lib=room('서재',30,ri(11,14),18,6,'f',1),yard=room('서쪽 안뜰',23,21,24,13,'f',1),bedr=room('침전',23,11,ri(12,13),6,'f',0);
-  if(!bad){joinV(lib,yard);joinH(bedr,lib);closet(lib,'up')}
-  // 3단 east: a shrine and a pavilion side by side above the courtyard where the second light bridge lands, both joined to the courtyard
-  const shr=room('사당',51,11,18,7,'f',0),pav=room('동쪽 누각',59,11,ri(16,18),7,'f',1),yardE=room('동쪽 안뜰',51,21,24,15,'f',1);
-  if(!bad){joinH(shr,pav);joinV(shr,yardE);joinV(pav,yardE);closet(pav,'east')}
+  // 3단 west: the library (brass key) beside the apse, the courtyard under both where the light bridge lands
+  const lib=room('서재',30,ri(11,14),18,6,'f',1),yard=room('서쪽 안뜰',23,21,24,13,'f',1);
+  if(!bad){joinV(lib,yard);closet(lib,'up')}
+  // 3단 east: the courtyard where the second light bridge lands, with the side door of the bell hall in its wall
+  const yardE=room('동쪽 안뜰',51,18,24,9,'f',1);
+  if(!bad)closet(yardE,'east');
   // 2단 east: a post in front of the arrow gallery, a sealed mess hall under it, a waiting room for the lift beyond the gallery
   const post=room('경계 초소',47,ri(28,29),ri(33,34),6,'d',1),mess=room('식당',47,ri(36,37),ri(40,41),6,'e',null,{sealed:true}),wait=room('승강 대기실',63,ri(32,33),41,10,'d',1);
   if(!bad){const cells=[];for(let y=mess.y;y<=mess.yr;y++)for(let x=mess.x;x<=mess.xr;x++)cells.push({x,y});
@@ -202,7 +204,7 @@ function buildCliffKeep(m){
   // the key-rack guard post: four sentries stand still in the alcoves until the key leaves its rack
   const A=G.ambush,guard=pick(names);for(const [x,y] of [[A.x,A.y],[A.x+A.w-1,A.y],[A.x,A.y+A.h-1],[A.x+A.w-1,A.y+A.h-1]])encounters.push({name:guard,x,y,r:0,ambush:'rack'});
   // the floor's ground cap is fourteen, so the authored loot is the few rewards for a detour: the treasury, the armoury, the store room, the shrine
-  const loot=[['보고','gear+'],['보고','gear+'],['보고','potion'],['무기고','gear'],['서재','gear+'],['사당','gear+'],['동쪽 안뜰','potion'],['침전','gear'],['경계 초소','potion'],['초원 공터 1','gear'],['초원 공터 3','potion']];
+  const loot=[['보고','gear+'],['보고','gear+'],['보고','potion'],['무기고','gear'],['서재','gear+'],['동쪽 안뜰','potion'],['경계 초소','potion'],['초원 공터 1','gear'],['초원 공터 3','potion']];
   // authored loot is laid down with the encounters (the special-floor rebuild clears the ground after the builder runs)
   const stash=[];for(const [prefix,kind] of loot){const room=pick(regions.filter(r=>r[0].startsWith(prefix)))?.[0],cells=regionCells(room).filter(c=>!stash.some(q=>q.x===c.x&&q.y===c.y)),c=pick(cells);if(!c)continue;const item=kind==='potion'?choice(ordinaryPotionPool(false,16)):choice(ordinaryGearPool(Math.min(5,tierForFloor(16)+(kind==='gear+'?1:0)),16));if(item)stash.push({x:c.x,y:c.y,item:{...clone(item),count:1}})}
 
