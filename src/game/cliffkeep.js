@@ -21,36 +21,37 @@ const CLIFF_HEIGHT=Object.freeze({a:0,b:0,E:0,n:0,Q:0,B:0,p:0,H:0,m:0,q:0,c:1,o:
 
 
 function cliffRand(R){return(a,b)=>a+Math.floor(R()*(b-a+1))}
-// 대승강장 landing, the lava moat with its drawbridge, and the garden where the player begins. The garden is a band as wide as the keep and reads south to north:
-// a tight hedge maze at the bottom (the start sits in its middle), an open meadow of ponds, hedge clumps and a ruined gazebo above it, then the moat and the bridge.
+// 대승강장 landing, the lava moat with its drawbridge, and the garden where the player begins. The garden is a band as wide as the keep's axis and reads south to
+// north: a hedge maze built as four terraces stacked on top of each other, each cut into chambers by hedge dividers, with the way up to the next terrace
+// alternating between the east and west end; then an open meadow of ponds, hedge clumps and a ruined gazebo; then the moat and the bridge.
 function cliffApproach(Z,R,regions,ambushes,furniture){
-  const G=CLIFFKEEP16,ri=cliffRand(R),L=G.landing,M=G.moat,B=G.bridge,top=M.y1+1,bot=118,gx0=14,gx1=72,belt=100;
+  const G=CLIFFKEEP16,ri=cliffRand(R),L=G.landing,M=G.moat,B=G.bridge,top=M.y1+1,bot=118,gx0=27,gx1=59,belt=102;
   for(let y=L.y;y<L.y+L.h;y++){Z[y][L.x-1]='W';Z[y][L.x+L.w]='W';for(let x=L.x;x<L.x+L.w;x++)Z[y][x]='a'}
   for(let y=M.y0;y<=M.y1;y++)for(let x=gx0;x<=gx1;x++)Z[y][x]=x>=B.x&&x<B.x+B.w?'q':'m';
   for(let y=top;y<=bot;y++)for(let x=gx0;x<=gx1;x++)Z[y][x]='H';
   const set=(x,y,z)=>{if(x>=gx0&&x<=gx1&&y>=top&&y<=bot)Z[y][x]=z},fill=(x,y,w,h,z)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)set(xx,yy,z)},
     clear=(x,y,w,h)=>{for(let yy=y-1;yy<=y+h;yy++)for(let xx=x-1;xx<=x+w;xx++)if(Z[yy]?.[xx]!=='p')return false;return true};
   fill(B.x-3,top,B.w+6,1,'p');
-  // south: a hedge maze, one cell per lane, with two sealed three-by-three pockets cut out of it. The player starts in its bottom middle and leaves through gaps in the top belt.
-  const MX=(gx1-gx0-1)>>1,MY=9,lx=i=>gx0+1+2*i,ly=j=>belt+1+2*j,si=(G.start.x-gx0-1)>>1,sj=(G.start.y-belt-1)>>1,
-    seen=Array.from({length:MY},()=>Array(MX).fill(false)),pockets=[];
-  for(let tries=0;tries<300&&pockets.length<2;tries++){const i=ri(3,MX-4),j=ri(1,MY-3);
-    if(Math.abs(i-si)<5&&j>=MY-4)continue;if(pockets.some(q=>Math.abs(q.i-i)<8&&Math.abs(q.j-j)<3))continue;pockets.push({i,j})}
-  for(const q of pockets)for(let a=0;a<2;a++)for(let b=0;b<2;b++)seen[q.j+b][q.i+a]=true;
-  const inPocket=(i,j)=>pockets.some(q=>i>=q.i&&i<=q.i+1&&j>=q.j&&j<=q.j+1);
-  const open=(i,j)=>{set(lx(i),ly(j),'p')},join=(i,j,i2,j2)=>set(lx(i)+(i2-i),ly(j)+(j2-j),'p');
-  const stack=[[si,sj]];seen[sj][si]=true;open(si,sj);
-  while(stack.length){const [i,j]=stack[stack.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[i+a,j+b]).filter(([a,b])=>a>=0&&b>=0&&a<MX&&b<MY&&!seen[b][a]);
-    if(!nb.length){stack.pop();continue}const [a,b]=nb[Math.floor(R()*nb.length)];seen[b][a]=true;open(a,b);join(i,j,a,b);stack.push([a,b])}
-  for(let j=0;j<MY;j++)for(let i=0;i<MX;i++){if(inPocket(i,j))continue;
-    if(i+1<MX&&R()<.12&&!inPocket(i+1,j))join(i,j,i+1,j);if(j+1<MY&&R()<.12&&!inPocket(i,j+1))join(i,j,i,j+1)}
-  pockets.forEach((q,n)=>{const x=lx(q.i),y=ly(q.j),cells=[];fill(x,y,3,3,'p');for(let yy=y;yy<y+3;yy++)for(let xx=x;xx<x+3;xx++)cells.push({x:xx,y:yy});
-    ambushes.push({id:`maze${n+1}`,kind:'burst',state:'idle',trigger:{x:x-2,y:y-2,w:7,h:1},burst:[{x:x+1,y:y-1}],openZone:'p',pocket:cells,msg:'생울타리가 갈라지며 숨어 있던 것들이 우르르 뛰쳐나온다!'})});
-  for(const [a,b] of [[1,5],[8,12],[15,19],[22,26]])set(lx(ri(a,b)),belt,'p');
+  // four terraces of three rows, a hedge wall between them. A sealed three-by-three pocket sits at the west end of the second terrace and at the east end of the third.
+  const xa=gx0+1,xb=gx1-1,rows=[115,111,107,103],gaps=[],pocketAt=[{side:'w'},{side:'e'}];
+  const terraces=rows.map((y,k)=>{const pk=k===1?'w':k===2?'e':null,x0=pk==='w'?xa+4:xa,x1=pk==='e'?xb-4:xb;fill(xa,y,xb-xa+1,3,'p');return{k,y,x0,x1,pk}});
+  // the way up from terrace k: a two-wide gap in the wall above it, at the east end, the west end, the east end again, and finally in the middle
+  const upX=[ri(xb-12,xb-6),ri(xa+6,xa+12),ri(xb-12,xb-6),G.start.x-1];
+  terraces.forEach((t,k)=>{const wy=t.y-1;fill(upX[k],wy,2,1,'p');gaps.push({x:upX[k],y:wy});if(k<3&&R()<.5){const x=ri(t.x0+3,t.x1-4);if(Math.abs(x-upX[k])>5&&!terraces[k+1].pk){fill(x,wy,2,1,'p');gaps.push({x,y:wy})}}});
+  // dividers cut each terrace into chambers; every divider has one gap so the chambers stay a chain
+  for(const t of terraces){let x=t.x0+ri(3,5);const cuts=[];while(x<t.x1-3){if(!gaps.some(g=>g.y>=t.y-1&&g.y<=t.y+3&&Math.abs(g.x-x)<3)&&Math.abs(x-G.start.x)>2){cuts.push(x)}x+=ri(4,6)}
+    let low=R()<.5;for(const x of cuts){fill(x,t.y,1,3,'H');const gy=t.y+(low?2:0);low=!low;set(x,gy,'p');gaps.push({x,y:gy})}
+    let fromTop=R()<.5;for(let sx=t.x0+2;sx<t.x1-1;sx+=ri(3,4)){if(gaps.some(g=>Math.abs(g.x-sx)<3&&g.y>=t.y-1&&g.y<=t.y+3)||Z[t.y][sx-1]==='H'||Z[t.y][sx+1]==='H'||Math.abs(sx-G.start.x)<3&&t.k===0)continue;
+      fill(sx,fromTop?t.y:t.y+1,1,2,'H');fromTop=!fromTop}
+    if(t.pk){const px=t.pk==='w'?xa:xb-2,dx=t.pk==='w'?xa+3:xb-3,cells=[];fill(px,t.y,3,3,'p');for(let yy=t.y;yy<t.y+3;yy++)for(let xx=px;xx<px+3;xx++)cells.push({x:xx,y:yy});
+      fill(dx,t.y,1,3,'H');const nx=t.pk==='w'?dx+1:dx-1;
+      ambushes.push({id:`maze${ambushes.filter(a=>a.id.startsWith('maze')).length+1}`,kind:'burst',state:'idle',trigger:{x:t.pk==='w'?dx+1:dx-4,y:t.y,w:4,h:3},burst:[{x:dx,y:t.y+1}],openZone:'p',pocket:cells,msg:'생울타리가 갈라지며 숨어 있던 것들이 우르르 뛰쳐나온다!'});void nx}}
+  for(const t of terraces)for(let x=t.x0;x<=t.x1;x++)if(R()<.05&&[-1,0,1].every(dy=>[-1,0,1].every(dx=>Z[t.y+1+dy][x+dx]==='p'))&&!furniture.some(f=>Math.abs(f[1]-x)<3&&Math.abs(f[2]-t.y-1)<3))furniture.push([['tree','bonsai','lantern'][ri(0,2)],x,t.y+1]);
+  // the start sits in the middle of the first terrace
   // north: an open meadow. Hedge clumps and two lava ponds break it up, trees stand where nothing is beside them, and a gazebo ruin marks its middle
   const mx0=gx0+1,mx1=gx1-1,my1=belt-1;fill(mx0,top+1,mx1-mx0+1,my1-top,'p');
   const keep=(x,y,w,h)=>!(x<mx0+2||x+w>mx1-1||y<top+3||y+h>my1-1||(x+w>B.x-3&&x<B.x+B.w+3&&y<top+9));
-  const gazebo={x:55,y:91};fill(gazebo.x-1,gazebo.y-1,7,7,'p');
+  const gazebo={x:49,y:92};fill(gazebo.x-1,gazebo.y-1,7,7,'p');
   const blob=(w,h,z,tries)=>{for(let t=0;t<tries;t++){const x=ri(mx0+2,mx1-w-1),y=ri(top+3,my1-h-1);if(!keep(x,y,w,h)||!clear(x-1,y-1,w+2,h+2))continue;
     if(x+w>gazebo.x-3&&x<gazebo.x+8&&y+h>gazebo.y-3&&y<gazebo.y+8)continue;
     for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(!((xx===x||xx===x+w-1)&&(yy===y||yy===y+h-1)&&w>2&&h>2))set(xx,yy,z);return true}return false};
