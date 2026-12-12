@@ -163,7 +163,7 @@ function cliffRailSprite(mask,marble){const R=marble?['#ffffff','#f1ece1','#d8d2
 function cliffSlitSprite(dir,hot){return cliffSprite(`slit|${dir}|${hot}`,32,32,(u,v)=>{const [a,b]=dir==='N'?[v,u]:dir==='S'?[31-v,u]:dir==='W'?[u,v]:[31-u,v],c=Math.abs(b-15.5),half=a<14?7-a*.42:1.4;
   if(a>24)return null;if(c<half){if(a>=14)return hot?(c<.7?'#ffe0a0':'#d8602e'):'#050404';return cliffDither(u,v)<a/16?'#0b0908':'#1a1511'}
   if(c<half+1.2)return a<14?(b<15.5?'#a59a86':'#3a2e24'):hot?'#7a3a20':'#5a5043';return null})}
-function cliffSlitDir(x,y){const room=z=>z==='o'||z==='t';return room(cliffZone(x,y-1))?'N':room(cliffZone(x,y+1))?'S':room(cliffZone(x-1,y))?'W':'E'}
+function cliffSlitDir(x,y){const room=z=>z==='o';return room(cliffZone(x,y-1))?'N':room(cliffZone(x,y+1))?'S':room(cliffZone(x-1,y))?'W':'E'}
 // the cell a slit has marked: red corner brackets and a cross, drawn under whoever stands there
 function cliffAimSprite(f){return cliffSprite(`aim|${f}`,32,32,(u,v)=>{const e=Math.min(u,v,31-u,31-v),cu=Math.abs(u-15.5),cv=Math.abs(v-15.5),corner=Math.min(u,31-u)<8&&Math.min(v,31-v)<8;
   if(e<2&&corner)return e===0?'#5a1a10':f?'#ff6a4a':'#d8402a';const d=Math.abs(cu-cv);if(d<1.2&&cu<7&&cu>2)return f?'#ff8a5a':'#c8402a';return null})}
@@ -174,7 +174,7 @@ function drawCliffMarks(px,py,x,y,now){const q=state.floor16;
   if(q.guards?.armed&&q.guards.stones.some(s=>s.x===x&&s.y===y))X.drawImage(cliffWardenSprite(),px,py)}
 
 // ---------------- the tile pass ----------------
-const CLIFF_FLOOR_OF=Object.freeze({I:'o',O:'c',K:'g',A:'d',x:'d',t:'d',P:'d',n:'a',Q:'a',B:'a',Y:'c',J:'f'});
+const CLIFF_FLOOR_OF=Object.freeze({I:'o',O:'c',K:'g',A:'d',x:'d',P:'d',n:'a',Q:'a',B:'a',Y:'c',J:'f'});
 function cliffFloorZoneAt(x,y,z){if(CLIFF_FLOOR_OF[z])return CLIFF_FLOOR_OF[z];
   if(z==='D'){for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const n=cliffZone(x+dx,y+dy);if(CLIFF_FLOOR[n])return n}return 'd'}return CLIFF_FLOOR[z]?z:'d'}
 function drawCliffTile(base,t,px,py,x,y,time,props){
