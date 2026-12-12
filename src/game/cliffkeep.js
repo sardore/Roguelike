@@ -15,80 +15,80 @@
 //      K 장대 문 · A 암문 · P 빗장문 · Q 철창 · Y 철제 열쇠 문 · J 청옥 열쇠 문 · B 황동 열쇠 문 · n 감실 · D 문
 const CLIFFKEEP16=Object.freeze({size:[101,120],start:{x:3,y:116},exit:{x:43,y:4},bell:{x:43,y:17},lever:{x:43,y:46},engine:{x:76,y:44},entry:{x:40,top:54,bottom:65},
   landing:{x:41,y:70,w:5,h:4},moat:{y0:74,y1:83},bridge:{x:42,w:3},cipher:{x:41,y:84},
-  keys:{iron:{x:69,y:58},jade:{x:7,y:30},brass:{x:95,y:14}},guards:[[38,15],[48,15],[38,20],[48,20]],ambush:{x:64,y:55,w:11,h:6},treasury:{x:22,y:57},tier1:{x:30,y:49}});
+  keys:{iron:{x:69,y:58},jade:{x:7,y:30},brass:{x:16,y:15}},guards:[[38,15],[48,15],[38,20],[48,20]],ambush:{x:64,y:55,w:11,h:6},treasury:{x:22,y:63},tier1:{x:30,y:49}});
 const CLIFF_HEIGHT=Object.freeze({a:0,b:0,E:0,n:0,Q:0,B:0,p:0,H:0,m:0,q:0,c:1,o:1,O:1,Y:1,d:2,e:2,x:2,t:2,P:2,I:2,A:2,f:3,h:3,J:3,G:3,L:3,g:4,K:4});
 const CLIFF_MAP=Object.freeze([
   '#####################################################################################################',
   '#####################################################################################################',
-  '##WWWWWWWWWWWWWWWWWWWWggggWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWWgggggggDgggDggggWWWWWWWWWWWgggggggggggggWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWWgggggggWWWWWggggDgggggggggWgggggggggggggWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWWgggggggWWWWWWWWWWWWWWWWWWgDgggggggggggggDgWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWWgggggggWWWWWWWWWWWWWWWWWWWWgggggggggggggWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWgggggggggggggWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWgggggggggggggWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWgggggggggggggWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '###########RRRRR####################RRRRRRKKKRRRRRR##################################################',
-  '##WWWWWWWWWfffffWWWWWWWWWWWWWWWWWWWWWfffffffffffffWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWWWfffffDfffDfffffffffffffWWWfffffffffffffWWWWWWWWWWWfffffffffffDffDfffffDfDffffffDDffffffW##',
-  '##WWWWWWWWWfffffWWWWWfffffffffffffWWWWWWWWWDWWWWWWWWWWffffDfDfffffffffffWWWWfffffWWWffffffWWffffffW##',
-  '##WWWfffffDfffffWWWWWfffffffffffffWWWhhhhhhhhhhhhhWWWWffffWWWfffffffffffWWWWfffffWWWffffffWWffffffW##',
-  '##WW#fffffWDWWWWWWWWWfffffffffffffWWWhhhhhhhhhhhhhWWWWffffWWWWWWWWWWWWWWWWWWfffffWWWWWWWWWWWffffffW##',
-  '##WW#fffffWfWWWWWWWWWWWWWWWWWWWWDWWWWhhhhhhhhhhhhhWWWWDWWWWWWWWWWWWWWWWWWWWWWWWWWWWWfffWWWWWWWWWWWW##',
-  '##WW#fffffDfWWWWWWWWWWWWWWWWWWWWfWWWWhhhhhhhhhhhhhWWWWfWWWWWWWWWWWWWWWWWWWWWWWWWWWWWfffWWWWWWWWWWWW##',
-  '##WW#fffffWfWWWWWWWWWWWWWWWWWWWWffffJhhhhhhhhhhhhhJffffffffffWWWWWWWWWWWWWWWWWWWWWWWfffWWWWWWWWWWWW##',
-  '##WW#fffffWfWWWWWWWWWWWWWWWWWWWWDWWWWhhhhhhhhhhhhhWWWWWffffffWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWfffffffWWWWWWWWWWWWfffffffffWWWWhhhhhhhhhhhhhWWWWWffffffDDffffWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWfWWWWWWWWWWWWWWfffffffffWWWWhhhhhhhhhhhhhWWWWWffffffWWffffWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWfWWWWWWWWWWWWWWfffffffffWWWWWWWWWWJWWWWWWWWWWWffffffWWffffWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWfffffffWWWWWWWWfffffffffDffDfffffffffffffDfffDffffffWWWWWffffWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##WWWWWWWWWWWWffWWWWWWWWWWWWWWWWWWWWWfffffffffffffWWWWWWWWWWWWWWWWWWffWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '##########RvvvLLvvvR###########RRRRRRRRRRGGGGGRRRR#RRRRRRRR#####RvvvLLvvvR###########################',
-  '##########RvvvLLvvvR###########RRRRRRRRRRSSSSSRRRR#RRRRRRRR#####RvvvLLvvvR###########################',
-  '##########RvvvLLvvvR###########RRRRRRRRRRSSSSSRRRR#RRRRRRRR#####RvvvLLvvvR###########################',
-  '####WdddddWvvvLLvvvWWWWWWWWWWWWddddddWWWWdddddWWWWWeeeeeeeeWWWWWWvvvLLvvvWWWWWWWWWWWWWWWWWWWWWWWWW###',
-  '####WdddddWvvvLLvvvWWWWWWWWWWWWddddddDddDdddddDeeeDeeeeeeeeWWWWWWvvvLLvvvWeeeeeeeeDDeeeeeeeeeeeWWW###',
-  '####WdddddWvvvLLvvvWWWWWWWWWWWWddddddWWWWdddddWWWWWeeeeeeeeWWWWWWvvvLLvvvWeeeeeeeeWWeeeeeeeeeeeWWW###',
-  '####WdddddWWWWddWWWWWWWWWWWWWWWDWWWWWWWWWdddddWWWWWeeeeeeeeDeeeeWW%WddW%WWeeeeeeeeWWeeeeeeeeeeeWWW###',
-  '####WdddddPddddddddDeWWWWWWWWWWdWWWWWWWWWdddddWWWWWWWWWWWWWWWWWdDttttttttWDWWWWWWWWWWWWWWWWWWWWWWW###',
-  '####WdddddWddddddddWeWWWWWWWWWWdWWWWWWWWWdddddWWWWWWWWWeeeWWWWWWWttttttttDdWWWWWWWWWWWWWWWWWWWWWWW###',
-  '####WWWDWWWWWWDWWWWWeWWWWWWWWWWdWWWWWWWWWdddddWWWWWWWWWeeeWWWWWWWdeededdedeWWWWWWWWWWWWWWWWWWWWWWW###',
-  '####WxxxxxWeeeeeeeeWeWWWWWWWWWWdWWWWWWWWWdddddWWWWWWWWWeeeWWWWWWWWWWWWWWWDWWWWWWWWWWWWWWWWWWWWWWWW###',
-  '####WxxxxxWeeeeeeeeWeDddddddDdddWWWWWWWWWdddddWWWWWWWWWWWWWWWWWWWWWWWWWWWeeeeeeeDDddddWWWWWWWWWWWW###',
-  '####WxxxxxWeeeeeeeeDdWddddddWWWWWWWWWWWeDdddddDeWWWWWWWWWWWWWWWWWWWWWWWWWeeeeeeeWWddddWWWWWWWWWWWW###',
-  '####WxxxxxDeeeeeeeeWWWddddddWdddWWWWWWWdWdddddWWWWWWWWWWWWWWWWWWWWWWWWWWWeeeeeeeWWddddWWWWWWWWWWWW###',
-  '####WxxxxxWeeeeeeeeWWWddddddWdddWWWWWWWdWdddddWWWWWWWWWWWWWWWWWWWWWWWWWWWeeeeeeeWWddddWWWWWWWWWWWW###',
-  '####WxxxxxWeeeeeeeeWWWddddddWdddWWWWWWWdWdddddWWWWWWWWWWWWWWWWWWWWWWWWWWWeeeeeeeWWddddWWWWWWWWWWWW###',
-  '####WxxxxxWWWWWWWWWWWWDWWWWWWWWWWWWWWWWdWdddddWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWddddWWWWWWWWWWWW###',
-  '####WdddedeeeeeeeeeeeeeWWWWWWWWWWWWWWWWdddedeeWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWdddWWWWWWWWWWWWWWW###',
-  '#######A##RRRRRRRRRRRRR####RRRRRR##RRRRRRIIIIIRRRRRR####RRRRRRRR#########RRRRRR#lll##################',
-  '#######S##WWWWWWWWWWWWWWWWWccccccWWW%ooooooooooooo%WWWWWccccccccWWWWWWWWWWccccW#lll#W################',
-  '#######S##WWccccccccccDcccDccccccDcOOoooooooooooooOOcccDccccccccDccccccccDccccW#lll#W################',
-  '#######S##WWccccccccccWWWWWccccccWcWW%ooooooooooo%WWcWWWccccccccWWWWWWWWcWccccW#lll#W################',
-  '#######S##WWccccccccccWWWWWWWWWWWWcWWW%ooooooooo%WWWcWWWccccccccWWWWWWWWcWccccW#lll#W################',
-  '#######S##WWWWWcccWWWWWWWWWWWWWWWWcWWWWWWWW%WWWWWWWWcWWWWWWWWWWWWWWWWWWWcWWWDWW#lll#W################',
-  '#######S##WWWWcccccWWWWWWWWWWWWWWWcccccccccccccccccccWWWWWWWWWWWWWWWWWWWccccccW#lll#W################',
-  '#######S##WWWWcYYYcWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWccccccW#lll#W################',
-  '#######S##R###RSSSRRRRR#################################################RRRRRRR#lll##################',
-  '#######S##WWWWWaabbbbbbWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWaaaaaaW#lll##WWWWWWWWWWWWWW##',
-  '#######S##WWWWWWWWWWWWaaaDbbbbbbbbbDaaaaaaaaaaaaaaabWWWWWWWWWWaaaaaaaaaabaaaaaW#lll##WWWWWWWWWWWWWW##',
-  '#######S##WWWWWWWWWWWWBWWWbbbbbbbbbWWWWWEEEEEEEWWWWbWWWWWWWWWWaWWWWWWQWWWWWWaaW#lll##WWWWWWWWbbbWWW##',
-  '#######S##WWWWWWWWWWbbbbbWbbbbbbbbbWWWWWEEEEEEEWWWWbWWWWWWWWWWaWnaaaaaaaaanWaaW#lll##WWWWWWWWbbbWWW##',
-  '####aaaaaaWWWWWWWWWWbbbbbWbbbbbbbbbWWWWWEEEEEEEWWWWbWWWWWWWWWWaWaaaaaaaaaaaWaaWaaaaaabWWWWWWWbbbWWW##',
-  '####aaaaaaWWWWWWWWWWbbbbbWbbbbbbbbbWWWWWEEEEEEEWWWWbWWWWWWWWWWaWaaaaaaaaaaaQaaWaaaaaaaaWWWWWWWWWWWW##',
-  '####aaaaaaDabbbWWWWWbbbbbWbbbbbbbbbWWWWWEEEEEEEWWWWbWWWWWWWWWWaWaaaaaaaaaaaWaaDaaaaaaDbDbbbbbbbbWWW##',
-  '####aaaaaaWWWWbWWWWWbbbbbWWWWDWWWWWWWWWWEEEEEEEWWWWbWWWWWWWWWWaWaaaaaaaaaaaWaaWaaaaaabbWbbbbbbbbWWW##',
-  '######aaaaWWWWbWWWWWbbbbbWWWWaWWWWWWWWWWEEEEEEEWWWWDWWWWWWWWWWaWnaaaaaaaaanWaaWaaaa##WWWbbbbbbbbWWW##',
-  '######aaaaWWWWbWWWWWWWWWWWWWWDWWWWWWWWWWEEEEEEEWWWWaaaaaaWWWWWaWWWWWWWWWWWWWWWWaaaa##WWWWWWWWDWWWWW##',
-  '###########WWWDWWWWWWWWWWWWWWaaaaaaaaWWWEEEEEEEWWWWaaaaaaWWWWWaWWWWWWWWWWWWWWWWbaaaWWWWWWWWWWaWWWWW##',
-  '###########WWWbbbbbbWWWWWWWWWaaaaaaaaWWWEEEEEEEWWWWaaaaaaWWWWWDWWWWWaaaaaWWWWWWWDWWWWWWWWWWWWaWWWWW##',
-  '###########WWWbbbbbbDbDbbbbDDaaaaaaaaWWWEEEEEEEWWWWaaaaaaDaaDbbbbbDDaaaaaWWWWWWWaaaaaaWWWWWWWDWWWWW##',
-  '###########WWWbbbbbbWWWbbbbWWaaaaaaaaWWWEEEEEEEWWWWaaaaaaWWWWbbbbbWWaaaaaDaaaaaDaaaaaaDbDbbbbbbbbWW##',
-  '###########WWWbbbbbbWWWbbbbWWaaaaaaaaWWWEEEEEEEWWWWaaaaaaWWWWbbbbbWWaaaaaWWWWWWWaaaaaaWWWbbbbbbbbWW##',
-  '###########WWWbbbbbbWWWbbbbWWWWWWWWWWWWWEEEEEEEWWWWWWWWWWWWWWbbbbbWWaaaaaWWWWWWWaaaaaaWWWbbbbbbbbWW##',
-  '###########WWWbbbbbbWWWbbbbWWWWWWWWWWWWWEEEEEEEWWWWWWWWWWWWWWbbbbbWWaaaaaWWWWWWWWWWWWWWWWbbbbbbbbWW##',
-  '###########WWWWWWWWWWWWWWWWWWWWWWWWWWWWWEEEEEEEWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW##',
-  '#####################################################################################################',
+  '####################################WWWWWWWWWWWWWWW##################################################',
+  '####################################WgggggggggggggW##################################################',
+  '####################################WgggggggggggggW##################################################',
+  '####################################WgggggggggggggW##################################################',
+  '####################################WgggggggggggggW##################################################',
+  '####################################WgggggggggggggW##################################################',
+  '####################################WgggggggggggggW##################################################',
+  '####################################WgggggggggggggW##################################################',
+  '####################################RRRRRRKKKRRRRRR#WRRRRRRRRW#######################################',
+  '##########WWWWWWWWWWWWW#############WfffffffffffffW#WffffffffWWWWW###################################',
+  '##########WfffffffffffW##WWWWW######WfffffffffffffW#WffffffffWfffW###################################',
+  '##########WfffffffffffW##WfffW######WWWWWWWDWWWWWWW#WffffffffWfffW###################################',
+  '####WWWWWWWfffffffffffW##WfffW######WhhhhhhhhhhhhhW#WffffffffWfffW###################################',
+  '####WfffffWfffffffffffW##WfffW######WhhhhhhhhhhhhhW#WffffffffWWWWW###################################',
+  '####WfffffWfffffffffffWWWWWWWWWWWWWWWhhhhhhhhhhhhhWWWWWWDWWWWWWWW####################################',
+  '####WfffffDfffffffffffWWffffffffffffWhhhhhhhhhhhhhWfffffffffffffW####################################',
+  '####WfffffWfffffffffffWWffffffffffffJhhhhhhhhhhhhhJfffffffffffffW####################################',
+  '####WfffffWWWWWDWWWWWWWWffffffffffffWhhhhhhhhhhhhhWfffffffffffffWWWWWWWWWWWWWW#######################',
+  '####WWWWWWWffffffffffffWffffffffffffWhhhhhhhhhhhhhWfffffffffffffWffffffffffffW#######################',
+  '##########WffffffffffffWffffffffffffWhhhhhhhhhhhhhWfffffffffffffWffffffffffffW#######################',
+  '##########WffffffffffffDffffffffffffWWWWWWWJWWWWWWWfffffffffffffDffffffffffffW#######################',
+  '##########WffffffffffffWffffffffffffDfffffffffffffDfffffffffffffWffffffffffffW#######################',
+  '##########WffffffffffffWffffffffffffWfffffffffffffWfffffffffffffWffffffffffffW#######################',
+  '##########RvvvLLvvvRRRRRRRRRRRRRRRRRRRRRRGGGGGRRRRRRRRRRRRRRRRRRRvvvLLvvvRRRRW#######################',
+  '##########RvvvLLvvvRRRRRRRRRRRRRRRRRRRRRRSSSSSRRRRRRRRRRRRRRRRRRRvvvLLvvvRRRR########################',
+  '####WWWWWWRvvvLLvvvRRRRRRRRRRRRRRRRRRRRRRSSSSSRRRRRRRRRRRRRRRRRRRvvvLLvvvRRRR########################',
+  '####WdddddWvvvLLvvvWddddddddddWdddddddddWdddddWdddddddddWdddddddWvvvLLvvvW###########################',
+  '####WdddddWvvvLLvvvWddddddddddWdddddddddDdddddDdddddddddWdddddddWvvvLLvvvW###########################',
+  '####WdddddWvvvLLvvvWddddddddddDdddddddddWdddddWdddddddddWdddddddWvvvLLvvvW###########################',
+  '####WdddddWWWWddWWWWddddddddddWdddddddddWdddddWdddddddddDdddddddWW%WddW%WW###########################',
+  '####WdddddPddddddddDddddddddddWdddddddddWdddddWdddddddddWdddddddDttttttttWWWWWWWWWWWWW###############',
+  '####WdddddWddddddddWddddddddddWdddddddddWdddddWdddddddddWdddddddWttttttttDdddddddddddW###############',
+  '####WWWDWWWWWWDWWWWWWWWWDWWWWWWWWWWDWWWWWdddddWWWWWWWWWWWWWWWWWWWWWWWWWWWWdddddddddddW###############',
+  '####WxxxxxWeeeeeeeeWeeeeeeeeeeeeeeeeeeeeWdddddWWWWWWWWWWWWWW#############WdddddddddddW###############',
+  '####WxxxxxWeeeeeeeeWeeeeeeeeeeeeeeeeeeeeWdddddWeeeeeeeeeeeeW#############WdddddddddddW###############',
+  '####WxxxxxWeeeeeeeeDeeeeeeeeeeeeeeeeeeeeDdddddWeeeeeeeeeeeeW#############WdddddddddddW###############',
+  '####WxxxxxDeeeeeeeeWeeeeeeeeeeeeeeeeeeeeWdddddWeeeeeeeeeeeeW#############WdddddddddddW###############',
+  '####WxxxxxWeeeeeeeeWeeeeeeeeeeeeeeeeeeeeWdddddWeeeeeeeeeeeeW#############WdddddddddddW###############',
+  '####WxxxxxWeeeeeeeeWeeeeeeeeeeeeeeeeeeeeWdddddWeeeeeeeeeeeeW#############WdddddddddddW###############',
+  '####WxxxxxWDWWWWWWWWeeeeeeeeeeeeeeeeeeeeWdddddWWWWWWWWWWWWWW#############WdddddddddddW###############',
+  '####WdddddddW######WWWWWWWWWWWWWWWWWWWWWWdddddW##########################WWWWWWWWWWWWW###############',
+  '####WWWAWWRRRRRRRRRRRRRRRRWRRRRRRRRRRRRRRIIIIIRRRRRRRRRRRRRRRRWRRRRRRRRRRRRRRRRWlllW#################',
+  '######WSW#WWccccccccccccccWccccccccW%ooooooooooooo%WccccccccccWccccccccccWccccWWlllWW################',
+  '######WSW#WWccccccccccccccWccccccccOOoooooooooooooOOccccccccccWccccccccccDccccWWlllWW################',
+  '######WSW#WWccccccccccccccDccccccccWW%ooooooooooo%WWccccccccccDccccccccccWccccWWlllWW################',
+  '######WSW#WWccccccccccccccWccccccccWWW%ooooooooo%WWWccccccccccWccccccccccWccccWWlllWW################',
+  '######WSW#WWccccccccccccccWccccccccWWWWWWWW%WWWWWWWWccccccccccWccccccccccWWWDWWWlllWW################',
+  '######WSW#WWccccccccccccccWcccccccccccccccccccccccccccccccccccWRRRRRRRRRccccccWWlllWW################',
+  '######WSW#WWWWWWWWWWWWYYYWWcccccccccccccccccccccccccWWWWWWWWWWWWWWWWWWWWWcccccWWlllWW################',
+  '######WSW#RRRRRRRRRRRRSSSRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRWaaaaaaaaaaaaaaWRRRRRRWlllW#################',
+  '######WSW#WaaaaaaaaaaaaaaaaaaaaWaaaaaaaaaaaaaaaaaaaaaaaaaWaaaaaaaaaaaaaaWaaaaaWWlllW#################',
+  '######WSW#WaaaaaaaaaaaaaaaaaaaaDaaaaaaaaaaaaaaaaaaaaaaaaaDaaaaaaaaaaaaaaDaaaaaWWlllW#################',
+  '######WSW#WaaaaaaaaaaaaaaaaaaaaWbbbbbbbWEEEEEEEWbbbbbbbbbWWWWWWWWWWWWQWWWWWWaaWWlllW#################',
+  '###WWWWSWWWaaaaaaaaaaaaaaaaaaaaWbbbbbbbWEEEEEEEWbbbbbbbbbW#####WnaaaaaaaaanWaaWWlllWWW###############',
+  '###WaaaaaaWaaaaaaaaaaaaaaaaaaaaWbbbbbbbWEEEEEEEWbbbbbbbbbW#####WaaaaaaaaaaaWaaWaaaaaaW###############',
+  '###WaaaaaaWaaaaaaaaaaaaaaaaaaaaWbbbbbbbWEEEEEEEWbbbbbbbbbW#####WaaaaaaaaaaaQaaWaaaaaaW###############',
+  '###WaaaaaaDaaaaaaaaaaaaaaaaaaaaWbbbbbbbWEEEEEEEWbbbbbbbbbW#####WaaaaaaaaaaaWaaDaaaaaaW###############',
+  '###WaaaaaaWaaaaaaaaaaaaaaaaaaaaWbbbbbbbWEEEEEEEWbbbbbbbbbW#####WaaaaaaaaaaaWaaWaaaaaaW###############',
+  '###WWWaaaaWWWWWWWWWWWWBWWWWWWWWWbbbbbbbWEEEEEEEWbbbbbbbbbW#####WnaaaaaaaaanWaaWaaaaWWW###############',
+  '#####WaaaaW#WaaaW##WbbbbbW#####WWWWWWWWWEEEEEEEWWWWWWWWWWW#####WWWWWWWWWWWWWWWWaaaaW#################',
+  '#####WWWWWW#WaaaW##WbbbbbW#############WEEEEEEEW##############################WWWWWW#################',
+  '############WaaaW##WbbbbbW#############WEEEEEEEW#####################################################',
+  '############WWWWW##WbbbbbW#############WEEEEEEEW#####################################################',
+  '###################WbbbbbW#############WEEEEEEEW#####################################################',
+  '###################WbbbbbW#############WEEEEEEEW#####################################################',
+  '###################WWWWWWW#############WEEEEEEEW#####################################################',
+  '#######################################WEEEEEEEW#####################################################',
+  '#######################################WEEEEEEEW#####################################################',
+  '#######################################WWWWWWWWW#####################################################',
   '#####################################################################################################'
 ]);
 
@@ -147,10 +147,10 @@ function cliffApproach(Z,R,regions,ambushes,furniture){
     const o=e.a===r?e.b:e.a,t=e.t,bx=t.dir==='x'?t.x:Math.floor((t.x0+t.x1)/2),by=t.dir==='x'?Math.floor((t.y0+t.y1)/2):t.y,cells=[];
     for(let yy=r.y+1;yy<r.y+r.h;yy++)for(let xx=r.x+1;xx<r.x+r.w;xx++)cells.push({x:xx,y:yy});
     ambushes.push({id:`garden${n+1}`,kind:'burst',state:'idle',trigger:{x:o.x+1,y:o.y+1,w:o.w-1,h:o.h-1},burst:[{x:bx,y:by}],openZone:'p',pocket:cells,msg:'정원 담이 터지며 숨어 있던 것들이 우르르 뛰쳐나온다!'})});
-  let gn=0;for(const r of live){if(r.w<5||r.h<5)continue;gn++;regions.push([`초원 정원 ${gn}`,'p',[r.x+1,r.y+1,r.w-1,r.h-1]]);
+  let gn=0;for(const r of live){if(r.w<5||r.h<5)continue;gn++;regions.push([`초원 정원 ${gn}`,'p',[r.x+1,r.y+1,r.w-1,r.h-1],ri(0,1)]);
     for(const [dx,dy] of [[r.w-1,1],[r.w-1,r.h-1]])if(R()<.7)furniture.push([['bonsai','lantern','tree'][ri(0,2)],r.x+dx,r.y+dy])}
   regions.unshift(['외곽 초원','p',[1,top,east,bot-top+1]]);
-  [[mx0+1,top+2,12,12],[gazebo.x-6,gazebo.y-6,15,15],[mx0+1,bot-12,15,12]].forEach(([x,y,w,h],n)=>regions.push([`초원 공터 ${n+1}`,'p',[x,y,w,h]]));
+  [[mx0+1,top+2,12,12],[gazebo.x-6,gazebo.y-6,15,15],[mx0+1,bot-12,15,12]].forEach(([x,y,w,h],n)=>regions.push([`초원 공터 ${n+1}`,'p',[x,y,w,h],2]));
 }
 
 function cliffKeepPlan(R){
@@ -168,7 +168,7 @@ function cliffKeepPlan(R){
     portcullis:cells('Q'),slits:cells('%'),crumble:cells('x'),bridge:cells('q'),
     locks:[{keyId:'iron',key:K.iron,doors:cells('Y')},{keyId:'jade',key:K.jade,doors:cells('J')},{keyId:'brass',key:K.brass,doors:cells('B')}]};
 }
-const CLIFF_FURNITURE=Object.freeze([['screen',42,3],['screen',44,3],['brazier',38,4],['brazier',48,4],['pillar',38,7],['pillar',48,7],['pillar',38,9],['pillar',48,9],['lamp',40,9],['lamp',46,9],['lamp',37,11],['lamp',49,11],['pillar',39,11],['pillar',47,11],['pillar',39,24],['pillar',47,24],['bonsai',37,24],['bonsai',49,24],['brazier',37,14],['brazier',49,14],['brazier',37,21],['brazier',49,21],['statue',5,16],['statue',5,18],['lamp',8,15],['lamp',8,19],['rack',5,28],['rack',7,28],['rack',9,28],['armor',5,31],['crate',9,30],['jar',12,33],['jar',17,33],['bed',12,36],['bed',12,40],['bed',16,40],['jar',18,35],['lamp',11,35],['pillar',41,31],['pillar',45,31],['pillar',41,35],['pillar',45,35],['pillar',41,39],['pillar',45,39],['crate',77,47],['rack',74,47],['lantern',77,49],['pillar',75,52],['crate',20,60],['crate',24,60],['jar',20,55],['jar',24,55],['pillar',67,57],['pillar',71,57],['lantern',4,59],['crate',9,61],['crate',79,61],['lantern',84,57],['rack',10,6],['pillar',15,6],['pillar',24,4],['pillar',23,2],['table',25,2],['bonsai',14,11],['bonsai',14,14],['table',30,12],['lamp',26,12],['pillar',28,12],['lamp',56,13],['bonsai',64,14],['screen',63,12],['statue',68,12],['bonsai',71,14],['table',80,14],['lamp',76,15],['pillar',79,12],['lamp',78,15],['statue',88,14],['screen',85,12],['lamp',84,14],['pillar',87,12],['pillar',96,12],['lamp',96,15],['bonsai',94,12],['screen',24,22],['table',27,23],['pillar',59,18],['table',64,22],['lamp',66,20],['jar',33,30],['jar',33,28],['rack',31,28],['rack',35,28],['jar',52,28],['table',56,28],['bed',79,31],['bench',81,31],['table',89,31],['jar',25,40],['rack',24,36],['table',27,40],['bed',73,39],['jar',85,37],['table',85,39],['jar',84,41],['table',83,36],['table',21,47],['jar',19,45],['brazier',15,45],['crate',12,47],['crate',31,44],['brazier',62,47],['brazier',60,44],['table',62,44],['rack',57,44],['table',32,53],['jar',17,68],['bed',16,63],['crate',24,64],['lantern',26,66],['rack',29,66],['crate',51,64],['crate',61,67],['bed',65,67],['bed',63,68],['jar',68,67],['bed',72,63],['bed',91,60],['jar',95,59],['lantern',88,60],['lantern',84,64],['lantern',83,67],['lantern',89,67]]);
+const CLIFF_FURNITURE=Object.freeze([['screen',42,3],['screen',44,3],['brazier',38,4],['brazier',48,4],['pillar',38,7],['pillar',48,7],['pillar',38,9],['pillar',48,9],['lamp',40,9],['lamp',46,9],['lamp',37,11],['lamp',49,11],['pillar',39,11],['pillar',47,11],['pillar',39,24],['pillar',47,24],['bonsai',37,24],['bonsai',49,24],['brazier',37,14],['brazier',49,14],['brazier',37,21],['brazier',49,21],['statue',5,16],['statue',5,18],['lamp',8,15],['lamp',8,19],['rack',5,28],['rack',7,28],['rack',9,28],['armor',5,31],['crate',9,30],['jar',12,33],['jar',17,33],['bed',12,36],['bed',12,40],['bed',16,40],['jar',18,35],['lamp',11,35],['pillar',41,31],['pillar',45,31],['pillar',41,35],['pillar',45,35],['pillar',41,39],['pillar',45,39],['crate',77,47],['rack',74,47],['lantern',77,49],['pillar',75,52],['crate',20,66],['crate',24,66],['jar',20,61],['jar',24,61],['pillar',67,57],['pillar',71,57],['lantern',4,59],['crate',9,61],['crate',79,61],['lantern',84,57],['rack',19,59],['rack',14,52],['jar',26,59],['crate',11,56],['crate',33,60],['crate',36,60],['lantern',54,60],['crate',48,60],['table',56,58],['crate',67,53],['jar',71,51],['rack',13,44],['brazier',21,44],['rack',24,44],['crate',12,49],['rack',32,50],['jar',29,50],['rack',34,50],['rack',55,44],['crate',59,44],['jar',56,49],['table',69,44],['rack',63,48],['crate',20,28],['table',26,28],['jar',22,28],['bench',38,28],['table',39,31],['table',31,28],['bench',20,35],['brazier',39,35],['bench',22,35],['bench',27,35],['bench',53,28],['bench',54,33],['jar',48,28],['table',61,28],['crate',58,33],['crate',74,37],['bench',84,38],['jar',74,40],['table',78,41],['pillar',12,20],['lamp',15,24],['statue',21,24],['lamp',34,17],['statue',26,17],['bonsai',24,20],['statue',30,17],['bonsai',13,12],['bonsai',11,14],['statue',21,14],['statue',15,12],['lamp',63,24],['lamp',63,17],['bonsai',53,17],['statue',52,24],['statue',69,24],['bonsai',73,20],['table',76,20],['lamp',55,11],['pillar',58,15]]);
 
 const CLIFF_FURNITURE_TILE=Object.freeze({pillar:'STONE_PILLAR',brazier:'BRAZIER',bed:'BED',crate:'CRATE',rack:'RACK',lantern:'LANTERN_POST',jar:'JAR',statue:'STATUE',armor:'STATUE',lamp:'GOLD_LAMP',bonsai:'FLOWERBED',table:'TABLE',screen:'SCREEN',bench:'BENCH',tree:'GARDEN_TREE'});
 
@@ -183,48 +183,40 @@ const CLIFF_REGIONS=Object.freeze([
   ["무기고","d",[5,28,5,6]],
   ["마루 숙소","e",[11,35,8,6]],
   ["기관실","c",[74,44,4,4]],
-  ["보고","b",[20,55,5,6]],
+  ["보고","b",[20,61,5,6]],
   ["서쪽 승강장","a",[4,56,6,6]],
   ["동쪽 승강장","a",[79,56,6,6]],
-  ["외곽 망루방 1","g",[10,3,7,4]],
-  ["외곽 망루방 2","g",[22,2,4,3]],
-  ["내궁 곁채 1","f",[11,11,5,4]],
-  ["내궁 곁채 2","f",[21,12,13,4]],
-  ["내궁 곁채 3","f",[54,13,4,3]],
-  ["내궁 곁채 4","f",[61,12,11,3]],
-  ["내궁 곁채 5","f",[76,12,5,4]],
-  ["내궁 곁채 6","f",[84,12,6,3]],
-  ["내궁 곁채 7","f",[92,12,6,4]],
-  ["내궁 곁채 8","f",[24,20,9,4]],
-  ["내궁 곁채 9","f",[55,18,6,6]],
-  ["내궁 곁채 10","f",[63,20,4,3]],
-  ["회랑 곁채 1","d",[31,28,6,3]],
-  ["회랑 곁채 2","e",[51,28,8,4]],
-  ["회랑 곁채 3","e",[74,29,8,3]],
-  ["회랑 곁채 4","e",[84,29,11,3]],
-  ["회랑 곁채 5","d",[22,36,6,5]],
-  ["회랑 곁채 6","e",[73,36,7,5]],
-  ["회랑 곁채 7","d",[82,36,4,6]],
-  ["문루 곁방 1","c",[12,45,10,3]],
-  ["문루 곁방 2","c",[27,44,6,3]],
-  ["문루 곁방 3","c",[56,44,8,4]],
-  ["대문간 곁채 1","b",[26,53,9,6]],
-  ["대문간 곁채 2","b",[14,63,6,6]],
-  ["대문간 곁채 3","b",[23,64,4,5]],
-  ["대문간 곁채 4","a",[29,62,8,5]],
-  ["대문간 곁채 5","a",[51,61,6,6]],
-  ["대문간 곁채 6","b",[61,64,5,5]],
-  ["대문간 곁채 7","a",[68,63,5,6]],
-  ["대문간 곁채 8","b",[88,58,8,3]],
-  ["대문간 곁채 9","a",[80,64,6,4]],
-  ["대문간 곁채 10","b",[89,65,8,4]]]);
+  ["서청","a",[11,52,20,8],1],
+  ["정문 마당","a",[32,52,25,2],0],
+  ["경계대 숙소","b",[32,54,7,7],2],
+  ["위병소 마당","b",[48,54,9,7],1],
+  ["열쇠 안뜰","a",[58,51,14,3],1],
+  ["위병초소","c",[12,44,14,6],1],
+  ["옹성 서쪽 앞방","c",[27,44,8,7],0],
+  ["문루 아랫길","c",[35,49,17,2],0],
+  ["옹성 동쪽 앞방","c",[52,44,10,6],1],
+  ["도르래 창고","c",[63,44,10,5],1],
+  ["보급소","d",[20,28,10,6],1],
+  ["위병실","d",[31,28,9,6],1],
+  ["열병청","e",[20,35,20,7],2],
+  ["기둥 광장","d",[41,42,5,1],0],
+  ["서쪽 마당","d",[5,42,7,1],0],
+  ["경계 초소","d",[47,28,9,6],1],
+  ["보관실","d",[57,28,7,6],1],
+  ["식당","e",[47,36,12,5]],
+  ["승강 대기실","d",[74,33,11,9],1],
+  ["서쪽 안뜰","f",[11,20,12,5],1],
+  ["침전","f",[24,17,12,8],1],
+  ["서재","f",[11,12,11,7],1],
+  ["수라간","f",[51,17,13,8],1],
+  ["동쪽 안뜰","f",[65,20,12,5],1],
+  ["사당","f",[53,11,8,5],0]]);
 // sealed closets inside the keep: stepping into the trigger area makes the wall give way
-const CLIFF_SIDE_ROOM=/^(초원 공터|초원 정원|외곽 망루방|내궁 곁채|회랑 곁채|문루 곁방|대문간 곁채)/;
 const CLIFF_AMBUSHES=Object.freeze([
-  {"id":"keep1","kind":"burst","state":"idle","trigger":{"x":84,"y":12,"w":6,"h":3},"burst":[{"x":85,"y":15}],"openZone":"f","pocket":[{"x":84,"y":16},{"x":85,"y":16},{"x":86,"y":16},{"x":84,"y":17},{"x":85,"y":17},{"x":86,"y":17},{"x":84,"y":18},{"x":85,"y":18},{"x":86,"y":18}],"msg":"내궁 곁채의 벽이 무너지며 숨어 있던 것들이 쏟아져 나온다!"},
-  {"id":"keep2","kind":"burst","state":"idle","trigger":{"x":51,"y":28,"w":8,"h":4},"burst":[{"x":56,"y":32}],"openZone":"e","pocket":[{"x":55,"y":33},{"x":56,"y":33},{"x":57,"y":33},{"x":55,"y":34},{"x":56,"y":34},{"x":57,"y":34},{"x":55,"y":35},{"x":56,"y":35},{"x":57,"y":35}],"msg":"회랑 곁채의 벽이 무너지며 숨어 있던 것들이 우르르 뛰쳐나온다!"},
-  {"id":"keep3","kind":"burst","state":"idle","trigger":{"x":22,"y":36,"w":6,"h":5},"burst":[{"x":28,"y":39}],"openZone":"d","pocket":[{"x":29,"y":38},{"x":30,"y":38},{"x":31,"y":38},{"x":29,"y":39},{"x":30,"y":39},{"x":31,"y":39},{"x":29,"y":40},{"x":30,"y":40},{"x":31,"y":40}],"msg":"벽이 터지며 잠복해 있던 무리가 덮쳐 온다!"},
-  {"id":"keep4","kind":"burst","state":"idle","trigger":{"x":88,"y":58,"w":8,"h":3},"burst":[{"x":94,"y":57}],"openZone":"b","pocket":[{"x":93,"y":54},{"x":94,"y":54},{"x":95,"y":54},{"x":93,"y":55},{"x":94,"y":55},{"x":95,"y":55},{"x":93,"y":56},{"x":94,"y":56},{"x":95,"y":56}],"msg":"대문간 곁채의 벽이 무너지며 숨어 있던 것들이 쏟아져 나온다!"}]);
+  {"id":"keep1","kind":"burst","state":"idle","trigger":{"x":24,"y":17,"w":12,"h":8},"burst":[{"x":27,"y":16}],"openZone":"f","pocket":[{"x":26,"y":13},{"x":27,"y":13},{"x":28,"y":13},{"x":26,"y":14},{"x":27,"y":14},{"x":28,"y":14},{"x":26,"y":15},{"x":27,"y":15},{"x":28,"y":15}],"msg":"침전 위쪽 벽이 무너지며 숨어 있던 것들이 쏟아져 나온다!"},
+  {"id":"keep2","kind":"burst","state":"idle","trigger":{"x":53,"y":11,"w":8,"h":5},"burst":[{"x":61,"y":13}],"openZone":"f","pocket":[{"x":62,"y":12},{"x":63,"y":12},{"x":64,"y":12},{"x":62,"y":13},{"x":63,"y":13},{"x":64,"y":13},{"x":62,"y":14},{"x":63,"y":14},{"x":64,"y":14}],"msg":"사당 곁벽이 터지며 숨어 있던 것들이 우르르 뛰쳐나온다!"},
+  {"id":"keep3","kind":"burst","state":"idle","trigger":{"x":11,"y":52,"w":20,"h":8},"burst":[{"x":14,"y":60}],"openZone":"a","pocket":[{"x":13,"y":61},{"x":14,"y":61},{"x":15,"y":61},{"x":13,"y":62},{"x":14,"y":62},{"x":15,"y":62},{"x":13,"y":63},{"x":14,"y":63},{"x":15,"y":63}],"msg":"서청 아래 벽이 무너지며 숨어 있던 것들이 쏟아져 나온다!"},
+  {"id":"keep4","kind":"burst","state":"idle","trigger":{"x":41,"y":33,"w":5,"h":8},"burst":[{"x":46,"y":37}],"openZone":"d","pocket":[{"x":47,"y":36},{"x":48,"y":36},{"x":49,"y":36},{"x":50,"y":36},{"x":51,"y":36},{"x":52,"y":36},{"x":53,"y":36},{"x":54,"y":36},{"x":55,"y":36},{"x":56,"y":36},{"x":57,"y":36},{"x":58,"y":36},{"x":47,"y":37},{"x":48,"y":37},{"x":49,"y":37},{"x":50,"y":37},{"x":51,"y":37},{"x":52,"y":37},{"x":53,"y":37},{"x":54,"y":37},{"x":55,"y":37},{"x":56,"y":37},{"x":57,"y":37},{"x":58,"y":37},{"x":47,"y":38},{"x":48,"y":38},{"x":49,"y":38},{"x":50,"y":38},{"x":51,"y":38},{"x":52,"y":38},{"x":53,"y":38},{"x":54,"y":38},{"x":55,"y":38},{"x":56,"y":38},{"x":57,"y":38},{"x":58,"y":38},{"x":47,"y":39},{"x":48,"y":39},{"x":49,"y":39},{"x":50,"y":39},{"x":51,"y":39},{"x":52,"y":39},{"x":53,"y":39},{"x":54,"y":39},{"x":55,"y":39},{"x":56,"y":39},{"x":57,"y":39},{"x":58,"y":39},{"x":47,"y":40},{"x":48,"y":40},{"x":49,"y":40},{"x":50,"y":40},{"x":51,"y":40},{"x":52,"y":40},{"x":53,"y":40},{"x":54,"y":40},{"x":55,"y":40},{"x":56,"y":40},{"x":57,"y":40},{"x":58,"y":40}],"msg":"복도 옆 벽이 터지며 숨어 있던 병사들이 우르르 뛰쳐나온다!"}]);
 // fortress traps in the east arrow gallery: a zigzag stays clear
 const CLIFF_TRAPS=Object.freeze([[66, 33], [68, 32], [70, 33], [72, 32]]);
 function buildCliffKeep(m){
@@ -257,13 +249,13 @@ function buildCliffKeep(m){
   const place=(region,n,near=null)=>{const cells=regionCells(region).filter(c=>!near||Math.hypot(c.x-near.x,c.y-near.y)>=near.r);for(let i=0;i<n&&cells.length;i++){const c=cells.splice(Math.floor(R()*cells.length),1)[0];encounters.push({name:pick(names),x:c.x,y:c.y,r:1})}};
   for(const [region,n] of [['마루 숙소',1],['기관실',1],['무기고',1],['장대',2]])place(region,n);
   // the meadow and the keep's side rooms are the loose crowd: wanderers in the maze, up to one in every side room
-  place('외곽 초원',8,{...G.start,r:14});for(const [name] of regions.filter(r=>CLIFF_SIDE_ROOM.test(r[0])))place(name,/^초원 공터/.test(name)?2:ri(0,1));
+  place('외곽 초원',8,{...G.start,r:14});for(const [name,,,pop] of regions)if(pop!=null)place(name,pop);
   // sealed packs: the hedge pockets and the ward closets hold one kind of beast each, asleep until the wall gives way
   for(const a of plan.ambushes){const kind=pick(names),cells=a.pocket.slice().sort(()=>R()-.5).slice(0,Math.min(a.pocket.length,ri(3,5)));for(const c of cells)encounters.push({name:kind,x:c.x,y:c.y,r:0,ambush:a.id})}
   // the key-rack guard post: four sentries stand still in the alcoves until the key leaves its rack
   const A=G.ambush,guard=pick(names);for(const [x,y] of [[A.x,A.y],[A.x+A.w-1,A.y],[A.x,A.y+A.h-1],[A.x+A.w-1,A.y+A.h-1]])encounters.push({name:guard,x,y,r:0,ambush:'rack'});
   // the floor's ground cap is fourteen, so the authored loot is the few rewards for a detour: the treasury, the armoury, the store room, the shrine
-  const loot=[['보고','gear+'],['보고','gear+'],['보고','potion'],['무기고','gear'],['내궁 곁채','gear+'],['회랑 곁채','gear'],['회랑 곁채','potion'],['문루 곁방','gear'],['대문간 곁채','potion'],['초원 공터 1','gear'],['초원 공터 3','potion'],['초원 정원','gear'],['외곽 망루방','gear']];
+  const loot=[['보고','gear+'],['보고','gear+'],['보고','potion'],['무기고','gear'],['서재','gear+'],['사당','gear+'],['수라간','potion'],['보급소','gear'],['열병청','potion'],['초원 공터 1','gear'],['초원 공터 3','potion'],['초원 정원','gear']];
   // authored loot is laid down with the encounters (the special-floor rebuild clears the ground after the builder runs)
   const stash=[];for(const [prefix,kind] of loot){const room=pick(regions.filter(r=>r[0].startsWith(prefix)))?.[0],cells=regionCells(room).filter(c=>!stash.some(q=>q.x===c.x&&q.y===c.y)),c=pick(cells);if(!c)continue;const item=kind==='potion'?choice(ordinaryPotionPool(false,16)):choice(ordinaryGearPool(Math.min(5,tierForFloor(16)+(kind==='gear+'?1:0)),16));if(item)stash.push({x:c.x,y:c.y,item:{...clone(item),count:1}})}
 
@@ -280,7 +272,7 @@ function buildCliffKeep(m){
     guards:{stones:G.guards.map(([x,y])=>({x,y})),beat:0,armed:false},
     locks:plan.locks,regions,encounters,stash};
   tickCliffKeep({quiet:true});
-  state.layoutName='단성 · 초원 미로 / 용암 해자와 암호 도개교 / 대승강장 / 0단 대문간과 열쇠걸이 위병소 / 1단 문루, 옹성과 기관실 / 2단 회랑, 무기고와 총안 복도 / 3단 내궁과 종각 / 4단 장대 / 곳곳의 곁채와 숨은 벽방';
+  state.layoutName='단성 · 초원 미로 / 용암 해자와 암호 도개교 / 대승강장 / 0단 대문간과 열쇠걸이 위병소 / 1단 문루, 옹성과 기관실 / 2단 회랑, 무기고와 총안 복도 / 3단 내궁과 종각 / 4단 장대 / 내궁 곁채와 숨은 벽방';
 }
 
 function cliffKeepActive(){return state?.floor===16&&state.floor16?.version===3&&!state.branchContext105&&!state.artifactDungeon46}
@@ -405,7 +397,7 @@ function validateCliffKeep(){
   // the meadow and the wards: the moat shuts the keep off until the bridge is down, every ward room and meadow clearing is reachable, each sealed pack really is sealed and its trigger really reachable
   const full=cliffKeepReach(all),ambushes=q.ambushes.filter(a=>a.kind==='burst'),inRect=(t,c)=>c.x>=t.x&&c.x<t.x+t.w&&c.y>=t.y&&c.y<t.y+t.h;
   r.moatSeals=!has({...all,bridge:false},K.iron);
-  r.cutOff=q.regions.filter(g=>{if(!CLIFF_SIDE_ROOM.test(g[0]))return false;const [x,y,w,h]=g[2];for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(full.has(k(xx,yy)))return false;return true}).map(g=>g[0]);r.roomsReachable=!r.cutOff.length;
+  r.cutOff=q.regions.filter(g=>{if(g[3]==null)return false;const [x,y,w,h]=g[2];for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(full.has(k(xx,yy)))return false;return true}).map(g=>g[0]);r.roomsReachable=!r.cutOff.length;
   r.packsSealed=ambushes.every(a=>a.state!=='idle'||a.pocket.every(c=>!full.has(k(c.x,c.y))));
   r.triggersReachable=ambushes.every(a=>{for(let y=a.trigger.y;y<a.trigger.y+a.trigger.h;y++)for(let x=a.trigger.x;x<a.trigger.x+a.trigger.w;x++)if(full.has(k(x,y)))return true;return false});
   r.ok=Object.values(r).every(v=>v!==false);return r;
