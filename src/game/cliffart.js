@@ -62,11 +62,11 @@ function cliffFloorColour(z,wx,wy){const F=CLIFF_FLOOR[z];
     return cliffFloorColour('f',wx,wy)}
   if(z==='g'){const S=32,lx=wx%S,ly=wy%S,h=hash2(Math.floor(wx/S),Math.floor(wy/S),1661);if(lx===0||ly===0)return F.joint;if(lx===1||ly===1)return F.tones[4];if(lx===31||ly===31)return F.tones[0];return cliffRamp(F.tones,.15+h*.5+cliffNoise(wx/7,wy/7,1662)*.3,wx,wy)}
   return '#333333'}
-// shadows are baked into the floor: 1 under a retaining wall, 2/4 wall to the west/east, 8 under a wall front
+// shadows are baked into the floor: 1 under a retaining wall, 2/4 wall to the west/east, 8 at the foot of a wall front (the first rows of the floor cell below it)
 function cliffShadowMask(x,y){const n=cliffZone(x,y-1);return (n==='R'?1:0)|(cliffSolid(cliffZone(x-1,y))?2:0)|(cliffSolid(cliffZone(x+1,y))?4:0)|((n==='#'||n==='W'||n==='%')?8:0)}
 function cliffFloor(z,x,y,mask=0){return cliffPixels(`floor|${z}|${x}|${y}|${mask}`,x,y,(wx,wy,u,v)=>{const c=cliffFloorColour(z,wx,wy),d=cliffDither(u,v);let f=1;
   if(mask&1&&v<14)f*=.5+.5*Math.min(1,v/14+d*.25);
-  if(mask&8&&v>=22&&v<29)f*=.55+.45*Math.min(1,(v-22)/7+d*.3);
+  if(mask&8&&v<7)f*=.55+.45*Math.min(1,v/7+d*.3);
   if(mask&2&&u<5)f*=.66+.34*Math.min(1,u/5+d*.3);if(mask&4&&u>26)f*=.72+.28*Math.min(1,(31-u)/5+d*.3);return f>.995?c:cliffMul(c,f)})}
 
 // ---------------- retaining walls: the face of the tier above, down to the tier below ----------------
