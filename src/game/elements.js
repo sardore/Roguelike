@@ -38,7 +38,7 @@ function elementMaterial105(t,kind,x,y){
  return t!=null&&ELEMENT_MATERIALS105[kind]?.some(name=>TT[name]===t);
 }
 function weaponElement105(w=state?.player?.weapon){return w?.elementBrand74||({ember_axe:'fire',lava_bow:'fire',water_crossbow:'water',thunder_spear:'shock',earth_gauntlet:'earth'}[w?.artifactId46])||null}
-function summonTalismanElement105(item){return item?.type==='talisman'&&globalThis.__MANRU_TALISMAN_PUBLIC__?.known(item)&&itemQuantity(item)>0&&SUMMON_RACES[item.element74]?item.element74:null;}
+function summonTalismanElement105(item){const element=item?.element74||(item?.talismanKind==='holy'?'holy':null);return item?.type==='talisman'&&globalThis.__MANRU_TALISMAN_PUBLIC__?.known(item)&&itemQuantity(item)>0&&SUMMON_RACES[element]?element:null;}
 function wallMaterial105(x,y,world=state){
  return authoredWoodWall(x,y,world)&&world.terrainReactions105?.wallMaterials105?.cells?.[k(x,y)]==='wood'&&!protectedProp105(x,y,world)?'wood':'stone';
 }
