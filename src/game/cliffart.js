@@ -82,8 +82,7 @@ function cliffRetaining(x,y){let top=y;while(cliffZone(x,top-1)==='R')top--;let 
 function cliffWallTop(x,y,z){return cliffPixels(`wall|${z}|${x}|${y}`,x,y,(wx,wy,u,v)=>{
   const open=(dx,dy)=>!cliffSolid(cliffZone(x+dx,y+dy))&&cliffZone(x+dx,y+dy)!=='E';
   if(z==='W'){const eL=open(-1,0)?u:99,eR=open(1,0)?31-u:99,eT=open(0,-1)?v:99,e=Math.min(eL,eR,eT);
-    if(e===0)return '#5a5043';if(e===1)return '#a59a86';if(e<4)return '#8a7f6c';if(e===4)return '#3a2e24';
-    const g=cliffNoise(wx/3,wy/12,1712);return g>.62?'#33271e':g<.3?'#261c15':'#2c2119'}
+    if(e===0)return '#5a5043';if(e===1)return '#a59a86';return '#000000'}
   const vv=cliffVoronoi(wx,wy,22,1711);if(vv.gap<1.2)return '#0b0908';if(vv.gap<2.4&&vv.ox+vv.oy<0)return '#2a2420';return cliffRamp(['#14100d','#18140f','#1c1713','#201b16'],vv.id*.7+cliffNoise(wx/6,wy/6,1713)*.3,wx,wy)})}
 const CLIFF_WALLFACE=Object.freeze({
   3:{plaster:['#d6cebc','#e2dbca','#ece6d8','#f4efe4'],beam:['#1b302d','#2f5650','#3e6c64','#6fa597'],post:['#5e1c13','#8e2f22','#a63a2c','#c45a42'],band:true,base:['#77705f','#a9a294','#c3bcae']},
