@@ -109,15 +109,29 @@ function cliffKeepRooms(R){
   if(!bad){for(let x=19;x<22;x++){Z[50][x]='Y';Z[51][x]='S'}Z[51][18]='R';Z[51][22]='R'}
   // 0단: the courtyard round the shaft and the key yard in front of the rack
   const court=room('정문 마당',19,52,53,9,'a',0),key=room('열쇠 안뜰',9,52,53,9,'a',1);
-  // the east descent: from the 장대's east door down through the 후원, split twice into two side halls that meet again below, every big hall cut into lanes by inner walls
+  // the east descent: from the 장대's east door down level by level. Every level is one hall or two side halls, placed over a room of the level above; doors join every pair that overlaps,
+  // so the way splits and meets again wherever the dice put it, and every room has a way in and a way on. Big halls are cut into lanes by inner walls.
   const lanes=(r,n)=>{if(r.w<9||r.h<6)return;for(let i=1;i<=n;i++){const x=r.x+Math.floor(r.w*i/(n+1))+ri(-1,0),gap=ri(r.y+2,r.yr-2);for(let y=r.y+1;y<r.yr;y++)if(y!==gap)Z[y][x]='W'}};
-  const r1=room('후원',18,3,ri(8,9),9,'f',1),r2=room('후원 동청',28,ri(3,4),ri(8,9),ri(6,8),'f',1),r3=room('회랑 앞뜰',ri(32,33),12,ri(16,17),12,'d',1),
-    r4a=room('후궁 서채',ri(32,33),20,ri(25,26),7,'d',1),r4b=room('후궁 동채',41,ri(20,21),ri(25,26),7,'d',1),r5=room('창고 마당',ri(32,33),29,ri(34,35),12,'c',1),r6=room('하원',ri(32,33),38,43,12,'c',1),
-    r7a=room('외원 서채',ri(32,33),46,51,7,'a',1),r7b=room('외원 동채',41,46,ri(50,51),7,'a',1),r8=room('남문 마당',ri(34,36),54,60,ri(9,10),'a',1);
+  const r1=room('후원 1',18,3,ri(8,9),9,'f',1),r2=room('후원 2',28,ri(3,4),ri(8,9),ri(6,8),'f',1);
   if(bad)return null;
-  joinH(key,court);joinH(r1,r2);joinV(r2,r3);joinV(r3,r4a);joinV(r3,r4b);joinV(r4a,r5);joinV(r4b,r5);joinV(r5,r6);joinV(r6,r7a);joinV(r6,r7b);joinV(r7a,r8);joinV(r7b,r8);
-  lanes(r1,1);lanes(r3,2);lanes(r5,2);lanes(r6,2);lanes(r8,1);closet(ante,'east');closet(r6,'east');closet(r8,'east');
-  return{Z,P,regions,ambushes,furniture,rooms,bad,tier1:{x:ante.x+(ante.w>>1),y:ante.y+2},exit:{x:r8.x+(r8.w>>1),y:r8.yr-1}};
+  joinH(key,court);joinH(r1,r2);
+  const down=[];let prev=[r2],y=r2.yr+ri(3,4),last=null;
+  for(let level=0;level<9&&!last&&!bad;level++){
+    const end=y>=46,h=end?ri(5,7):ri(5,8),y1=Math.min(y+h-1,end?63:60),zone=y<30?'d':y<45?'c':'a',news=[],name=`후원 ${level+3}`;
+    const anchor=prev[ri(0,prev.length-1)],cx=ri(anchor.x,anchor.xr);
+    if(!end&&R()<.5){const wa=ri(5,7),wb=ri(5,7),x0=ri(Math.max(32,cx-wa+1),Math.min(cx,47-(wa+3+wb)+1)),xb=x0+wa+ri(1,3);
+      if(xb+wb>47){bad=true;break}news.push(room(`${name}서`,x0,y,y1,wa,zone,1),room(`${name}동`,xb,y,y1,wb,zone,1))}
+    else{const w=end?ri(9,10):ri(8,13),x=ri(Math.max(32,cx-w+1),Math.min(cx,47-w+1));news.push(room(name,x,y,y1,w,zone,1))}
+    if(bad)break;
+    const deg=new Map([...prev,...news].map(r=>[r,0])),pairs=[];for(const p of prev)for(const n of news)if(Math.min(p.xr,n.xr)>=Math.max(p.x,n.x))pairs.push([p,n]);
+    pairs.sort(()=>R()-.5);for(const [p,n] of pairs)if(!deg.get(p)||!deg.get(n)||R()<.5){joinV(p,n);deg.set(p,deg.get(p)+1);deg.set(n,deg.get(n)+1)}
+    if([...deg.values()].some(d=>!d)){bad=true;break}
+    for(const n of news){lanes(n,ri(0,2));down.push(n)}
+    if(end)last=news[0];prev=news;y=Math.max(...news.map(r=>r.yr))+ri(3,4);
+  }
+  if(bad||!last)return null;
+  closet(ante,'east');for(const r of down)if(R()<.4)closet(r,'east');
+  return{Z,P,regions,ambushes,furniture,rooms,bad,tier1:{x:ante.x+(ante.w>>1),y:ante.y+2},exit:{x:last.x+(last.w>>1),y:last.yr-1}};
 }
 
 function cliffKeepPlan(R){
@@ -190,7 +204,7 @@ function buildCliffKeep(m){
   // the key-rack guard post: four sentries stand still in the alcoves until the key leaves its rack
   const A=G.ambush,guard=pick(names);for(const [x,y] of [[A.x,A.y],[A.x+A.w-1,A.y],[A.x,A.y+A.h-1],[A.x+A.w-1,A.y+A.h-1]])encounters.push({name:guard,x,y,r:0,ambush:'rack'});
   // the floor's ground cap is fourteen, so the authored loot is the few rewards for a detour: the armoury, the library, the meadow clearings
-  const loot=[['무기고','gear'],['서재','gear+'],['회랑 앞뜰','potion'],['후궁 마당','potion'],['초원 공터 1','gear'],['초원 공터 3','potion']];
+  const loot=[['무기고','gear'],['서재','gear+'],['후원 ','potion'],['후원 ','gear'],['초원 공터 1','gear'],['초원 공터 3','potion']];
   // authored loot is laid down with the encounters (the special-floor rebuild clears the ground after the builder runs)
   const stash=[];for(const [prefix,kind] of loot){const room=pick(regions.filter(r=>r[0].startsWith(prefix)))?.[0],cells=regionCells(room).filter(c=>!stash.some(q=>q.x===c.x&&q.y===c.y)),c=pick(cells);if(!c)continue;const item=kind==='potion'?choice(ordinaryPotionPool(false,16)):choice(ordinaryGearPool(Math.min(5,tierForFloor(16)+(kind==='gear+'?1:0)),16));if(item)stash.push({x:c.x,y:c.y,item:{...clone(item),count:1}})}
 
