@@ -12,6 +12,7 @@
 | `docs/` | `ARCHITECTURE.md`(소유자 지도·지표), `FINDINGS.md`(정리 중 발견한 버그·기획 의문), `REFACTOR_PLAN.md`, `history/`(V14~V40 검증 기록) |
 | `app/` | PWA 파일과 Capacitor(안드로이드) 설정 |
 | `tower/` | 이 저장소에 원래 있던 다른 게임(Tower of the First King) |
+| `swingby/` | 별도 게임 「스윙바이」: 단일 HTML, 더블클릭으로 실행 |
 | `AGENTS.md` | 개발 지침과 구조 규칙 (**작업 전에 읽는다**) |
 
 ## 명령
