@@ -109,12 +109,14 @@ function cliffKeepRooms(R){
   if(!bad){for(let x=19;x<22;x++){Z[50][x]='Y';Z[51][x]='S'}Z[51][18]='R';Z[51][22]='R'}
   // 0단: the courtyard round the shaft and the key yard in front of the rack
   const court=room('정문 마당',19,52,53,9,'a',0),key=room('열쇠 안뜰',9,52,53,9,'a',1);
-  // the east descent: from the 장대's east door through seven rooms of random size to the stairs, each lower than the last
-  const r1=room('후원',18,3,ri(8,9),9,'f',1),r2=room('후원 동청',28,ri(3,4),ri(8,9),ri(6,8),'f',1),r3=room('회랑 앞뜰',ri(32,33),12,ri(16,17),ri(10,12),'d',1),
-    r4=room('후궁 마당',ri(34,36),20,ri(25,26),ri(10,11),'d',1),r5=room('창고 마당',ri(32,34),29,ri(34,35),ri(10,12),'c',1),r6=room('하원',ri(34,36),38,43,ri(9,11),'c',1),
-    r7=room('외원',ri(33,35),46,51,ri(10,12),'a',1),r8=room('남문 마당',ri(35,37),54,60,ri(9,10),'a',1);
+  // the east descent: from the 장대's east door down through the 후원, split twice into two side halls that meet again below, every big hall cut into lanes by inner walls
+  const lanes=(r,n)=>{if(r.w<9||r.h<6)return;for(let i=1;i<=n;i++){const x=r.x+Math.floor(r.w*i/(n+1))+ri(-1,0),gap=ri(r.y+2,r.yr-2);for(let y=r.y+1;y<r.yr;y++)if(y!==gap)Z[y][x]='W'}};
+  const r1=room('후원',18,3,ri(8,9),9,'f',1),r2=room('후원 동청',28,ri(3,4),ri(8,9),ri(6,8),'f',1),r3=room('회랑 앞뜰',ri(32,33),12,ri(16,17),12,'d',1),
+    r4a=room('후궁 서채',ri(32,33),20,ri(25,26),7,'d',1),r4b=room('후궁 동채',41,ri(20,21),ri(25,26),7,'d',1),r5=room('창고 마당',ri(32,33),29,ri(34,35),12,'c',1),r6=room('하원',ri(32,33),38,43,12,'c',1),
+    r7a=room('외원 서채',ri(32,33),46,51,7,'a',1),r7b=room('외원 동채',41,46,ri(50,51),7,'a',1),r8=room('남문 마당',ri(34,36),54,60,ri(9,10),'a',1);
   if(bad)return null;
-  joinH(key,court);joinH(r1,r2);joinV(r2,r3);joinV(r3,r4);joinV(r4,r5);joinV(r5,r6);joinV(r6,r7);joinV(r7,r8);closet(ante,'east');closet(r4,'east');
+  joinH(key,court);joinH(r1,r2);joinV(r2,r3);joinV(r3,r4a);joinV(r3,r4b);joinV(r4a,r5);joinV(r4b,r5);joinV(r5,r6);joinV(r6,r7a);joinV(r6,r7b);joinV(r7a,r8);joinV(r7b,r8);
+  lanes(r1,1);lanes(r3,2);lanes(r5,2);lanes(r6,2);lanes(r8,1);closet(ante,'east');closet(r6,'east');closet(r8,'east');
   return{Z,P,regions,ambushes,furniture,rooms,bad,tier1:{x:ante.x+(ante.w>>1),y:ante.y+2},exit:{x:r8.x+(r8.w>>1),y:r8.yr-1}};
 }
 
