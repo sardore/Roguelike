@@ -119,8 +119,10 @@ function cliffKeepRooms(R){
   for(let level=0;level<9&&!last&&!bad;level++){
     const end=y>=46,h=end?ri(5,7):ri(5,8),y1=Math.min(y+h-1,end?63:60),zone=y<30?'d':y<45?'c':'a',news=[],name=`후원 ${level+3}`;
     const anchor=prev[ri(0,prev.length-1)],cx=ri(anchor.x,anchor.xr);
-    if(!end&&R()<.5){const wa=ri(5,7),wb=ri(5,7),x0=ri(Math.max(32,cx-wa+1),Math.min(cx,47-(wa+3+wb)+1)),xb=x0+wa+ri(1,3);
-      if(xb+wb>47){bad=true;break}news.push(room(`${name}서`,x0,y,y1,wa,zone,1),room(`${name}동`,xb,y,y1,wb,zone,1))}
+    const roll=R(),n=end||roll<.3?1:roll<.75?2:3;
+    if(n>1){const ws=Array.from({length:n},()=>ri(4,7)),gs=Array.from({length:n-1},()=>ri(1,2)),total=ws.reduce((a,b)=>a+b,0)+gs.reduce((a,b)=>a+b,0);
+      if(total>16){bad=true;break}let x=ri(Math.max(32,cx-ws[0]+1),Math.min(cx,47-total+1));
+      ws.forEach((w,i)=>{news.push(room(`${name}${'가나다'[i]}`,x,y,Math.min(y1+ri(-1,1),end?63:60),w,zone,1));x+=w+(gs[i]||0)})}
     else{const w=end?ri(9,10):ri(8,13),x=ri(Math.max(32,cx-w+1),Math.min(cx,47-w+1));news.push(room(name,x,y,y1,w,zone,1))}
     if(bad)break;
     const deg=new Map([...prev,...news].map(r=>[r,0])),pairs=[];for(const p of prev)for(const n of news)if(Math.min(p.xr,n.xr)>=Math.max(p.x,n.x))pairs.push([p,n]);
@@ -131,6 +133,24 @@ function cliffKeepRooms(R){
   }
   if(bad||!last)return null;
   closet(ante,'east');for(const r of down)if(R()<.4)closet(r,'east');
+  // no hall stays a plain rectangle for long: corners are notched or chamfered, a quarter is cut away, the arms of a cross are left, pillars are set in, a block leaves a ring walk.
+  // A cut is kept only where no door or sealed wall touches it and the hall stays in one piece.
+  const burst=new Set(ambushes.flatMap(a=>a.burst.map(c=>k(c.x,c.y)))),DIR=[[1,0],[-1,0],[0,1],[0,-1]];
+  const shape=r=>{if(r.sealed||r.w<6||r.h<5)return;
+    const cut=[],box=(x0,y0,w,h)=>{for(let yy=y0;yy<y0+h;yy++)for(let xx=x0;xx<x0+w;xx++)cut.push([xx,yy])},kinds=[0,4,...r.w>=7&&r.h>=7?[1]:[],...r.w>=8&&r.h>=6?[2]:[],...r.w>=9&&r.h>=7?[3,5]:[]],kind=kinds[ri(0,kinds.length-1)],at=(i,a,b)=>[i&1?r.xr-a+1:r.x,i&2?r.yr-b+1:r.y];
+    if(kind===0){for(let i=0;i<4;i++)if(R()<.8){const a=ri(2,Math.min(4,r.w>>1)),b=ri(2,Math.min(3,r.h>>1)),[x0,y0]=at(i,a,b);box(x0,y0,a,b)}}
+    else if(kind===1){for(let i=0;i<4;i++){const q=ri(2,Math.min(4,r.h>>1)),[cx0,cy0]=at(i,1,1);for(let dy=0;dy<q;dy++)for(let dx=0;dx<q-dy;dx++)cut.push([i&1?cx0-dx:cx0+dx,i&2?cy0-dy:cy0+dy])}}
+    else if(kind===2){const a=ri(Math.ceil(r.w/3),r.w>>1),b=ri(Math.ceil(r.h/3),r.h>>1),[x0,y0]=at(ri(0,3),a,b);box(x0,y0,a,b)}
+    else if(kind===3){for(let i=0;i<4;i++){const a=ri(2,Math.floor(r.w/3)),b=ri(2,Math.floor(r.h/3)),[x0,y0]=at(i,a,b);box(x0,y0,a,b)}}
+    else if(kind===4){for(let yy=r.y+1;yy<r.yr;yy++)for(let xx=r.x+1;xx<r.xr;xx++)if(R()<.2&&!cut.some(([cx0,cy0])=>Math.abs(cx0-xx)<2&&Math.abs(cy0-yy)<2))cut.push([xx,yy])}
+    else if(kind===5)box(r.x+2,r.y+2,r.w-4,r.h-4);
+    const inRoom=(x,y)=>x>=r.x&&x<=r.xr&&y>=r.y&&y<=r.yr,safe=(x,y)=>DIR.every(([dx,dy])=>{const nx=x+dx,ny=y+dy;return inRoom(nx,ny)||('#W%R'.includes(Z[ny]?.[nx]??'#')&&!burst.has(k(nx,ny)))}),
+      take=cut.filter(([x,y])=>inRoom(x,y)&&Z[y][x]===r.z&&safe(x,y));if(!take.length)return;
+    for(const [x,y] of take)Z[y][x]='#';
+    const open=[];for(let yy=r.y;yy<=r.yr;yy++)for(let xx=r.x;xx<=r.xr;xx++)if(Z[yy][xx]===r.z)open.push([xx,yy]);
+    const seen=new Set([k(open[0][0],open[0][1])]),qq=[open[0]];for(let i=0;i<qq.length;i++)for(const [dx,dy] of DIR){const nx=qq[i][0]+dx,ny=qq[i][1]+dy;if(inRoom(nx,ny)&&Z[ny][nx]===r.z&&!seen.has(k(nx,ny))){seen.add(k(nx,ny));qq.push([nx,ny])}}
+    if(seen.size<open.length)for(const [x,y] of take)Z[y][x]=r.z};
+  for(const r of rooms){shape(r);shape(r)}
   return{Z,P,regions,ambushes,furniture,rooms,bad,tier1:{x:ante.x+(ante.w>>1),y:ante.y+2},exit:{x:last.x+(last.w>>1),y:last.yr-1}};
 }
 
@@ -149,7 +169,7 @@ function cliffKeepPlan(R){
   for(const r of rooms){if(r.sealed||r.h<3||r.w<4)continue;const kinds=r.furn==='barracks'?['bed','bed','crate']:KINDS[r.z];let want=Math.min(4,Math.max(1,Math.floor(r.w*r.h/18)));
     for(let t=0;t<60&&want>0;t++){const x=ri(r.x,r.xr),y=ri(r.y,r.yr);if(x!==r.x&&x!==r.xr&&y!==r.y&&y!==r.yr)continue;
       if([-1,0,1].some(dy=>[-1,0,1].some(dx=>taken.has(k(x+dx,y+dy))||'DJYBKOIAPQS'.includes(Z[y+dy]?.[x+dx]??'#'))))continue;
-      taken.add(k(x,y));furniture.push([kinds[ri(0,kinds.length-1)],x,y]);want--}}
+      if(Z[y][x]!==r.z)continue;taken.add(k(x,y));furniture.push([kinds[ri(0,kinds.length-1)],x,y]);want--}}
   for(const r of rooms)regions.push(r.sealed?[r.name,r.z,[r.x,r.y,r.w,r.h]]:[r.name,r.z,[r.x,r.y,r.w,r.h],r.pop]);
   const height=Z.map(row=>row.map(z=>CLIFF_HEIGHT[z]??null));
   // stairs and the retaining wall take the height of the tier above them
