@@ -1211,8 +1211,11 @@ function bindTitleButtons(){
   document.getElementById('card').onpointerdown=event=>event.button===0&&document.body.dataset.manruScreen==='title'&&event.target.closest('.titleCrown,.brand,h1,.titleRule')&&PlayStats.tapTitle(event);
   PlayStats.flush();PlayStats.bindLifecycle();PlayStats.launch();
   document.getElementById('spectateBtn').onclick=()=>Spectate.openList();
-  /* The reel button is for making videos: it only shows when the address carries #reel. */
-  const reelBtn=document.getElementById('reelBtn');reelBtn.hidden=!/reel/.test(location.hash);reelBtn.onclick=()=>Reel.start();document.getElementById('reelStop').onclick=()=>Reel.stop();
+  /* The reel buttons are for making videos. This temporary video build always shows them: 영상 모드 plays itself, 직접 찍기 is played by hand. */
+  const reelBtn=document.getElementById('reelBtn'),reelPlayBtn=document.getElementById('reelPlayBtn');
+  reelBtn.hidden=false;reelPlayBtn.hidden=false;reelBtn.onclick=()=>Reel.start();reelPlayBtn.onclick=()=>Reel.start(true);
+  document.getElementById('reelStop').onclick=()=>Reel.stop();
+  document.getElementById('reelPrev').onclick=()=>Reel.go(-1);document.getElementById('reelNext').onclick=()=>Reel.go(1);
 }
 function createHoldHint(){
     const hold=document.createElement('div');

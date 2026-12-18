@@ -1,10 +1,12 @@
 /* Video reel: one button starts a self-playing showcase of the game for screen recording.
    A director walks a fixed list of scenes (class + main floor or branch). Each scene is a fresh throw-away run set up for the picture:
    gear and level fit the depth, the player starts a few steps from a fight, and a small bot fights, uses martial skills and explores.
+   Manual mode (start(true)) sets up the same scenes but leaves the playing to the player: no bot, no time limit, the director only mends
+   a hero who is about to fall, and the scene changes on 이전/다음 (or [ and ]) or when the run ends.
    The run is ephemeral (see runIsEphemeral): it never touches the player's save, death record or server stats. Leaving reloads the page.
    Everything is driven from the frame loop (Reel.tick); there are no timers of its own. */
 const Reel={
- on:false,phase:'off',phaseAt:0,sceneIndex:0,scene:null,sceneStart:0,lastStep:0,lastCue:0,panelUntil:0,panelActAt:0,panelAct:null,shown:0,cueUntil:0,bannerUntil:0,stuck:0,lastCell:'',
+ on:false,manual:false,phase:'off',phaseAt:0,sceneIndex:0,scene:null,sceneStart:0,lastStep:0,lastCue:0,panelUntil:0,panelActAt:0,panelAct:null,shown:0,cueUntil:0,bannerUntil:0,stuck:0,lastCell:'',
  PANELS:[
   {at:.2,ms:2600,open:()=>toggleInventory(),actAt:1300,act:()=>{const i=state.player.inventory.findIndex(it=>it.type==='food'||it.type==='potion');if(i>=0)ActionDispatcher.dispatch({type:'ITEM_USE',args:[i]})}},
   {at:.55,ms:2600,open:()=>useClassSkill(),actAt:1500,act:()=>globalThis.__MANRU_SKILL991_INPUT__.activateIndex(0)}
@@ -28,18 +30,24 @@ const Reel={
   {title:'성채',sub:'분기 · 성채',cls:'strongman',floor:16,branch:'citadel:1',secs:12}
  ],
  el(id){return document.getElementById(id)},
- start(){
+ start(manual=false){
   if(this.on)return;
-  this.on=true;this.sceneIndex=-1;this.phase='out';this.phaseAt=performance.now();
+  this.on=true;this.manual=manual;document.body.classList.toggle('reel-manual',manual);this.sceneIndex=-1;this.phase='out';this.phaseAt=performance.now();
   document.body.classList.add('reel-mode');this.el('reelUi').hidden=false;this.el('reelFade').classList.add('black');
   addEventListener('keydown',this.onKey,true);
   this.next();
  },
  stop(){location.reload()},
- onKey:event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();Reel.stop()}},
+ onKey:event=>{
+  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();Reel.stop();return}
+  if(Reel.manual&&(event.key===']'||event.key==='[')){event.preventDefault();event.stopPropagation();Reel.go(event.key===']'?1:-1)}
+ },
  // ---- director ------------------------------------------------------------------------------------------------------
- next(){
-  this.sceneIndex=(this.sceneIndex+1)%this.SCENES.length;this.scene=this.SCENES[this.sceneIndex];
+ next(){this.go(1)},
+ // Step through the scene list (manual mode can go back).
+ go(delta){
+  if(this.phase==='out'&&this.sceneIndex>=0)return;
+  const n=this.SCENES.length;this.sceneIndex=((this.sceneIndex+delta)%n+n)%n;this.scene=this.SCENES[this.sceneIndex];
   this.phase='out';this.phaseAt=performance.now();this.el('reelFade').classList.add('black');
  },
  tick(now){
@@ -47,6 +55,10 @@ const Reel={
   const age=now-this.phaseAt;
   if(this.phase==='out'){if(age>=this.FADE_MS)this.setup(now)}
   else if(this.phase==='in'){if(age>=this.FADE_MS){this.phase='play';this.phaseAt=now}}
+  else if(this.phase==='play'&&this.manual){
+   if(runState57()!=='playing'){this.next();return}
+   if(now-this.lastStep>=this.STEP_MS){this.lastStep=now;this.mend()}
+  }
   else if(this.phase==='play'){
    if(now-this.sceneStart>=this.scene.secs*1000||runState57()!=='playing'){this.next();return}
    if(now>=this.cueUntil)this.el('reelCue').classList.remove('show');
@@ -123,10 +135,8 @@ const Reel={
   if(this.panelUntil)return;
   if(dismissGameplayInput57(true))return;
   if(actionPresentationBusy58()||RunLifecycle.busy()||RuntimeState.ui.generationPending)return;
-  const p=state.player,stats=getStats();
-  // The health bar moves like a real run; the director only mends a hero who is about to fall.
-  if(p.hp<p.maxHp*.3)p.hp=Math.round(p.maxHp*.6);
-  if(p.focus<stats.maxFocus*.5)p.focus=Math.min(stats.maxFocus,p.focus+Math.ceil(stats.maxFocus*.5));
+  this.mend();
+  const p=state.player;
   const foes=this.hostiles().filter(m=>entityDistance57(p,m)<=22).sort((a,b)=>entityDistance57(p,a)-entityDistance57(p,b));
   const foe=foes[0],here=p.x+','+p.y;
   // Standing still while nothing is in reach means the bot is wedged: it takes a free step and tries again.
@@ -142,6 +152,12 @@ const Reel={
    if(this.stepToward(foe))return;
   }
   this.explore();
+ },
+ // The health bar moves like a real run; the director only mends a hero who is about to fall.
+ mend(){
+  const p=state.player,stats=getStats();
+  if(p.hp<p.maxHp*.3)p.hp=Math.round(p.maxHp*.6);
+  if(p.focus<stats.maxFocus*.5)p.focus=Math.min(stats.maxFocus,p.focus+Math.ceil(stats.maxFocus*.5));
  },
  skill(now,foe,foes){
   if(now-this.lastCue<this.CUE_GAP_MS)return;
