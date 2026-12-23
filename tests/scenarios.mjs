@@ -2571,9 +2571,9 @@ export const scenarios = {
       if (math.dies.join() !== 'true,true,false' || math.after.s !== 12 || math.after.d !== 4) throw Error('duelrules: dies ' + JSON.stringify([math.dies, math.after]));
       // a blow the other player lands reads like any monster's blow: the number over the target and the "피격 -N" popup, the log line, and the stand-in's lunge
       await s.page.evaluate(() => globalThis.__MANRU_QA_DUEL__.stage(0)); await s.tick(300);
-      // the "피격 -N" row is drawn by the frame loop, so let one frame run before reading it
+      // the "피격 -N" row appears when the stand-in's blow lands (MOTION: it draws back first), so let the blow land before reading it
       const taken = await s.page.evaluate(() => { const Q = globalThis.__MANRU_QA_DUEL__, r = Q.takeHit(3); return { ...r, floats: Q.floatsNow(), log: Q.logLines().filter((l) => /상대 망령 → .*: 3/.test(l)).length }; });
-      await s.tick(100);
+      await s.tick(300);
       taken.feed = await s.page.evaluate(() => globalThis.__MANRU_QA_DUEL__.hitFeedNow());
       out['duelrules.blow'] = JSON.stringify(taken);
       if (taken.after !== taken.hp - 3 || !taken.floats.includes('-3') || !taken.feed.some((f) => /피격 -3/.test(f)) || !taken.log || !taken.stand) throw Error('duelrules: a blow taken does not read like a monster blow ' + JSON.stringify(taken));

@@ -336,10 +336,10 @@ const Duel={
   this.applying=true;
   const dmg=Math.round(hit.amount);
   // the blow looks like any monster's: the stand-in lunges (swinging what it holds, or loosing it), then the target flashes and the number rises over it
-  stand.attackUntil=performance.now()+150;stand.attackTarget={x:target.x,y:target.y};
-  if(stand.duelLook?.weapon?.ranged||stand.duelLook?.weapon?.kind==='bow')projectileFX(stand.x,stand.y,target.x,target.y,'#d9c8a4');
+  const ranged=!!(stand.duelLook?.weapon?.ranged||stand.duelLook?.weapon?.kind==='bow'),lands=beginStrike(stand,target,{ranged});
+  if(ranged)projectileFX(stand.x,stand.y,target.x,target.y,'#d9c8a4');
   try{damageEntity(target,dmg,stand,hit.element||null)}finally{this.applying=false}
-  presentMonsterHit(stand,target,dmg,!!hit.element);
+  presentMonsterHit(stand,target,dmg,!!hit.element,ranged?0:lands);
   updateAll();
  },
  // Sent from damageEntity when the stand-in is hurt by this player.

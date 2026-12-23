@@ -8,6 +8,8 @@
   "oddity.js",
   "monsters.js",
   "render.js",
+  "actormotion.js",
+  "folkart.js",
   "mapgen.js",
   "special.js",
   "drownedcity.js",
